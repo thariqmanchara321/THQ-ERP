@@ -1380,6 +1380,22 @@ class MobileClientService {
     return _map(result);
   }
 
+  Future<Map<String, dynamic>> attendanceSelfService(
+    MobileSession s, {
+    required String action,
+    Map<String, dynamic> data = const {},
+  }) async {
+    final result = await _supabase.rpc(
+      'attendance_self_service_v840',
+      params: {
+        'p_tenant_id': s.tenantId,
+        'p_action': action,
+        'p_data': data,
+      },
+    );
+    return _map(result);
+  }
+
   // --- Reports Center ---
   Future<List<Map<String, dynamic>>> reportsCatalog(MobileSession s) async => _rows(
     await _supabase.rpc(

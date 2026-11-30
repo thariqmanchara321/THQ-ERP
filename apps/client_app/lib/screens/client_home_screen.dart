@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'staff_screen.dart';
+import 'attendance/attendance_screen.dart';
 import 'package:thq_ui/thq_ui.dart';
 import 'package:erp_core/erp_core.dart';
 
@@ -1160,6 +1161,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   bool _isRoutableClientModule(String key) => switch (key) {
     'dashboard' ||
     'staff' ||
+    'attendance' ||
     'aggregate_yard' ||
     'operations_intelligence' ||
     'inventory' ||
@@ -1801,6 +1803,10 @@ class _ModulePage extends StatelessWidget {
       'customers' => CustomersScreen(session: session),
       'sales' => SalesScreen(session: session, startInCreate: true),
       'staff' => StaffScreen(session: session),
+      'attendance' => AttendanceScreen(
+        session: session,
+        initialTab: initialTab ?? 0,
+      ),
       'sales_details' => SalesScreen(
         session: session,
         historyOnly: true,

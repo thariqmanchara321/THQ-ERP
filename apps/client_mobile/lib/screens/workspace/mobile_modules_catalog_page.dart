@@ -13,6 +13,7 @@ import 'mobile_party_payments_page.dart';
 import 'mobile_purchase_create_page.dart';
 import 'mobile_reports_center_page.dart';
 import 'mobile_staff_attendance_page.dart';
+import 'mobile_attendance_self_service_page.dart';
 import 'mobile_stock_transfers_page.dart';
 import 'mobile_tools_pages.dart';
 import 'mobile_expense_report_page.dart';
@@ -179,13 +180,22 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
         );
         break;
       case 'staff':
-      case 'attendance':
         Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => MobileStaffAttendancePage(
               session: widget.session,
               service: widget.service,
               locationId: widget.locationId,
+            ),
+          ),
+        );
+        break;
+      case 'attendance':
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => MobileAttendanceSelfServicePage(
+              session: widget.session,
+              service: widget.service,
             ),
           ),
         );

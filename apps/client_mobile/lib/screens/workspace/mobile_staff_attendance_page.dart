@@ -4,6 +4,7 @@ import 'package:thq_ui/thq_ui.dart';
 import '../../models/mobile_session.dart';
 import '../../services/mobile_client_service.dart';
 import '../../widgets/mobile_workspace_widgets.dart';
+import 'mobile_attendance_self_service_page.dart';
 
 class MobileStaffAttendancePage extends StatefulWidget {
   final MobileSession session;
@@ -26,12 +27,7 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final _searchCtrl = TextEditingController();
-  DateTime _attendanceDate = DateTime.now();
   late Future<Map<String, dynamic>> _staffFuture;
-
-  // Local attendance state for the active date: staffId -> {status, hours, overtime}
-  final Map<String, Map<String, dynamic>> _attendanceMap = {};
-  bool _savingAttendance = false;
 
   @override
   void initState() {
@@ -152,50 +148,6 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
         if (!mounted) return;
         ThqNotify.error(context, 'Payment Failed', message: '$e');
       }
-    }
-  }
-
-  Future<void> _saveAttendanceForStaff(Map<String, dynamic> staff, String status) async {
-    final staffId = staff['id']?.toString() ?? '';
-    final locId = widget.locationId ?? widget.session.locationId;
-    final dateStr = '${_attendanceDate.year}-${_attendanceDate.month.toString().padLeft(2, '0')}-${_attendanceDate.day.toString().padLeft(2, '0')}';
-
-    setState(() {
-      _attendanceMap[staffId] = {
-        'status': status,
-        'hours': status == 'present' ? 8.0 : (status == 'half_day' ? 4.0 : 0.0),
-        'overtime_hours': 0.0,
-      };
-    });
-
-    try {
-      await widget.service.staffAction(
-        widget.session,
-        action: 'attendance',
-        locationId: locId,
-        data: {
-          'staff_id': staffId,
-          'work_date': dateStr,
-          'status': status,
-          'hours': status == 'present' ? 8.0 : (status == 'half_day' ? 4.0 : 0.0),
-          'overtime_hours': 0.0,
-        },
-      );
-    } catch (e) {
-      if (mounted) {
-        ThqNotify.error(context, 'Attendance Error', message: '$e');
-      }
-    }
-  }
-
-  void _markAllPresent(List<Map<String, dynamic>> staffList) async {
-    setState(() => _savingAttendance = true);
-    for (final s in staffList) {
-      await _saveAttendanceForStaff(s, 'present');
-    }
-    if (mounted) {
-      setState(() => _savingAttendance = false);
-      ThqNotify.success(context, 'Marked Present', message: 'All staff marked present.');
     }
   }
 
@@ -362,126 +314,47 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
   }
 
   Widget _buildAttendanceTab(List<Map<String, dynamic>> staffList) {
-    final dateStr = '${_attendanceDate.year}-${_attendanceDate.month.toString().padLeft(2, '0')}-${_attendanceDate.day.toString().padLeft(2, '0')}';
-
-    return Column(
+    return ListView(
+      padding: const EdgeInsets.all(16),
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              InkWell(
-                onTap: () async {
-                  final picked = await showDatePicker(
-                    context: context,
-                    initialDate: _attendanceDate,
-                    firstDate: DateTime(2020),
-                    lastDate: DateTime.now().add(const Duration(days: 7)),
-                  );
-                  if (picked != null && mounted) {
-                    setState(() => _attendanceDate = picked);
-                  }
-                },
-                child: Row(
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Row(
                   children: [
-                    const Icon(Icons.calendar_month_rounded, size: 18),
-                    const SizedBox(width: 6),
-                    Text(
-                      dateStr,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    Icon(Icons.fingerprint_rounded),
+                    SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Kiosk-Only Attendance Policy Active',
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      ),
                     ),
-                    const Icon(Icons.arrow_drop_down),
                   ],
                 ),
-              ),
-              FilledButton.tonalIcon(
-                onPressed: _savingAttendance ? null : () => _markAllPresent(staffList),
-                icon: const Icon(Icons.done_all_rounded, size: 16),
-                label: const Text('All Present'),
-                style: FilledButton.styleFrom(visualDensity: VisualDensity.compact),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: staffList.isEmpty
-              ? const Center(child: Text('No active staff registered'))
-              : ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
-                  itemCount: staffList.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
-                  itemBuilder: (context, i) {
-                    final item = staffList[i];
-                    final staffId = item['id']?.toString() ?? '';
-                    final name = item['name'] ?? 'Staff';
-                    final role = item['designation'] ?? 'Staff';
-                    final currentStatus = _attendanceMap[staffId]?['status'] ?? 'pending';
-
-                    return Card(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
-                                Text(role, style: Theme.of(context).textTheme.bodySmall),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            SingleChildScrollView(
-                              scrollDirection: Axis.horizontal,
-                              child: Row(
-                                children: [
-                                  ChoiceChip(
-                                    label: const Text('Present'),
-                                    selected: currentStatus == 'present',
-                                    selectedColor: Colors.green.shade100,
-                                    onSelected: (_) => _saveAttendanceForStaff(item, 'present'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  ChoiceChip(
-                                    label: const Text('Half-Day'),
-                                    selected: currentStatus == 'half_day',
-                                    selectedColor: Colors.orange.shade100,
-                                    onSelected: (_) => _saveAttendanceForStaff(item, 'half_day'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  ChoiceChip(
-                                    label: const Text('Absent'),
-                                    selected: currentStatus == 'absent',
-                                    selectedColor: Colors.red.shade100,
-                                    onSelected: (_) => _saveAttendanceForStaff(item, 'absent'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                  const SizedBox(width: 6),
-                                  ChoiceChip(
-                                    label: const Text('Leave'),
-                                    selected: currentStatus == 'leave',
-                                    selectedColor: Colors.blue.shade100,
-                                    onSelected: (_) => _saveAttendanceForStaff(item, 'leave'),
-                                    visualDensity: VisualDensity.compact,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
+                const SizedBox(height: 8),
+                const Text(
+                  'Direct attendance punching from mobile is disabled. Employees check in/out on authorized branch Android kiosks. Use Employee Self-Service below to view attendance, shifts, leave balances, and submit correction or leave requests.',
                 ),
+                const SizedBox(height: 12),
+                FilledButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => MobileAttendanceSelfServicePage(
+                        session: widget.session,
+                        service: widget.service,
+                      ),
+                    ),
+                  ),
+                  icon: const Icon(Icons.event_available_outlined),
+                  label: const Text('Open My Attendance & Leave'),
+                ),
+              ],
+            ),
+          ),
         ),
       ],
     );

@@ -420,6 +420,12 @@ verify_jwt = false
 [functions.device-activate]
 verify_jwt = false
 
+[functions.kiosk-activate]
+verify_jwt = false
+
+[functions.kiosk-sync]
+verify_jwt = false
+
 [functions.app-release-download]
 verify_jwt = false
 

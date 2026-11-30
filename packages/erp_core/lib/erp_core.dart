@@ -65,3 +65,7 @@ export 'src/offline/offline_sync_verifier.dart';
 export 'src/offline/offline_storage_adapter.dart';
 export 'src/offline/offline_sync_coordinator.dart';
 
+export 'src/attendance/attendance_models.dart';
+export 'src/attendance/attendance_calculation_engine.dart';
+export 'src/attendance/attendance_hardware_adapter.dart';
+
