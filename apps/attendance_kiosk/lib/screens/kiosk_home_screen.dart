@@ -499,6 +499,10 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                 children: [
                   Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
                   Text('Kiosk Mode: $modeLabel'),
+                  Text(
+                    'Lock-Task Allowlisted: ${_lockStatus?.lockTaskPermitted == true ? 'Yes (Device Owner)' : 'No (Standard screen pinning only)'}',
+                    style: Theme.of(ctx).textTheme.bodySmall,
+                  ),
                   Text('Pending Offline Queue: $_pendingCount event(s)'),
                   if (_lastSyncAt != null)
                     Text('Last Sync: ${_lastSyncAt!.toLocal().toIso8601String().substring(0, 19)}'),

@@ -4,12 +4,14 @@ import 'package:flutter/services.dart';
 class KioskLockStatus {
   final bool lockTaskActive;
   final bool deviceOwner;
+  final bool lockTaskPermitted;
   final String mode; // 'locked' | 'pinned' | 'none'
   final bool autoStartEnabled;
 
   const KioskLockStatus({
     required this.lockTaskActive,
     required this.deviceOwner,
+    this.lockTaskPermitted = false,
     required this.mode,
     required this.autoStartEnabled,
   });
@@ -17,6 +19,7 @@ class KioskLockStatus {
   factory KioskLockStatus.fromMap(Map<Object?, Object?> raw) => KioskLockStatus(
     lockTaskActive: raw['lockTaskActive'] == true || raw['started'] == true,
     deviceOwner: raw['deviceOwner'] == true,
+    lockTaskPermitted: raw['lockTaskPermitted'] == true,
     mode: raw['mode']?.toString() ?? 'none',
     autoStartEnabled: raw['autoStartEnabled'] == true,
   );

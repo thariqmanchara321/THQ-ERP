@@ -2,6 +2,7 @@ package com.thq.erp.attendance_kiosk
 
 import android.app.ActivityManager
 import android.app.admin.DevicePolicyManager
+import android.content.ComponentName
 import android.content.Context
 import android.nfc.NfcAdapter
 import android.nfc.Tag
@@ -24,6 +25,27 @@ class MainActivity : FlutterActivity() {
             dpm.isDeviceOwnerApp(packageName)
         } catch (_: Exception) {
             false
+        }
+    }
+
+    private fun isLockTaskPermitted(): Boolean {
+        return try {
+            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            dpm.isLockTaskPermitted(packageName)
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun ensureLockTaskAllowlistedIfOwner() {
+        try {
+            val dpm = getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            if (dpm.isDeviceOwnerApp(packageName) && !dpm.isLockTaskPermitted(packageName)) {
+                val admin = ComponentName(this, KioskDeviceAdminReceiver::class.java)
+                dpm.setLockTaskPackages(admin, arrayOf(packageName))
+            }
+        } catch (_: Exception) {
+            // Ignored when not Device Owner
         }
     }
 
@@ -104,12 +126,14 @@ class MainActivity : FlutterActivity() {
                 when (call.method) {
                     "startLockTask" -> {
                         try {
+                            ensureLockTaskAllowlistedIfOwner()
                             startLockTask()
                             val mode = lockTaskStateString()
                             result.success(
                                 mapOf(
                                     "started" to (mode != "none"),
                                     "deviceOwner" to isDeviceOwner(),
+                                    "lockTaskPermitted" to isLockTaskPermitted(),
                                     "mode" to mode,
                                     "autoStartEnabled" to readAutoStartEnabled(),
                                 ),
@@ -135,6 +159,7 @@ class MainActivity : FlutterActivity() {
                             mapOf(
                                 "lockTaskActive" to (mode != "none"),
                                 "deviceOwner" to isDeviceOwner(),
+                                "lockTaskPermitted" to isLockTaskPermitted(),
                                 "mode" to mode,
                                 "autoStartEnabled" to readAutoStartEnabled(),
                             ),

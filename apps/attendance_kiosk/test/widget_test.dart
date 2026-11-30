@@ -396,21 +396,25 @@ void main() {
       final locked = KioskLockStatus.fromMap({
         'lockTaskActive': true,
         'deviceOwner': true,
+        'lockTaskPermitted': true,
         'mode': 'locked',
         'autoStartEnabled': true,
       });
       expect(locked.lockTaskActive, isTrue);
       expect(locked.deviceOwner, isTrue);
+      expect(locked.lockTaskPermitted, isTrue);
       expect(locked.mode, 'locked');
       expect(locked.autoStartEnabled, isTrue);
 
       final pinned = KioskLockStatus.fromMap({
         'lockTaskActive': true,
         'deviceOwner': false,
+        'lockTaskPermitted': false,
         'mode': 'pinned',
         'autoStartEnabled': false,
       });
       expect(pinned.deviceOwner, isFalse);
+      expect(pinned.lockTaskPermitted, isFalse);
       expect(pinned.mode, 'pinned');
 
       final nfc = KioskNfcService();
