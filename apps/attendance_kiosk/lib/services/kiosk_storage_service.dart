@@ -66,6 +66,7 @@ class KioskStorageService {
   static const _queueKey = 'thq.kiosk.offline_queue.v1';
   static const _seqKey = 'thq.kiosk.sequence_no.v1';
   static const _adminPinHashKey = 'thq.kiosk.admin_pin_hash.v1';
+  static const _consumedNoncesKey = 'thq.kiosk.consumed_nonces.v1';
 
   final FlutterSecureStorage _secure;
 
@@ -161,5 +162,44 @@ class KioskStorageService {
   Future<void> setAdminPin(String newPin) async {
     final hash = sha256.convert(utf8.encode(newPin.trim())).toString();
     await _secure.write(key: _adminPinHashKey, value: hash);
+  }
+
+  Future<bool> hasConsumedNonce(String nonce) async {
+    final clean = nonce.trim();
+    if (clean.isEmpty) return false;
+    final map = await _readConsumedNoncesMap();
+    final expMs = map[clean];
+    if (expMs == null) return false;
+    return expMs > DateTime.now().toUtc().millisecondsSinceEpoch;
+  }
+
+  Future<void> recordConsumedNonce(String nonce, DateTime expiresAtUtc) async {
+    final clean = nonce.trim();
+    if (clean.isEmpty) return;
+    final nowMs = DateTime.now().toUtc().millisecondsSinceEpoch;
+    final map = await _readConsumedNoncesMap();
+    map.removeWhere((_, expMs) => expMs <= nowMs);
+    map[clean] = expiresAtUtc.toUtc().millisecondsSinceEpoch;
+    if (map.length > 500) {
+      final sortedKeys = map.keys.toList()
+        ..sort((a, b) => (map[a] ?? 0).compareTo(map[b] ?? 0));
+      for (final key in sortedKeys.take(map.length - 500)) {
+        map.remove(key);
+      }
+    }
+    await _secure.write(key: _consumedNoncesKey, value: jsonEncode(map));
+  }
+
+  Future<Map<String, int>> _readConsumedNoncesMap() async {
+    final raw = await _secure.read(key: _consumedNoncesKey);
+    if (raw == null || raw.isEmpty) return <String, int>{};
+    try {
+      final decoded = jsonDecode(raw) as Map<String, dynamic>;
+      return decoded.map(
+        (k, v) => MapEntry(k, (v as num?)?.toInt() ?? 0),
+      );
+    } catch (_) {
+      return <String, int>{};
+    }
   }
 }

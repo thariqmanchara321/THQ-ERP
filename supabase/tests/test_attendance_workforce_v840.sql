@@ -1,15 +1,16 @@
 -- ============================================================================
--- Verification & Regression Suite: Attendance & Workforce Platform (v8.4.0)
+-- Verification & Regression Suite: Attendance & Workforce Platform (v8.4.4)
 -- ============================================================================
 -- Non-destructive verification inside a rolled-back transaction block.
 -- Exercises:
 --   1. Tenant isolation & disabled-module rejection
---   2. Kiosk activation, authentication, directory & revoked-device rejection
---   3. Idempotent offline event sync (duplicate rejection & sequence tracking)
---   4. Overnight shift date mapping, breaks, late, early, overtime approval gating
---   5. Missing punch flagging & manager correction approval
---   6. Attendance period closing, lock enforcement, reopening, and payroll transfer
---   7. Operations Intelligence workforce_intelligence_v830 compatibility
+--   2. Kiosk activation, authentication, QR signing_secret scoping & revocation
+--   3. Chronological offline sync, clock-drift warning & duplicate idempotency
+--   4. Overnight shift, break deduction, split/flexible shifts & joined_on guard
+--   5. Employee self-service (mobile punch block, leave/correction requests)
+--   6. Manager correction, leave & overtime approvals + recalculate
+--   7. Closing (no duplicate rows, lock protection, reopen, idempotent payroll)
+--   8. Operations Intelligence workforce_intelligence_v830 compatibility
 
 begin;
 
@@ -19,9 +20,17 @@ declare
   v_tenant_b uuid := gen_random_uuid();
   v_loc_a1 uuid := gen_random_uuid();
   v_loc_a2 uuid := gen_random_uuid();
+  v_owner_uid uuid := gen_random_uuid();
+  v_emp_uid uuid := gen_random_uuid();
+  v_membership_owner uuid := gen_random_uuid();
+  v_membership_emp uuid := gen_random_uuid();
+  v_role_owner uuid := gen_random_uuid();
+  v_role_emp uuid := gen_random_uuid();
   v_staff_1 uuid := gen_random_uuid();
   v_staff_2 uuid := gen_random_uuid();
+  v_staff_3 uuid := gen_random_uuid();
   v_shift_night uuid := gen_random_uuid();
+  v_shift_split uuid := gen_random_uuid();
   v_dev_id uuid := gen_random_uuid();
   v_cred_id uuid := gen_random_uuid();
   v_secret_hash text := encode(extensions.digest('test-secret-123', 'sha256'), 'hex');
@@ -30,7 +39,18 @@ declare
   v_sum public.attendance_daily_summaries%rowtype;
   v_ev_uuid_1 uuid := gen_random_uuid();
   v_ev_uuid_2 uuid := gen_random_uuid();
+  v_lt_id uuid;
+  v_corr_id uuid;
+  v_period_id uuid;
+  v_cnt integer;
+  v_err boolean := false;
 begin
+  -- Synthetic auth users (rolled back cleanly)
+  insert into auth.users (id, instance_id, email, encrypted_password, email_confirmed_at, aud, role, created_at, updated_at)
+  values
+    (v_owner_uid, '00000000-0000-0000-0000-000000000000', 'att-owner-' || left(v_owner_uid::text, 6) || '@example.test', 'x', now(), 'authenticated', 'authenticated', now(), now()),
+    (v_emp_uid, '00000000-0000-0000-0000-000000000000', 'att-emp-' || left(v_emp_uid::text, 6) || '@example.test', 'x', now(), 'authenticated', 'authenticated', now(), now());
+
   -- Seed minimal tenants & locations
   insert into public.tenants (id, name, slug, business_code, status)
   values
@@ -45,24 +65,103 @@ begin
   insert into public.tenant_settings (tenant_id, currency_code, timezone, locale)
   values (v_tenant_a, 'INR', 'Asia/Kolkata', 'en_IN');
 
-  -- Enable staff & attendance for Tenant A only
+  -- Roles & memberships in Tenant A
+  insert into public.roles (id, tenant_id, key, name, is_system)
+  values
+    (v_role_owner, v_tenant_a, 'owner', 'Owner', true),
+    (v_role_emp, v_tenant_a, 'employee', 'Employee', true)
+  on conflict do nothing;
+
+  select id into v_role_owner from public.roles where tenant_id = v_tenant_a and key = 'owner' limit 1;
+  select id into v_role_emp from public.roles where tenant_id = v_tenant_a and key = 'employee' limit 1;
+
+  insert into public.tenant_memberships (id, tenant_id, user_id, status)
+  values
+    (v_membership_owner, v_tenant_a, v_owner_uid, 'active'),
+    (v_membership_emp, v_tenant_a, v_emp_uid, 'active');
+
+  insert into public.user_roles (tenant_id, membership_id, role_id)
+  values
+    (v_tenant_a, v_membership_owner, v_role_owner),
+    (v_tenant_a, v_membership_emp, v_role_emp);
+
+  -- Enable staff & attendance for Tenant A only (Tenant B stays disabled)
   insert into public.tenant_modules (tenant_id, module_key, enabled)
   values
     (v_tenant_a, 'staff', true),
     (v_tenant_a, 'attendance', true);
 
-  -- Create staff in Tenant A
-  insert into public.staff_members_v630 (id, tenant_id, location_id, staff_code, name, job_role, wage_basis, base_rate, overtime_rate, joined_on, active)
-  values
-    (v_staff_1, v_tenant_a, v_loc_a1, 'EMP-001', 'Night Worker', 'staff', 'daily', 800, 150, '2026-01-01', true),
-    (v_staff_2, v_tenant_a, v_loc_a2, 'EMP-002', 'Branch 2 Worker', 'staff', 'hourly', 100, 150, '2026-01-01', true);
+  -- Act as Tenant A owner
+  perform set_config('request.jwt.claim.sub', v_owner_uid::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_owner_uid::text, 'role', 'authenticated')::text, true);
 
-  -- Create overnight shift (22:00 to 06:00 next day)
+  -- 1. Verify disabled module rejection for Tenant B
+  begin
+    perform public.attendance_workspace_v840(v_tenant_b, 'dashboard', '{}'::jsonb, null);
+    v_err := false;
+  exception when others then
+    v_err := true;
+  end;
+  assert v_err = true, 'Expected disabled/unauthorized Tenant B access to fail';
+
+  -- Create staff in Tenant A
+  insert into public.staff_members_v630 (id, tenant_id, location_id, user_id, staff_code, name, job_role, wage_basis, base_rate, overtime_rate, joined_on, active)
+  values
+    (v_staff_1, v_tenant_a, v_loc_a1, v_emp_uid, 'EMP-001', 'Night Worker', 'staff', 'daily', 800, 150, '2026-11-05', true),
+    (v_staff_2, v_tenant_a, v_loc_a2, null, 'EMP-002', 'Branch 2 Worker', 'staff', 'hourly', 100, 150, '2026-11-01', true),
+    (v_staff_3, v_tenant_a, v_loc_a1, null, 'EMP-003', 'Day Break Worker', 'staff', 'daily', 600, 100, '2026-11-05', true);
+
+  -- Configure strict policy (300s clock drift limit)
+  perform public.attendance_workspace_v840(
+    v_tenant_a,
+    'policy_save',
+    jsonb_build_object(
+      'policy_name', 'Strict Pilot Policy',
+      'grace_late_minutes', 10,
+      'half_day_threshold_minutes', 240,
+      'full_day_threshold_minutes', 450,
+      'overtime_threshold_minutes', 480,
+      'overtime_requires_approval', true,
+      'max_clock_drift_seconds', 300,
+      'is_default', true
+    ),
+    v_loc_a1
+  );
+
+  -- Create overnight shift (22:00 to 06:00 next day) & split shift (09:00-13:00 / 14:00-18:00)
   insert into public.attendance_shifts (id, tenant_id, location_id, shift_code, name, shift_type, start_time, end_time, crosses_midnight, min_working_minutes, half_day_minutes, full_day_minutes, overtime_after_minutes, weekly_days)
   values (v_shift_night, v_tenant_a, v_loc_a1, 'NIGHT', 'Night Shift', 'night', '22:00:00', '06:00:00', true, 480, 240, 450, 480, array[1,2,3,4,5,6,7]);
 
+  insert into public.attendance_shifts (id, tenant_id, location_id, shift_code, name, shift_type, start_time, end_time, split_start_time, split_end_time, min_working_minutes, half_day_minutes, full_day_minutes, overtime_after_minutes, weekly_days)
+  values (v_shift_split, v_tenant_a, v_loc_a1, 'SPLIT', 'Split Retail', 'split', '09:00:00', '13:00:00', '14:00:00', '18:00:00', 480, 240, 450, 480, array[1,2,3,4,5,6,7]);
+
   insert into public.attendance_shift_assignments (tenant_id, shift_id, scope_type, staff_id, effective_from)
-  values (v_tenant_a, v_shift_night, 'employee', v_staff_1, '2026-01-01');
+  values
+    (v_tenant_a, v_shift_night, 'employee', v_staff_1, '2026-11-01'),
+    (v_tenant_a, v_shift_split, 'employee', v_staff_3, '2026-11-01');
+
+  -- 2. Issue QR credential & verify signing_secret scoping
+  v_res := public.attendance_workspace_v840(
+    v_tenant_a,
+    'credential_issue',
+    jsonb_build_object('staff_id', v_staff_1, 'credential_type', 'qr_badge', 'credential_identifier', 'QR-EMP1', 'offline_allowed', true),
+    v_loc_a1
+  );
+  assert coalesce(v_res->>'raw_token', '') <> '', 'Expected raw_token on QR issuance';
+
+  -- Workspace credentials_list & employee_detail MUST NOT expose signing_secret
+  v_res := public.attendance_workspace_v840(v_tenant_a, 'credentials_list', '{}'::jsonb, v_loc_a1);
+  assert (coalesce((
+    select bool_or(cr ? 'signing_secret')
+    from jsonb_array_elements(v_res->'staff') st
+    cross join jsonb_array_elements(st->'credentials') cr
+  ), false) = false), 'Workspace credentials_list leaked signing_secret!';
+
+  v_res := public.attendance_workspace_v840(v_tenant_a, 'employee_detail', jsonb_build_object('staff_id', v_staff_1), v_loc_a1);
+  assert (coalesce((
+    select bool_or(cr ? 'signing_secret')
+    from jsonb_array_elements(v_res->'credentials') cr
+  ), false) = false), 'Workspace employee_detail leaked signing_secret!';
 
   -- Register & activate kiosk for loc_a1
   insert into public.attendance_devices (id, tenant_id, location_id, device_code, device_name, status)
@@ -77,20 +176,31 @@ begin
   );
   assert (v_res->>'success')::boolean = true, 'Kiosk activation failed';
 
-  -- Overnight punch: 2026-11-10 22:05 IST -> 2026-11-11 07:15 IST (9h 10m = 550m, 70m overtime pending approval)
+  -- Kiosk directory MUST include signing_secret for offline HMAC QR verification
+  v_res := public.attendance_kiosk_directory_v840(v_dev_id, v_secret_hash);
+  assert coalesce((((v_res->'credentials')->0)->>'signing_secret'), '') <> '', 'Kiosk directory missing signing_secret';
+
+  -- 3. Chronological normalization (send CHECK_OUT first, CHECK_IN second), break handling, clock drift & cross-branch guard
   v_res := public.attendance_kiosk_ingest_events_v840(
     v_dev_id,
     v_secret_hash,
     'batch-1',
-    '2026-11-11T07:16:00+05:30'::timestamptz,
+    '2026-11-11T07:35:00+05:30'::timestamptz, -- >300s after event_timestamp triggers clock_drift_exceeded flag on last event
     jsonb_build_array(
-      jsonb_build_object('event_uuid', v_ev_uuid_1, 'staff_id', v_staff_1, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T22:05:00+05:30', 'device_sequence_no', 1),
       jsonb_build_object('event_uuid', v_ev_uuid_2, 'staff_id', v_staff_1, 'event_type', 'CHECK_OUT', 'registration_method', 'qr', 'event_timestamp', '2026-11-11T07:15:00+05:30', 'device_sequence_no', 2),
+      jsonb_build_object('event_uuid', v_ev_uuid_1, 'staff_id', v_staff_1, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T22:05:00+05:30', 'device_sequence_no', 1),
+      -- Staff 3 normal day + 30m break (09:00 -> 12:00 break -> 12:30 -> 17:30 => 480 net mins)
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_3, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T09:00:00+05:30', 'device_sequence_no', 3),
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_3, 'event_type', 'BREAK_START', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T12:00:00+05:30', 'device_sequence_no', 4),
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_3, 'event_type', 'BREAK_END', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T12:30:00+05:30', 'device_sequence_no', 5),
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_3, 'event_type', 'CHECK_OUT', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T17:30:00+05:30', 'device_sequence_no', 6),
+      -- Staff 3 missing punch day on 2026-11-11
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_3, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-11T09:05:00+05:30', 'device_sequence_no', 7),
       -- Cross-branch employee punch on loc_a1 kiosk must be rejected!
-      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_2, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T22:05:00+05:30', 'device_sequence_no', 3)
+      jsonb_build_object('event_uuid', gen_random_uuid(), 'staff_id', v_staff_2, 'event_type', 'CHECK_IN', 'registration_method', 'qr', 'event_timestamp', '2026-11-10T22:05:00+05:30', 'device_sequence_no', 8)
     )
   );
-  assert (v_res->>'inserted')::int = 2, 'Expected 2 inserted events';
+  assert (v_res->>'inserted')::int = 7, 'Expected 7 inserted events';
   assert (v_res->>'rejected')::int = 1, 'Expected 1 rejected cross-branch event';
 
   -- Duplicate retry must be idempotent
@@ -105,7 +215,12 @@ begin
   );
   assert (v_res->>'duplicate')::int = 1, 'Expected duplicate detection';
 
-  -- Verify overnight shift calculation landed on 2026-11-10
+  -- Verify clock_drift_exceeded flag on event 1 (submitted 9+ hrs after 22:05)
+  select count(*) into v_cnt from public.attendance_events
+  where tenant_id = v_tenant_a and event_uuid = v_ev_uuid_1 and coalesce((audit_metadata->>'clock_drift_exceeded')::boolean, false) = true;
+  assert v_cnt = 1, 'Expected clock_drift_exceeded flag on large clock-skew punch';
+
+  -- 4. Verify overnight calculation + break deduction + joined_on pre-join guard
   select * into v_sum from public.attendance_daily_summaries
   where tenant_id = v_tenant_a and staff_id = v_staff_1 and work_date = '2026-11-10'::date;
   assert found, 'Summary for overnight shift date 2026-11-10 not created';
@@ -115,12 +230,154 @@ begin
   assert v_sum.approved_overtime_minutes = 0, 'Unapproved OT must remain 0';
   assert v_sum.overtime_approval_status = 'pending', 'Expected pending OT status';
 
+  -- Staff 3: 510 gross - 30 break = 480 net mins
+  select * into v_sum from public.attendance_daily_summaries
+  where tenant_id = v_tenant_a and staff_id = v_staff_3 and work_date = '2026-11-10'::date;
+  assert v_sum.break_minutes = 30 and v_sum.net_work_minutes = 480, 'Expected 30m break and 480m net work';
+
+  -- Staff 3 missing punch on 2026-11-11
+  select * into v_sum from public.attendance_daily_summaries
+  where tenant_id = v_tenant_a and staff_id = v_staff_3 and work_date = '2026-11-11'::date;
+  assert v_sum.attendance_status = 'missing_punch' and coalesce(v_sum.missing_punch_type, '') <> '', 'Expected missing_punch on 2026-11-11';
+
+  -- Pre-join employment guard: recalculate range starting 2026-11-01 (staff_1 & staff_3 joined_on 2026-11-05)
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'recalculate_range', jsonb_build_object('from', '2026-11-01', 'to', '2026-11-11'), v_loc_a1
+  );
+  select count(*) into v_cnt from public.attendance_daily_summaries
+  where tenant_id = v_tenant_a and staff_id = v_staff_1 and work_date < '2026-11-05'::date and payable_day_fraction > 0;
+  assert v_cnt = 0, 'Pre-join dates must never receive payable_day_fraction > 0';
+
+  -- 5. Employee mobile self-service: block check-in, allow overview, leave & correction request
+  v_res := public.attendance_workspace_v840(
+    v_tenant_a, 'leave_type_save',
+    jsonb_build_object('code', 'CL', 'name', 'Casual Leave', 'annual_allowance', 12, 'is_paid', true),
+    null
+  );
+  v_lt_id := (v_res->>'id')::uuid;
+
+  perform set_config('request.jwt.claim.sub', v_emp_uid::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_emp_uid::text, 'role', 'authenticated')::text, true);
+
+  begin
+    perform public.attendance_self_service_v840(v_tenant_a, 'check_in', '{}'::jsonb);
+    v_err := false;
+  exception when others then
+    v_err := true;
+  end;
+  assert v_err = true, 'Direct mobile self-service check-in must be rejected under kiosk-only policy';
+
+  v_res := public.attendance_self_service_v840(v_tenant_a, 'overview', jsonb_build_object('from', '2026-11-05', 'to', '2026-11-11'));
+  assert coalesce(v_res->'employee'->>'id', '') = v_staff_1::text, 'Expected self-service overview for EMP-001';
+
+  v_res := public.attendance_self_service_v840(
+    v_tenant_a, 'leave_request',
+    jsonb_build_object('leave_type_id', v_lt_id, 'from_date', '2026-11-09', 'to_date', '2026-11-09', 'reason', 'Family errand')
+  );
+  assert (v_res->>'submitted')::boolean = true, 'Self-service leave request failed';
+
+  -- Back to Tenant A owner for approvals & closing
+  perform set_config('request.jwt.claim.sub', v_owner_uid::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_owner_uid::text, 'role', 'authenticated')::text, true);
+
+  -- Approve leave
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'leave_decide',
+    jsonb_build_object('id', (v_res->>'id'), 'approve', true),
+    v_loc_a1
+  );
+
+  -- 6. Period closing must block finalize while missing_punch or pending OT exists, and create_or_review must not duplicate open periods
+  v_res := public.attendance_period_close_v840(
+    v_tenant_a, 'create_or_review',
+    jsonb_build_object('period_from', '2026-11-05', 'period_to', '2026-11-11'),
+    v_loc_a1
+  );
+  v_period_id := (v_res->>'period_id')::uuid;
+
+  -- Call create_or_review a second time without period_id -> must reuse same open period!
+  v_res := public.attendance_period_close_v840(
+    v_tenant_a, 'create_or_review',
+    jsonb_build_object('period_from', '2026-11-05', 'period_to', '2026-11-11'),
+    v_loc_a1
+  );
+  assert (v_res->>'period_id')::uuid = v_period_id, 'create_or_review created duplicate open attendance_periods row!';
+
+  -- Attempt finalize while missing_punch and pending OT exist -> must fail!
+  begin
+    perform public.attendance_period_close_v840(v_tenant_a, 'finalize', jsonb_build_object('period_id', v_period_id));
+    v_err := false;
+  exception when others then
+    v_err := true;
+  end;
+  assert v_err = true, 'Finalize must reject unresolved missing_punch or pending OT';
+
+  -- Fix Staff 3 missing punch via correction_submit + correction_decide, and approve Staff 1 overtime
+  v_res := public.attendance_workspace_v840(
+    v_tenant_a, 'correction_submit',
+    jsonb_build_object(
+      'staff_id', v_staff_3, 'work_date', '2026-11-11', 'request_kind', 'missing_out',
+      'requested_check_out', '2026-11-11T17:15:00+05:30', 'reason', 'Forgot checkout punch'
+    ),
+    v_loc_a1
+  );
+  v_corr_id := (v_res->>'id')::uuid;
+  perform public.attendance_workspace_v840(v_tenant_a, 'correction_decide', jsonb_build_object('id', v_corr_id, 'approve', true), v_loc_a1);
+
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'overtime_decide',
+    jsonb_build_object(
+      'id', (select id from public.attendance_daily_summaries where tenant_id = v_tenant_a and staff_id = v_staff_1 and work_date = '2026-11-10'::date),
+      'approve', true, 'approved_minutes', 60
+    ),
+    v_loc_a1
+  );
+
+  -- 7. Finalize, verify lock enforcement, reopen, re-finalize, and idempotent payroll transfer
+  perform public.attendance_period_close_v840(v_tenant_a, 'finalize', jsonb_build_object('period_id', v_period_id));
+
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'overtime_decide',
+      jsonb_build_object(
+        'id', (select id from public.attendance_daily_summaries where tenant_id = v_tenant_a and staff_id = v_staff_1 and work_date = '2026-11-10'::date),
+        'approve', false
+      ),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then
+    v_err := true;
+  end;
+  assert v_err = true, 'Finalized & locked summary must reject modification';
+
+  perform public.attendance_period_close_v840(v_tenant_a, 'reopen', jsonb_build_object('period_id', v_period_id, 'reason', 'Test reopen audit'));
+  perform public.attendance_period_close_v840(v_tenant_a, 'finalize', jsonb_build_object('period_id', v_period_id));
+
+  v_res := public.attendance_period_close_v840(v_tenant_a, 'transfer_to_payroll', jsonb_build_object('period_id', v_period_id));
+  assert (v_res->>'transferred')::int >= 1, 'Expected payroll earnings transfer count >= 1';
+
+  -- Second call must be idempotent no-op (no duplicate earnings rows)
+  select count(*) into v_cnt from public.staff_earnings_v630 where tenant_id = v_tenant_a and staff_id = v_staff_1;
+  assert v_cnt = 1, 'Expected exactly 1 staff_earnings_v630 row for staff_1, got ' || v_cnt;
+
+  v_res := public.attendance_period_close_v840(v_tenant_a, 'transfer_to_payroll', jsonb_build_object('period_id', v_period_id));
+  assert (v_res->>'already_transferred')::boolean = true and (v_res->>'transferred')::int = 0, 'Retry transfer_to_payroll must be idempotent no-op';
+
+  select count(*) into v_cnt from public.staff_earnings_v630 where tenant_id = v_tenant_a and staff_id = v_staff_1;
+  assert v_cnt = 1, 'Duplicate staff_earnings_v630 row created on retry!';
+
+  -- 8. Verify Operations Intelligence compatibility
+  v_res := public.workforce_intelligence_v830(v_tenant_a, v_loc_a1, 30);
+  assert coalesce((v_res->'kiosk_health'->>'active_kiosks')::int, 0) >= 1, 'Operations Intelligence missing kiosk_health.active_kiosks';
+  assert coalesce((v_res->'attendance_intelligence'->>'present_count')::int, 0) >= 2, 'Operations Intelligence missing present_count from v8.4.0 summaries';
+
   -- Revoke kiosk and confirm authentication fails
   update public.attendance_devices set status = 'revoked', revoked_at = now() where id = v_dev_id;
   v_res := public.attendance_kiosk_authenticate_v840(v_dev_id, v_secret_hash);
   assert (v_res->>'valid')::boolean = false, 'Revoked kiosk must fail authentication';
 
-  raise notice 'ALL ATTENDANCE V8.4.0 SQL VERIFICATION ASSERTIONS PASSED!';
+  raise notice 'ALL ATTENDANCE V8.4.4 PHASE 10 END-TO-END SQL ASSERTIONS PASSED!';
 end;
 $$;
 

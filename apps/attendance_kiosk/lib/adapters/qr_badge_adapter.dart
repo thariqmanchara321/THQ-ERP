@@ -1,10 +1,21 @@
 import 'package:erp_core/erp_core.dart';
 
+import '../services/kiosk_storage_service.dart';
+
 /// QR Badge Adapter supporting:
-/// 1. Short-lived HMAC-signed QR credentials (THQATT1|...) with nonce replay protection
+/// 1. Short-lived HMAC-signed QR credentials (THQATT1|...) with signature + persistent nonce replay protection
 /// 2. Server-issued revocable QR badge tokens verified by SHA-256 hash against the
 ///    kiosk's synced active credentials directory (with expiry & offline checks).
 class QrBadgeAdapter implements AttendanceHardwareAdapter {
+  QrBadgeAdapter({
+    this.storage,
+    this.isNonceConsumed,
+    this.markNonceConsumed,
+  });
+
+  final KioskStorageService? storage;
+  final Future<bool> Function(String nonce)? isNonceConsumed;
+  final Future<void> Function(String nonce, DateTime expiresAtUtc)? markNonceConsumed;
   final Set<String> _consumedNonces = <String>{};
 
   @override
@@ -67,7 +78,12 @@ class QrBadgeAdapter implements AttendanceHardwareAdapter {
           reason: 'QR credential has expired.',
         );
       }
-      if (_consumedNonces.contains(signed.nonce)) {
+      final alreadyUsed =
+          _consumedNonces.contains(signed.nonce) ||
+          await (isNonceConsumed?.call(signed.nonce) ??
+              storage?.hasConsumedNonce(signed.nonce) ??
+              Future.value(false));
+      if (alreadyUsed) {
         return AttendanceVerificationResult.rejected(
           method: method,
           reason: 'QR token replay detected.',
@@ -83,6 +99,13 @@ class QrBadgeAdapter implements AttendanceHardwareAdapter {
           reason: 'QR credential is revoked or not active for this branch.',
         );
       }
+      final signingSecret = match['signing_secret']?.toString().trim() ?? '';
+      if (signingSecret.isEmpty || !signed.verifySignature(signingSecret)) {
+        return AttendanceVerificationResult.rejected(
+          method: method,
+          reason: 'QR token signature verification failed.',
+        );
+      }
       if (request.isOffline && match['offline_allowed'] != true) {
         return AttendanceVerificationResult.rejected(
           method: method,
@@ -90,6 +113,11 @@ class QrBadgeAdapter implements AttendanceHardwareAdapter {
         );
       }
       _consumedNonces.add(signed.nonce);
+      if (markNonceConsumed != null) {
+        await markNonceConsumed!(signed.nonce, signed.expiresAtUtc);
+      } else if (storage != null) {
+        await storage!.recordConsumedNonce(signed.nonce, signed.expiresAtUtc);
+      }
       return AttendanceVerificationResult(
         matched: true,
         method: method,

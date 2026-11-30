@@ -30,7 +30,10 @@ class _AttendanceKioskAppState extends State<AttendanceKioskApp> {
     FaceRecognitionAdapter(),
     FingerprintAdapter(),
     NfcCardAdapter(),
-    QrBadgeAdapter(),
+    QrBadgeAdapter(
+      isNonceConsumed: _storage.hasConsumedNonce,
+      markNonceConsumed: _storage.recordConsumedNonce,
+    ),
   ];
 
   KioskBinding? _binding;

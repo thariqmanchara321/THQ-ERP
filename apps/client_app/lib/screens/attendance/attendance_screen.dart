@@ -269,7 +269,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 FilledButton.tonalIcon(
                   onPressed: _loading
                       ? null
-                      : () async {
+                      : () => _runAction('Recalculate Failed', () async {
                           await _service.workspace(
                             tenantId: _tenantId,
                             action: 'recalculate_range',
@@ -280,7 +280,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                             },
                           );
                           await _loadAll();
-                        },
+                        }, successTitle: 'Attendance recalculated'),
                   icon: const Icon(Icons.calculate_outlined, size: 16),
                   label: const Text('Recalculate'),
                 ),
@@ -719,7 +719,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             TextButton(
-                              onPressed: () async {
+                              onPressed: () => _runAction('Activation Failed', () async {
                                 final res = await _service.devices(
                                   tenantId: _tenantId,
                                   action: 'issue_activation',
@@ -728,19 +728,19 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                 if (!mounted) return;
                                 await showActivationCodeDialog(context, activationResult: res);
                                 await _loadAll();
-                              },
+                              }),
                               child: const Text('Activate Code'),
                             ),
                             if (d['status'] != 'revoked')
                               TextButton(
-                                onPressed: () async {
+                                onPressed: () => _runAction('Revoke Failed', () async {
                                   await _service.devices(
                                     tenantId: _tenantId,
                                     action: 'revoke',
                                     data: {'device_id': d['id'], 'reason': 'Revoked by manager'},
                                   );
                                   await _loadAll();
-                                },
+                                }, successTitle: 'Device revoked'),
                                 child: const Text('Revoke'),
                               ),
                           ],
@@ -777,25 +777,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         spacing: 6,
                         children: [
                           FilledButton(
-                            onPressed: () async {
+                            onPressed: () => _runAction('Correction Decision Failed', () async {
                               await _service.workspace(
                                 tenantId: _tenantId,
                                 action: 'correction_decide',
                                 data: {'id': c['id'], 'approve': true},
                               );
                               await _loadAll();
-                            },
+                            }, successTitle: 'Correction approved'),
                             child: const Text('Approve'),
                           ),
                           OutlinedButton(
-                            onPressed: () async {
+                            onPressed: () => _runAction('Correction Decision Failed', () async {
                               await _service.workspace(
                                 tenantId: _tenantId,
                                 action: 'correction_decide',
                                 data: {'id': c['id'], 'approve': false},
                               );
                               await _loadAll();
-                            },
+                            }, successTitle: 'Correction rejected'),
                             child: const Text('Reject'),
                           ),
                         ],
@@ -821,7 +821,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         spacing: 6,
                         children: [
                           FilledButton(
-                            onPressed: () async {
+                            onPressed: () => _runAction('Overtime Decision Failed', () async {
                               await _service.workspace(
                                 tenantId: _tenantId,
                                 action: 'overtime_decide',
@@ -832,18 +832,18 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                 },
                               );
                               await _loadAll();
-                            },
+                            }, successTitle: 'Overtime approved'),
                             child: const Text('Approve OT'),
                           ),
                           OutlinedButton(
-                            onPressed: () async {
+                            onPressed: () => _runAction('Overtime Decision Failed', () async {
                               await _service.workspace(
                                 tenantId: _tenantId,
                                 action: 'overtime_decide',
                                 data: {'id': o['id'], 'approve': false},
                               );
                               await _loadAll();
-                            },
+                            }, successTitle: 'Overtime rejected'),
                             child: const Text('Reject'),
                           ),
                         ],
@@ -893,25 +893,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       spacing: 6,
                       children: [
                         FilledButton(
-                          onPressed: () async {
+                          onPressed: () => _runAction('Leave Decision Failed', () async {
                             await _service.workspace(
                               tenantId: _tenantId,
                               action: 'leave_decide',
                               data: {'id': lr['id'], 'approve': true},
                             );
                             await _loadAll();
-                          },
+                          }, successTitle: 'Leave approved'),
                           child: const Text('Approve'),
                         ),
                         OutlinedButton(
-                          onPressed: () async {
+                          onPressed: () => _runAction('Leave Decision Failed', () async {
                             await _service.workspace(
                               tenantId: _tenantId,
                               action: 'leave_decide',
                               data: {'id': lr['id'], 'approve': false},
                             );
                             await _loadAll();
-                          },
+                          }, successTitle: 'Leave rejected'),
                           child: const Text('Reject'),
                         ),
                       ],
@@ -987,7 +987,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             const Spacer(),
             if (_canClose)
               FilledButton.icon(
-                onPressed: () async {
+                onPressed: () => _runAction('Period Review Failed', () async {
                   await _service.closing(
                     tenantId: _tenantId,
                     action: 'create_or_review',
@@ -998,7 +998,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     },
                   );
                   await _loadAll();
-                },
+                }),
                 icon: const Icon(Icons.fact_check_outlined, size: 16),
                 label: const Text('Review Current Period'),
               ),
@@ -1052,14 +1052,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     ),
                   if (_canClose && status == 'finalized')
                     OutlinedButton(
-                      onPressed: () async {
+                      onPressed: () => _runAction('Reopen Failed', () async {
                         await _service.closing(
                           tenantId: _tenantId,
                           action: 'reopen',
                           data: {'period_id': p['id'], 'reason': 'Authorized review adjustment'},
                         );
                         await _loadAll();
-                      },
+                      }, successTitle: 'Period reopened'),
                       child: const Text('Reopen'),
                     ),
                 ],
@@ -1144,6 +1144,22 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     );
   }
 
+  Future<void> _runAction(
+    String errorTitle,
+    Future<void> Function() action, {
+    String? successTitle,
+    String? successMessage,
+  }) async {
+    try {
+      await action();
+      if (mounted && successTitle != null) {
+        ThqNotify.success(context, successTitle, message: successMessage);
+      }
+    } catch (e) {
+      if (mounted) ThqNotify.error(context, errorTitle, message: '$e');
+    }
+  }
+
   Future<void> _createShiftDialog() async {
     final codeCtrl = TextEditingController(text: 'GEN');
     final nameCtrl = TextEditingController(text: 'General Shift');
@@ -1191,7 +1207,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () async {
+              onPressed: () => _runAction('Failed to Save Shift', () async {
                 await _service.workspace(
                   tenantId: _tenantId,
                   action: 'shift_save',
@@ -1207,7 +1223,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 await _loadAll();
-              },
+              }, successTitle: 'Shift saved'),
               child: const Text('Save Shift'),
             ),
           ],
@@ -1221,8 +1237,17 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Future<void> _assignShiftDialog() async {
+    final writable = LocationScopeService.writableLocations(widget.session);
+    if (_shifts.isEmpty || writable.isEmpty) {
+      ThqNotify.warning(
+        context,
+        'Cannot Assign Shift',
+        message: _shifts.isEmpty ? 'Create a shift first.' : 'No writable branch selected.',
+      );
+      return;
+    }
     var shiftId = _shifts.first['id'].toString();
-    var locId = _writeLoc;
+    var locId = writable.any((l) => l.id == _writeLoc) ? _writeLoc : writable.first.id;
     await showThqDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
@@ -1241,7 +1266,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               DropdownButtonFormField<String>(
                 initialValue: locId,
                 decoration: const InputDecoration(labelText: 'Branch'),
-                items: LocationScopeService.writableLocations(widget.session)
+                items: writable
                     .map((l) => DropdownMenuItem(value: l.id, child: Text('${l.code} • ${l.name}')))
                     .toList(),
                 onChanged: (v) => setLocal(() => locId = v),
@@ -1251,7 +1276,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () async {
+              onPressed: () => _runAction('Shift Assignment Failed', () async {
                 await _service.workspace(
                   tenantId: _tenantId,
                   action: 'shift_assign',
@@ -1260,7 +1285,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 await _loadAll();
-              },
+              }, successTitle: 'Shift assigned'),
               child: const Text('Assign'),
             ),
           ],
@@ -1295,7 +1320,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () async {
+              onPressed: () => _runAction('Failed to Register Kiosk', () async {
                 final res = await _service.devices(
                   tenantId: _tenantId,
                   action: 'create',
@@ -1307,7 +1332,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   await showActivationCodeDialog(context, activationResult: res);
                 }
                 await _loadAll();
-              },
+              }),
               child: const Text('Create & Issue Code'),
             ),
           ],
@@ -1319,19 +1344,73 @@ class _AttendanceScreenState extends State<AttendanceScreen>
 
   Future<void> _issueCredentialDialog(String staffId, String type) async {
     final idCtrl = TextEditingController();
-    final res = await _service.workspace(
-      tenantId: _tenantId,
-      action: 'credential_issue',
-      locationId: _writeLoc,
-      data: {
-        'staff_id': staffId,
-        'credential_type': type,
-        if (idCtrl.text.trim().isNotEmpty) 'credential_identifier': idCtrl.text.trim(),
-      },
+    final tokenCtrl = TextEditingController();
+    var offlineAllowed = true;
+    Map<String, dynamic>? issued;
+
+    await showThqDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: Text(type == 'qr_badge' ? 'Issue QR Badge' : 'Issue NFC/RFID Card'),
+          content: SizedBox(
+            width: 420,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: idCtrl,
+                  decoration: InputDecoration(
+                    labelText: type == 'qr_badge' ? 'Badge Code / Label (optional)' : 'Card Print Number (optional)',
+                  ),
+                ),
+                if (type == 'nfc_card') ...[
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: tokenCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Physical Card UID / Token (leave blank to auto-generate)',
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
+                SwitchListTile(
+                  value: offlineAllowed,
+                  title: const Text('Allow offline verification on kiosk'),
+                  onChanged: (v) => setLocal(() => offlineAllowed = v),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () => _runAction('Credential Issuance Failed', () async {
+                issued = await _service.workspace(
+                  tenantId: _tenantId,
+                  action: 'credential_issue',
+                  locationId: _writeLoc,
+                  data: {
+                    'staff_id': staffId,
+                    'credential_type': type,
+                    'offline_allowed': offlineAllowed,
+                    if (idCtrl.text.trim().isNotEmpty) 'credential_identifier': idCtrl.text.trim(),
+                    if (tokenCtrl.text.trim().isNotEmpty) 'raw_token': tokenCtrl.text.trim(),
+                  },
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+              }),
+              child: const Text('Issue'),
+            ),
+          ],
+        ),
+      ),
     );
     idCtrl.dispose();
-    if (!mounted) return;
-    final token = res['raw_token']?.toString() ?? '';
+    tokenCtrl.dispose();
+    if (!mounted || issued == null) return;
+
+    final token = issued!['raw_token']?.toString() ?? '';
     await showThqDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -1368,7 +1447,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
               onPressed: consent
-                  ? () async {
+                  ? () => _runAction('Enrollment Failed', () async {
                       await _service.workspace(
                         tenantId: _tenantId,
                         action: 'biometric_enroll',
@@ -1383,7 +1462,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       );
                       if (ctx.mounted) Navigator.pop(ctx);
                       await _loadAll();
-                    }
+                    }, successTitle: 'Biometric enrollment recorded')
                   : null,
               child: const Text('Record Enrollment'),
             ),
@@ -1427,7 +1506,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () async {
+              onPressed: () => _runAction('Failed to Save Policy', () async {
                 await _service.workspace(
                   tenantId: _tenantId,
                   action: 'policy_save',
@@ -1444,7 +1523,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 await _loadAll();
-              },
+              }, successTitle: 'Policy saved'),
               child: const Text('Save Policy'),
             ),
           ],
@@ -1485,7 +1564,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
             FilledButton(
-              onPressed: () async {
+              onPressed: () => _runAction('Failed to Save Leave Type', () async {
                 await _service.workspace(
                   tenantId: _tenantId,
                   action: 'leave_type_save',
@@ -1498,7 +1577,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 await _loadAll();
-              },
+              }, successTitle: 'Leave type saved'),
               child: const Text('Save'),
             ),
           ],
@@ -1527,7 +1606,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
           FilledButton(
-            onPressed: () async {
+            onPressed: () => _runAction('Failed to Save Holiday', () async {
               await _service.workspace(
                 tenantId: _tenantId,
                 action: 'holiday_save',
@@ -1536,7 +1615,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               );
               if (ctx.mounted) Navigator.pop(ctx);
               await _loadAll();
-            },
+            }, successTitle: 'Holiday saved'),
             child: const Text('Save'),
           ),
         ],

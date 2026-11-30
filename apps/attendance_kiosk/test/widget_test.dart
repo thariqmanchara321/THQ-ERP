@@ -87,7 +87,12 @@ class _FakeFaceDriver implements FaceBiometricEngineDriver {
 void main() {
   group('Hardware Adapters & Security Verification', () {
     test('QR badge adapter verifies active tokens, rejects replay, and rejects expired', () async {
-      final adapter = QrBadgeAdapter();
+      final persistedNonces = <String, DateTime>{};
+      final adapter = QrBadgeAdapter(
+        isNonceConsumed: (nonce) async =>
+            persistedNonces[nonce]?.isAfter(DateTime.now().toUtc()) ?? false,
+        markNonceConsumed: (nonce, exp) async => persistedNonces[nonce] = exp,
+      );
       const rawToken = 'THQATT-VALID-123';
       final directory = {
         'credentials': [
@@ -97,6 +102,7 @@ void main() {
             'credential_type': 'qr_badge',
             'credential_identifier': 'QR-001',
             'token_hash': CredentialTokenHasher.sha256Hex(rawToken),
+            'signing_secret': 'k',
             'offline_allowed': true,
           },
         ],
@@ -162,6 +168,48 @@ void main() {
       );
       expect(replay.matched, isFalse);
       expect(replay.failureReason, contains('replay'));
+
+      // Simulated restart: fresh adapter instance still sees persisted consumed nonce
+      final restartedAdapter = QrBadgeAdapter(
+        isNonceConsumed: (nonce) async =>
+            persistedNonces[nonce]?.isAfter(DateTime.now().toUtc()) ?? false,
+        markNonceConsumed: (nonce, exp) async => persistedNonces[nonce] = exp,
+      );
+      final replayAfterRestart = await restartedAdapter.verifyEmployee(
+        AttendanceVerificationRequest(
+          tenantId: 't1',
+          locationId: 'l1',
+          deviceId: 'd1',
+          isOffline: true,
+          presentedToken: signedRaw,
+          localDirectory: directory,
+        ),
+      );
+      expect(replayAfterRestart.matched, isFalse);
+      expect(replayAfterRestart.failureReason, contains('replay'));
+
+      // Tampered HMAC signature must be rejected
+      final tampered = SignedAttendanceQrToken(
+        tenantId: 't1',
+        staffId: 'emp-1',
+        credentialId: 'cred-1',
+        nonce: 'n-fresh',
+        issuedAtUtc: issued,
+        expiresAtUtc: expires,
+        signatureHex: '0' * 64,
+      ).encode();
+      final badSig = await restartedAdapter.verifyEmployee(
+        AttendanceVerificationRequest(
+          tenantId: 't1',
+          locationId: 'l1',
+          deviceId: 'd1',
+          isOffline: true,
+          presentedToken: tampered,
+          localDirectory: directory,
+        ),
+      );
+      expect(badSig.matched, isFalse);
+      expect(badSig.failureReason, contains('signature'));
     });
 
     test('NFC adapter rejects expired or offline-disallowed cards', () async {

@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.thq.erp.attendance_kiosk"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
