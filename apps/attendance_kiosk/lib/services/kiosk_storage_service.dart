@@ -97,10 +97,12 @@ class KioskStorageService {
     await _secure.write(key: _bindingKey, value: jsonEncode(binding.toJson()));
   }
 
-  Future<void> clearBinding() async {
+  Future<void> clearBinding({bool preserveQueue = true}) async {
     await _secure.delete(key: _bindingKey);
     await _secure.delete(key: _directoryKey);
-    await _secure.delete(key: _queueKey);
+    if (!preserveQueue) {
+      await _secure.delete(key: _queueKey);
+    }
   }
 
   Future<void> saveDirectory(Map<String, dynamic> directory) async {

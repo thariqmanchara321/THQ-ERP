@@ -5,6 +5,8 @@ import 'package:attendance_kiosk/adapters/fingerprint_adapter.dart';
 import 'package:attendance_kiosk/adapters/nfc_card_adapter.dart';
 import 'package:attendance_kiosk/adapters/qr_badge_adapter.dart';
 import 'package:attendance_kiosk/screens/kiosk_home_screen.dart';
+import 'package:attendance_kiosk/services/kiosk_lock_service.dart';
+import 'package:attendance_kiosk/services/kiosk_nfc_service.dart';
 import 'package:attendance_kiosk/services/kiosk_storage_service.dart';
 import 'package:attendance_kiosk/services/kiosk_sync_service.dart';
 import 'package:erp_core/erp_core.dart';
@@ -29,10 +31,12 @@ class _InMemoryKioskStorage extends KioskStorageService {
   Future<void> saveBinding(KioskBinding binding) async => _binding = binding;
 
   @override
-  Future<void> clearBinding() async {
+  Future<void> clearBinding({bool preserveQueue = true}) async {
     _binding = null;
     _dir = {};
-    _queue.clear();
+    if (!preserveQueue) {
+      _queue.clear();
+    }
   }
 
   @override
@@ -356,6 +360,26 @@ void main() {
       expect(res.inserted, 1);
       expect(await storage.readQueue(), isEmpty);
 
+      // Server 500 must retain offline queued events without silent discard
+      await storage.enqueueEvent({
+        'event_uuid': 'ev-2',
+        'staff_id': 'emp-1',
+        'event_type': 'CHECK_OUT',
+        'registration_method': 'qr',
+        'event_timestamp': DateTime.now().toUtc().toIso8601String(),
+        'device_sequence_no': 2,
+      });
+      final failingClient = MockClient(
+        (_) async => http.Response(jsonEncode({'error': 'Transient outage'}), 500),
+      );
+      final failingSync = KioskSyncService(storage: storage, client: failingClient);
+      await expectLater(failingSync.flushQueue(binding), throwsException);
+      expect((await storage.readQueue()).length, 1);
+
+      // Clear binding preserves offline queue by default so punches are not lost
+      await storage.clearBinding();
+      expect((await storage.readQueue()).length, 1);
+
       // Revoked device returns 403 -> throws KioskRevokedException
       final revokedClient = MockClient((_) async => http.Response(
         jsonEncode({'error': 'Kiosk revoked.'}),
@@ -366,6 +390,32 @@ void main() {
         revokedSync.refreshDirectory(binding),
         throwsA(isA<KioskRevokedException>()),
       );
+    });
+
+    test('KioskLockStatus distinguishes managed lock-task from standard pinning and NFC service safely degrades off-device', () async {
+      final locked = KioskLockStatus.fromMap({
+        'lockTaskActive': true,
+        'deviceOwner': true,
+        'mode': 'locked',
+        'autoStartEnabled': true,
+      });
+      expect(locked.lockTaskActive, isTrue);
+      expect(locked.deviceOwner, isTrue);
+      expect(locked.mode, 'locked');
+      expect(locked.autoStartEnabled, isTrue);
+
+      final pinned = KioskLockStatus.fromMap({
+        'lockTaskActive': true,
+        'deviceOwner': false,
+        'mode': 'pinned',
+        'autoStartEnabled': false,
+      });
+      expect(pinned.deviceOwner, isFalse);
+      expect(pinned.mode, 'pinned');
+
+      final nfc = KioskNfcService();
+      final st = await nfc.checkStatus();
+      expect(st.supported, isFalse);
     });
   });
 

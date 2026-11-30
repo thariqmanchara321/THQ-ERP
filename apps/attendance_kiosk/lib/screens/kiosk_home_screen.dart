@@ -6,6 +6,7 @@ import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:uuid/uuid.dart';
 
 import '../services/kiosk_lock_service.dart';
+import '../services/kiosk_nfc_service.dart';
 import '../services/kiosk_storage_service.dart';
 import '../services/kiosk_sync_service.dart';
 
@@ -32,6 +33,7 @@ class KioskHomeScreen extends StatefulWidget {
 class _KioskHomeScreenState extends State<KioskHomeScreen> {
   final _engine = const AttendanceCalculationEngine();
   final _lockService = KioskLockService();
+  final _nfcService = KioskNfcService();
 
   DateTime _now = DateTime.now();
   Timer? _clockTimer;
@@ -39,7 +41,12 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
   Timer? _bannerResetTimer;
 
   bool _online = true;
+  bool _syncInFlight = false;
+  bool _syncQueued = false;
   int _pendingCount = 0;
+  DateTime? _lastSyncAt;
+  String? _lastSyncError;
+  KioskLockStatus? _lockStatus;
   Map<String, dynamic> _directory = const {};
   final Map<AttendanceRegistrationMethod, AttendanceHardwareCapability> _caps = {};
 
@@ -63,10 +70,18 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
     _clockTimer?.cancel();
     _syncTimer?.cancel();
     _bannerResetTimer?.cancel();
+    _nfcService.stopReaderMode();
+    _lockService.setKeepScreenOn(false);
     super.dispose();
   }
 
   Future<void> _init() async {
+    await _lockService.setKeepScreenOn(true);
+    var status = await _lockService.getStatus();
+    if (status != null && !status.autoStartEnabled) {
+      await _lockService.setAutoStartEnabled(true);
+      status = await _lockService.getStatus();
+    }
     for (final a in widget.adapters) {
       await a.initialize();
       final cap = await a.checkAvailability();
@@ -76,6 +91,7 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
     final queue = await widget.storage.readQueue();
     if (mounted) {
       setState(() {
+        _lockStatus = status;
         _directory = cachedDir;
         _pendingCount = queue.length;
       });
@@ -84,6 +100,11 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
   }
 
   Future<void> _syncAll() async {
+    if (_syncInFlight) {
+      _syncQueued = true;
+      return;
+    }
+    _syncInFlight = true;
     try {
       await widget.syncService.flushQueue(widget.binding);
       final dir = await widget.syncService.refreshDirectory(widget.binding);
@@ -93,18 +114,28 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
           _online = true;
           _directory = dir;
           _pendingCount = queue.length;
+          _lastSyncAt = DateTime.now();
+          _lastSyncError = null;
         });
       }
     } on KioskRevokedException {
-      await widget.storage.clearBinding();
+      await _lockService.setAutoStartEnabled(false);
+      await widget.storage.clearBinding(preserveQueue: true);
       if (mounted) widget.onRevokedOrUnbound();
-    } catch (_) {
+    } catch (e) {
       final queue = await widget.storage.readQueue();
       if (mounted) {
         setState(() {
           _online = false;
           _pendingCount = queue.length;
+          _lastSyncError = e.toString();
         });
+      }
+    } finally {
+      _syncInFlight = false;
+      if (_syncQueued && mounted) {
+        _syncQueued = false;
+        unawaited(_syncAll());
       }
     }
   }
@@ -219,60 +250,157 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
   }
 
   Future<String?> _scanQrTokenDialog() async {
-    String? scanned;
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Scan Employee QR Badge'),
-        content: SizedBox(
-          width: 340,
-          height: 320,
-          child: MobileScanner(
-            onDetect: (capture) {
-              for (final barcode in capture.barcodes) {
-                final raw = barcode.rawValue;
-                if (raw != null && raw.trim().isNotEmpty) {
-                  scanned = raw.trim();
-                  Navigator.pop(ctx);
-                  break;
-                }
-              }
-            },
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-        ],
-      ),
+    final controller = MobileScannerController(
+      detectionSpeed: DetectionSpeed.noDuplicates,
+      formats: const [BarcodeFormat.qrCode],
     );
+    String? scanned;
+    var handled = false;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Row(
+            children: [
+              const Expanded(child: Text('Scan Employee QR Badge')),
+              IconButton(
+                tooltip: 'Toggle Flash',
+                onPressed: () => controller.toggleTorch(),
+                icon: const Icon(Icons.flash_on_outlined),
+              ),
+              IconButton(
+                tooltip: 'Switch Camera',
+                onPressed: () => controller.switchCamera(),
+                icon: const Icon(Icons.cameraswitch_outlined),
+              ),
+            ],
+          ),
+          content: SizedBox(
+            width: 340,
+            height: 320,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: MobileScanner(
+                controller: controller,
+                errorBuilder: (context, error) => Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.videocam_off_outlined, size: 40),
+                        const SizedBox(height: 8),
+                        Text(
+                          'Camera unavailable: ${error.errorCode.name}',
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: () => controller.start(),
+                          icon: const Icon(Icons.refresh),
+                          label: const Text('Retry Camera'),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                onDetect: (capture) {
+                  if (handled) return;
+                  for (final barcode in capture.barcodes) {
+                    final raw = barcode.rawValue;
+                    if (raw != null && raw.trim().isNotEmpty) {
+                      handled = true;
+                      scanned = raw.trim();
+                      if (ctx.mounted) Navigator.pop(ctx);
+                      break;
+                    }
+                  }
+                },
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          ],
+        ),
+      );
+    } finally {
+      await controller.dispose();
+    }
     return scanned;
   }
 
   Future<String?> _tapCardPromptDialog() async {
     final ctrl = TextEditingController();
-    final res = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Tap NFC / RFID Card'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          obscureText: true,
-          decoration: const InputDecoration(
-            labelText: 'Tap card on reader (HID/NFC input)',
-          ),
-          onSubmitted: (v) => Navigator.pop(ctx, v.trim()),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, ctrl.text.trim()),
-            child: const Text('Verify'),
-          ),
-        ],
-      ),
-    );
-    ctrl.dispose();
+    final nfcStatus = await _nfcService.checkStatus();
+    var handled = false;
+    String? res;
+
+    if (!mounted) {
+      ctrl.dispose();
+      return null;
+    }
+
+    try {
+      res = await showDialog<String>(
+        context: context,
+        builder: (ctx) {
+          if (nfcStatus.supported && nfcStatus.enabled) {
+            unawaited(
+              _nfcService.startReaderMode((uidHex) {
+                if (handled) return;
+                handled = true;
+                if (ctx.mounted) Navigator.pop(ctx, uidHex);
+              }),
+            );
+          }
+          final statusText = !nfcStatus.supported
+              ? 'Built-in NFC not detected on this device; use external HID USB card reader.'
+              : (!nfcStatus.enabled
+                  ? 'Device NFC is turned off in Android Settings (or use HID USB reader).'
+                  : 'Android NFC ready — hold card near reader, or scan via HID USB.');
+
+          return AlertDialog(
+            title: const Text('Tap NFC / RFID Card'),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(statusText, style: Theme.of(ctx).textTheme.bodySmall),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  obscureText: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Card UID / Token (NFC or HID input)',
+                  ),
+                  onSubmitted: (v) {
+                    if (handled) return;
+                    handled = true;
+                    Navigator.pop(ctx, v.trim());
+                  },
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              FilledButton(
+                onPressed: () {
+                  if (handled) return;
+                  handled = true;
+                  Navigator.pop(ctx, ctrl.text.trim());
+                },
+                child: const Text('Verify'),
+              ),
+            ],
+          );
+        },
+      );
+    } finally {
+      await _nfcService.stopReaderMode();
+      ctrl.dispose();
+    }
     return res;
   }
 
@@ -347,56 +475,102 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
     pinCtrl.dispose();
     if (ok != true || !mounted) return;
 
+    final statusNow = await _lockService.getStatus();
+    if (!mounted) return;
+    setState(() => _lockStatus = statusNow);
+
     await showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Kiosk Administration'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
-            Text('Pending Offline Queue: $_pendingCount event(s)'),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pop(ctx);
-                _lockService.startLockTask();
-              },
-              icon: const Icon(Icons.lock_outline),
-              label: const Text('Enable Android Lock-Task Mode'),
+      builder: (ctx) {
+        var autoStart = _lockStatus?.autoStartEnabled ?? false;
+        final modeLabel = switch (_lockStatus?.mode) {
+          'locked' => 'Managed Lock-Task (Device Owner)',
+          'pinned' => 'Android Screen Pinning (Standard)',
+          _ => 'Unlocked (Normal App Window)',
+        };
+        return StatefulBuilder(
+          builder: (ctx, setLocal) => AlertDialog(
+            title: const Text('Kiosk Administration'),
+            content: SizedBox(
+              width: 380,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
+                  Text('Kiosk Mode: $modeLabel'),
+                  Text('Pending Offline Queue: $_pendingCount event(s)'),
+                  if (_lastSyncAt != null)
+                    Text('Last Sync: ${_lastSyncAt!.toLocal().toIso8601String().substring(0, 19)}'),
+                  if (_lastSyncError != null)
+                    Text(
+                      'Last Sync Error: $_lastSyncError',
+                      style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: autoStart,
+                    title: const Text('Auto-Start After Android Reboot'),
+                    onChanged: (v) async {
+                      await _lockService.setAutoStartEnabled(v);
+                      final refreshed = await _lockService.getStatus();
+                      setLocal(() => autoStart = v);
+                      if (mounted) setState(() => _lockStatus = refreshed);
+                    },
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      final started = await _lockService.startLockTask();
+                      if (mounted) setState(() => _lockStatus = started);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    icon: const Icon(Icons.lock_outline),
+                    label: const Text('Enable Android Lock-Task Mode'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      await _lockService.stopLockTask();
+                      final refreshed = await _lockService.getStatus();
+                      if (mounted) setState(() => _lockStatus = refreshed);
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    },
+                    icon: const Icon(Icons.lock_open_outlined),
+                    label: const Text('Exit Lock-Task Mode'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await _syncAll();
+                    },
+                    icon: const Icon(Icons.sync),
+                    label: const Text('Force Sync Now'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      await _lockService.setAutoStartEnabled(false);
+                      await widget.storage.clearBinding(preserveQueue: true);
+                      if (mounted) widget.onRevokedOrUnbound();
+                    },
+                    icon: const Icon(Icons.link_off),
+                    label: Text(
+                      _pendingCount > 0
+                          ? 'Unbind Kiosk (keeps $_pendingCount queued event(s))'
+                          : 'Unbind Kiosk',
+                    ),
+                  ),
+                ],
+              ),
             ),
-            OutlinedButton.icon(
-              onPressed: () {
-                Navigator.pop(ctx);
-                _lockService.stopLockTask();
-              },
-              icon: const Icon(Icons.lock_open_outlined),
-              label: const Text('Exit Lock-Task Mode'),
-            ),
-            OutlinedButton.icon(
-              onPressed: () async {
-                Navigator.pop(ctx);
-                await _syncAll();
-              },
-              icon: const Icon(Icons.sync),
-              label: const Text('Force Sync Now'),
-            ),
-            TextButton.icon(
-              onPressed: () async {
-                Navigator.pop(ctx);
-                await widget.storage.clearBinding();
-                if (mounted) widget.onRevokedOrUnbound();
-              },
-              icon: const Icon(Icons.link_off),
-              label: const Text('Unbind Kiosk'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
-        ],
-      ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+            ],
+          ),
+        );
+      },
     );
   }
 
