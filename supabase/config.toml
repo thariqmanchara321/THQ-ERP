@@ -420,6 +420,9 @@ verify_jwt = false
 [functions.device-activate]
 verify_jwt = false
 
+[functions.app-release-download]
+verify_jwt = false
+
 # Privileged management functions require a signed-in Supabase session.
 [functions.manage-business-users-v31]
 verify_jwt = true
@@ -428,4 +431,7 @@ verify_jwt = true
 verify_jwt = true
 
 [functions.delete-business-v41]
+verify_jwt = true
+
+[functions.thq-api]
 verify_jwt = true
