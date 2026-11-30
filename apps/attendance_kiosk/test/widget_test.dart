@@ -20,6 +20,23 @@ class _InMemoryKioskStorage extends KioskStorageService {
   Map<String, dynamic> _dir = {};
   final List<Map<String, dynamic>> _queue = [];
   int _seq = 0;
+  String? _customPin;
+
+  @override
+  Future<bool> hasCustomAdminPin() async => _customPin != null;
+
+  @override
+  Future<bool> verifyAdminPin(String pin) async =>
+      pin.trim() == (_customPin ?? '2580');
+
+  @override
+  Future<void> setAdminPin(String newPin) async {
+    final clean = newPin.trim();
+    if (clean.length < 4 || clean == '2580') {
+      throw ArgumentError('Admin PIN must be at least 4 characters and not 2580.');
+    }
+    _customPin = clean;
+  }
 
   @override
   Future<String> getInstallationId() async => 'inst-test-1';
@@ -420,6 +437,17 @@ void main() {
       final nfc = KioskNfcService();
       final st = await nfc.checkStatus();
       expect(st.supported, isFalse);
+
+      // Default Admin PIN rejection & custom PIN persistence
+      final pinStorage = _InMemoryKioskStorage();
+      expect(await pinStorage.hasCustomAdminPin(), isFalse);
+      expect(await pinStorage.verifyAdminPin('2580'), isTrue);
+      await expectLater(pinStorage.setAdminPin('2580'), throwsArgumentError);
+      await expectLater(pinStorage.setAdminPin('12'), throwsArgumentError);
+      await pinStorage.setAdminPin('7391');
+      expect(await pinStorage.hasCustomAdminPin(), isTrue);
+      expect(await pinStorage.verifyAdminPin('2580'), isFalse);
+      expect(await pinStorage.verifyAdminPin('7391'), isTrue);
     });
   });
 

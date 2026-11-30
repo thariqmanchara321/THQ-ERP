@@ -153,6 +153,11 @@ class KioskStorageService {
     await _secure.write(key: _queueKey, value: jsonEncode(remaining));
   }
 
+  Future<bool> hasCustomAdminPin() async {
+    final stored = await _secure.read(key: _adminPinHashKey);
+    return stored != null && stored.isNotEmpty;
+  }
+
   Future<bool> verifyAdminPin(String pin) async {
     final stored = await _secure.read(key: _adminPinHashKey);
     final defaultHash = sha256.convert(utf8.encode('2580')).toString();
@@ -162,7 +167,11 @@ class KioskStorageService {
   }
 
   Future<void> setAdminPin(String newPin) async {
-    final hash = sha256.convert(utf8.encode(newPin.trim())).toString();
+    final clean = newPin.trim();
+    if (clean.length < 4 || clean == '2580') {
+      throw ArgumentError('Admin PIN must be at least 4 characters and not 2580.');
+    }
+    final hash = sha256.convert(utf8.encode(clean)).toString();
     await _secure.write(key: _adminPinHashKey, value: hash);
   }
 

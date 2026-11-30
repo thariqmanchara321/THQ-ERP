@@ -450,32 +450,53 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
 
   Future<void> _openAdminMenu() async {
     final pinCtrl = TextEditingController();
+    String? pinError;
     final ok = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Kiosk Admin Unlock'),
-        content: TextField(
-          controller: pinCtrl,
-          obscureText: true,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Enter Admin PIN'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(
-            onPressed: () async {
-              final verified = await widget.storage.verifyAdminPin(pinCtrl.text);
-              if (ctx.mounted) Navigator.pop(ctx, verified);
-            },
-            child: const Text('Unlock'),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Kiosk Admin Unlock'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
+                controller: pinCtrl,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Enter Admin PIN'),
+              ),
+              if (pinError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  pinError!,
+                  style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12),
+                ),
+              ],
+            ],
           ),
-        ],
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () async {
+                final verified = await widget.storage.verifyAdminPin(pinCtrl.text);
+                if (!verified) {
+                  setLocal(() => pinError = 'Incorrect Admin PIN.');
+                  return;
+                }
+                if (ctx.mounted) Navigator.pop(ctx, true);
+              },
+              child: const Text('Unlock'),
+            ),
+          ],
+        ),
       ),
     );
     pinCtrl.dispose();
     if (ok != true || !mounted) return;
 
     final statusNow = await _lockService.getStatus();
+    var hasCustomPin = await widget.storage.hasCustomAdminPin();
     if (!mounted) return;
     setState(() => _lockStatus = statusNow);
 
@@ -493,16 +514,31 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
             title: const Text('Kiosk Administration'),
             content: SizedBox(
               width: 380,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
-                  Text('Kiosk Mode: $modeLabel'),
-                  Text(
-                    'Lock-Task Allowlisted: ${_lockStatus?.lockTaskPermitted == true ? 'Yes (Device Owner)' : 'No (Standard screen pinning only)'}',
-                    style: Theme.of(ctx).textTheme.bodySmall,
-                  ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!hasCustomPin)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.shade50,
+                          border: Border.all(color: Colors.orange),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text(
+                          'Default Admin PIN (2580) is still active. Change it before starting a pilot.',
+                          style: TextStyle(color: Colors.orange.shade900, fontSize: 12),
+                        ),
+                      ),
+                    Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
+                    Text('Kiosk Mode: $modeLabel'),
+                    Text(
+                      'Lock-Task Allowlisted: ${_lockStatus?.lockTaskPermitted == true ? 'Yes (Device Owner)' : 'No (Standard screen pinning only)'}',
+                      style: Theme.of(ctx).textTheme.bodySmall,
+                    ),
                   Text('Pending Offline Queue: $_pendingCount event(s)'),
                   if (_lastSyncAt != null)
                     Text('Last Sync: ${_lastSyncAt!.toLocal().toIso8601String().substring(0, 19)}'),
@@ -546,6 +582,16 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                   ),
                   OutlinedButton.icon(
                     onPressed: () async {
+                      final changed = await _changeAdminPinDialog();
+                      if (changed) {
+                        setLocal(() => hasCustomPin = true);
+                      }
+                    },
+                    icon: const Icon(Icons.pin_outlined),
+                    label: const Text('Change Admin PIN'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: () async {
                       Navigator.pop(ctx);
                       await _syncAll();
                     },
@@ -568,6 +614,7 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                   ),
                 ],
               ),
+              ),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
@@ -576,6 +623,67 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
         );
       },
     );
+  }
+
+  Future<bool> _changeAdminPinDialog() async {
+    final pin1 = TextEditingController();
+    final pin2 = TextEditingController();
+    String? err;
+    var saved = false;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Change Kiosk Admin PIN'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: pin1,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'New PIN (min 4 digits, not 2580)'),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: pin2,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(labelText: 'Confirm New PIN'),
+              ),
+              if (err != null) ...[
+                const SizedBox(height: 8),
+                Text(err!, style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12)),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            FilledButton(
+              onPressed: () async {
+                final p1 = pin1.text.trim();
+                final p2 = pin2.text.trim();
+                if (p1 != p2) {
+                  setLocal(() => err = 'PINs do not match.');
+                  return;
+                }
+                try {
+                  await widget.storage.setAdminPin(p1);
+                  saved = true;
+                  if (ctx.mounted) Navigator.pop(ctx);
+                } catch (e) {
+                  setLocal(() => err = '$e');
+                }
+              },
+              child: const Text('Save PIN'),
+            ),
+          ],
+        ),
+      ),
+    );
+    pin1.dispose();
+    pin2.dispose();
+    return saved;
   }
 
   @override

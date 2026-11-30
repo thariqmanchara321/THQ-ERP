@@ -36,8 +36,9 @@
    & .\tools\mobile_release\BUILD_ATTENDANCE_KIOSK_RELEASE.ps1 -RequireReleaseSigning -OutputRoot "$env:USERPROFILE\THQ_Releases\attendance-kiosk"
    ```
 - **Current Development Build Record (Debug Keystore — Dev Only):**
-  - Artifact: `apps/attendance_kiosk/build/app/outputs/flutter-apk/app-release.apk` (`67,546,072` bytes / `64.4 MB`)
-  - APK SHA-256: `343F5305B0499CDB9FBD763582CC79F8D98E4D7F9F55FB08043B2A036FEE2FE0`
+  - Artifact: `apps/attendance_kiosk/build/app/outputs/flutter-apk/app-release.apk` (`67,579,688` bytes / `64.4 MB`)
+  - Package & Version: `com.thq.erp.attendance_kiosk` (`versionCode=1`, `versionName=1.0.0`, `minSdk=24`, `targetSdk=36`, `compileSdk=37`)
+  - APK SHA-256: `CC41FD70EF8835FF1EC3E995D5BDB697D0069721DC41C93620B3F91AF2D79F32`
   - Signing Certificate: `CN=Android Debug` (Debug Keystore SHA-256 `4a0353ca4b3ab6d0670c62cb2ab5df4342c716492897a38227c53fa598907c3c`) — **NOT for production/fleet distribution**.
 
 ---
@@ -57,12 +58,12 @@
 ## 4. Physical Pilot Execution Checklist
 
 1. **Backend & Tenant Isolation:** Confirm releases `#721`–`#726` and Edge Functions `kiosk-activate` / `kiosk-sync` are active; enable `attendance` module **only** for the designated pilot tenant (with `staff` enabled).
-2. **APK Installation:** Install release-signed APK via `adb install -r` or MDM; grant `android.permission.CAMERA` (and verify Android NFC toggle if testing NFC cards).
-3. **Policy, Shifts & Binding:** Save default attendance policy (`max_clock_drift_seconds`) & shifts in Client App, register kiosk for the pilot branch, obtain Activation Code, and bind in `KioskActivationScreen`.
+2. **APK Installation & Security Hygiene:** Install release-signed APK via `adb install -r` or MDM; grant `android.permission.CAMERA`. Unlock Kiosk Admin (default PIN `2580`) and immediately click **Change Admin PIN** (`setAdminPin` enforces >= 4 chars and rejects `2580`; an in-app orange banner warns while the default PIN remains active).
+3. **Policy, Shifts & Binding:** Save default attendance policy (`max_clock_drift_seconds`) & shifts in Client App, register kiosk for the dedicated pilot branch, obtain Activation Code, and bind in `KioskActivationScreen`.
 4. **QR Validation (Primary):** Enroll QR badges, test camera preview/focus/torch/camera flip across distances & lighting, duplicate scan rejection, expired/wrong-tenant rejection, and replay rejection across restart.
-5. **NFC/RFID Validation (Optional):** Test built-in `NfcAdapter` reader tap and/or HID USB reader matching enrolled credential hashes (`nfc_card` / `rfid_card`), unknown/revoked card rejection. Raw UID alone is never treated as cryptographic proof.
-6. **Offline Capture & Sync Soak:** Disconnect Wi-Fi, record `Check In → Start Break → End Break → Check Out`, force-close and restart app (and reboot if Device Owner), verify pending count persists, reconnect Wi-Fi, confirm chronological sync and duplicate idempotency.
-7. **Closing, Payroll Reconciliation & Revocation:** Run `Review Current Period` → resolve missing punches/OT → `Finalize` → test `Reopen` → re-`Finalize` → `Transfer to Payroll` (`staff_earnings_v630` creates 1 row idempotently). Verify kiosk `Revoke` returns HTTP `403` while preserving unsynced offline records.
+5. **NFC/RFID Validation (Optional — Exclude for QR-Only Pilot):** Test built-in `NfcAdapter` reader tap and/or HID USB reader matching enrolled credential hashes (`nfc_card` / `rfid_card`) and unknown/revoked card rejection. **Security limitation:** raw NFC UID alone is not cryptographic proof of identity and should remain secondary to server-authorized active/revoked status or signed credentials.
+6. **Offline Capture & Sync Soak:** Disconnect Wi-Fi, record `Check In → Start Break → End Break → Check Out`, force-close and restart app (and reboot if Device Owner), verify pending count persists, reconnect Wi-Fi, confirm chronological sync and duplicate idempotency. Respond to failed sync indicators via Kiosk Admin sync error readout and `Force Sync Now`.
+7. **Closing, Payroll Reconciliation & Revocation:** Run `Review Current Period` → resolve missing punches/OT → `Finalize` → test `Reopen` → re-`Finalize` → `Transfer to Payroll` (`staff_earnings_v630` creates 1 row idempotently, zero automatic payments). Verify kiosk `Revoke` returns HTTP `403` while preserving unsynced offline records.
 
 ---
 
@@ -71,27 +72,27 @@
 | Capability | Current Architecture & Adapter | Pilot Status | Remaining Vendor / Hardware Requirement |
 |---|---|---|---|
 | **QR Badge** | `QrBadgeAdapter` + `mobile_scanner` + `SignedAttendanceQrToken` (HMAC-SHA256 + persistent nonce store) | **Primary Pilot Method** (automated & Android 15 emulator verified) | Physical tablet camera optics/lighting/angle field validation |
-| **NFC / RFID** | `NfcCardAdapter` + Android `NfcAdapter.enableReaderMode` (`com.thq.erp/kiosk_nfc`) + HID USB fallback | **Supported (Pending Physical Device & Card Test)** | Physical NFC-enabled Android device + ISO14443/MIFARE cards or HID USB reader |
+| **NFC / RFID** | `NfcCardAdapter` + Android `NfcAdapter.enableReaderMode` (`com.thq.erp/kiosk_nfc`) + HID USB fallback | **Optional / Pending Physical Hardware Test** | Physical NFC-enabled Android device + ISO14443/MIFARE cards or HID USB reader |
 | **Face Recognition** | `FaceRecognitionAdapter` (`FaceCaptureDriver` SPI with liveness gate) | **Optional / Disabled for Pilot** | OEM/vendor liveness SDK plugin implementing `FaceCaptureDriver` |
 | **Fingerprint** | `FingerprintAdapter` (`FingerprintScannerDriver` SPI) | **Optional / Disabled for Pilot** | External USB/UART 1:N fingerprint hardware + OEM SDK (phone lockscreen biometrics disallowed) |
 
 ---
 
-## 6. Phase 11.1 Pilot Acceptance Ledger
+## 6. Phase 11.2 Pilot Acceptance Ledger
 
 | Test | Status | Evidence & Notes |
 |---|---|---|
-| APK build | Verified | `flutter build apk --release` succeeded (`64.4 MB`, SHA-256 `343F5305...36FEE2FE0`) |
-| APK installation | Verified | Installed cleanly on Android 15 `Medium_Tablet` emulator (`emulator-5554`, SDK 35) via `adb install -r` |
-| Emulator runtime | Verified | Cold start, tablet activation UI, permissions (`CAMERA`, `NFC`, `RECEIVE_BOOT_COMPLETED`), `BootCompletedReceiver`, `KioskDeviceAdminReceiver`, zero crash in `logcat` |
-| Physical camera QR | Pending until physically tested | No physical Android hardware attached; emulator has no physical camera optics test |
+| APK build | Verified | `flutter build apk --release` succeeded (`67,579,688` bytes / `64.4 MB`, SHA-256 `CC41FD70EF8835FF1EC3E995D5BDB697D0069721DC41C93620B3F91AF2D79F32`) |
+| APK installation | Verified (Emulator Only) | Phase 11.1 APK (`com.thq.erp.attendance_kiosk`, `v1.0.0+1`) installed cleanly on Android 15 `Medium_Tablet` emulator (`emulator-5554`, SDK 35); **Physical tablet install: BLOCKED — HARDWARE UNAVAILABLE** |
+| Emulator runtime | Verified | Cold start, tablet activation UI, permissions (`CAMERA`, `NFC`, `RECEIVE_BOOT_COMPLETED`), `BootCompletedReceiver`, `KioskDeviceAdminReceiver`, zero crashes in `logcat` |
+| Physical camera QR | BLOCKED — HARDWARE UNAVAILABLE | No physical Android hardware attached (`adb devices -l` empty); emulator cannot validate real camera optics/lighting |
 | QR replay protection | Verified | Automated HMAC-SHA256 verification, tamper rejection, and cross-restart persistent nonce replay tests pass (`widget_test.dart`, `attendance_calculation_engine_test.dart`) |
-| Physical NFC | Pending until physically tested | Emulator lacks NFC radio (`android.hardware.nfc = false`); channel & adapter contract unit-tested only |
-| USB RFID | Pending until physically tested | HID keyboard wedge dialog path implemented; no physical USB reader connected |
-| Standard screen pinning | Verified | Verified `mLockTaskModeState=PINNED` on Android 15 emulator Task 17 via `am task lock`; `DeviceOwner=false`, `LockTaskPermitted=false` |
-| Managed Lock-Task | Pending physical Device Owner provisioning | `KioskDeviceAdminReceiver`, `isLockTaskPermitted`, and `setLockTaskPackages` implemented; requires unprovisioned physical device or MDM `set-device-owner` to verify `mode=locked` |
-| Physical reboot/auto-launch | Pending until physically tested | `BootCompletedReceiver` (`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`) and persisted `auto_start_enabled` verified; actual device power-cycle boot requires physical hardware |
-| Automated offline tests | Verified | `widget_test.dart` (`MockClient`) + `test_attendance_workforce_v840.sql` + live `kiosk-sync`/`kiosk-activate` HTTPS probes confirm chronological sync, HTTP 500 retention, `clearBinding` queue preservation, and `403` revocation |
-| Physical offline soak | Pending until physically tested | Multi-hour physical Wi-Fi disconnect/reconnect and app-kill soak requires target tablet |
-| Payroll integration | Verified through isolated tests | Rolled-back SQL lifecycle (`test_attendance_workforce_v840.sql`) + `attendance_calculation_engine_test.dart` confirm lock, reopen, unapproved OT exclusion, and idempotent `staff_earnings_v630` transfer |
-| Release signing | Pending authorized release certificate | External Gradle signing (`key.properties` / env vars) + fail-closed `-RequireReleaseSigning` implemented and verified failing closed when absent; existing local keystore contains `thq-client-mobile` / `thq-mobile-pos` only, no `thq-attendance-kiosk` credentials yet |
+| Physical NFC | BLOCKED — HARDWARE UNAVAILABLE | Optional for QR-only pilot; emulator lacks NFC radio (`android.hardware.nfc = false`); UID-only limits documented |
+| USB RFID | BLOCKED — HARDWARE UNAVAILABLE | Optional; HID keyboard wedge dialog path implemented; no physical USB reader connected |
+| Standard screen pinning | Verified (Emulator) | Verified `mLockTaskModeState=PINNED` on Android 15 emulator Task 17 via `am task lock`; `DeviceOwner=false`, `LockTaskPermitted=false` |
+| Managed Lock-Task | Pending physical Device Owner provisioning | `KioskDeviceAdminReceiver`, `isLockTaskPermitted`, and `setLockTaskPackages` implemented; requires unprovisioned physical tablet or MDM `set-device-owner` to verify `mode=locked` |
+| Physical reboot/auto-launch | BLOCKED — HARDWARE UNAVAILABLE | `BootCompletedReceiver` (`BOOT_COMPLETED` / `MY_PACKAGE_REPLACED`) and persisted `auto_start_enabled` verified in manifest/tests; real power-cycle boot requires physical hardware |
+| Automated offline & Admin PIN tests | Verified | `widget_test.dart` (`7/7` incl. HTTP 500 retention, `clearBinding` queue preservation, default `2580` rejection & custom Admin PIN), `test_attendance_workforce_v840.sql`, and live `kiosk-sync`/`kiosk-activate` HTTPS probes |
+| Physical offline soak | BLOCKED — HARDWARE UNAVAILABLE | Actual Wi-Fi disconnect/reconnect multi-hour soak duration = 0m on hardware; pending target tablet |
+| Payroll & RBAC integration | Verified through isolated tests | `test_attendance_workforce_v840.sql`, `attendance_calculation_engine_test.dart` (`13/13`), `client_app` (`22/22`), `erp_core`/`client_mobile`/`admin_panel` analysis confirm preserved `staff_*_v630` tables, lock/reopen, unapproved OT exclusion, and idempotent `staff_earnings_v630` transfer |
+| Release signing | BLOCKED — AUTHORIZED CERTIFICATE PENDING | External Gradle signing (`key.properties` / env vars) + fail-closed `-RequireReleaseSigning` verified (`FAIL_CLOSED_OK`); existing `%USERPROFILE%\.thq\keys\thq-mobile-release.jks` holds `thq-client-mobile` & `thq-mobile-pos` only; no `thq-attendance-kiosk` release credentials configured yet |
