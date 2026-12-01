@@ -644,12 +644,146 @@ begin
   assert jsonb_array_length(v_res->'daily_rows') >= 3, 'reports must include daily_rows';
   assert jsonb_array_length(v_res->'manual_events') >= 2, 'reports must include manual_events';
 
+  -- 10. Phase 12.1 Acceptance Fixes: strict RBAC, multi-session, break overlap, bounds, & regular_hours reconciliation
+  -- 10a. Restricted clerk WITHOUT attendance.audit_view or attendance.correction_submit must be denied audit_list & correction_submit
+  perform set_config('request.jwt.claim.sub', v_mgr_uid::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_mgr_uid::text, 'role', 'authenticated')::text, true);
+
+  begin
+    perform public.attendance_workspace_v840(v_tenant_a, 'audit_list', jsonb_build_object('from', '2026-11-01', 'to', '2026-12-31'), v_loc_a1);
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'Clerk without attendance.audit_view must be denied audit_list';
+
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'correction_submit',
+      jsonb_build_object('staff_id', v_staff_3, 'work_date', '2026-11-16', 'request_kind', 'missing_out', 'reason', 'Unauthorized correction'),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'Clerk without attendance.correction_submit must be denied correction_submit';
+
+  -- 10b. Switch back to owner: multi-session entry & overlapping session guard
+  perform set_config('request.jwt.claim.sub', v_owner_uid::text, true);
+  perform set_config('request.jwt.claims', json_build_object('sub', v_owner_uid::text, 'role', 'authenticated')::text, true);
+
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'manual_entry',
+      jsonb_build_object(
+        'staff_id', v_staff_3, 'work_date', '2026-11-16',
+        'sessions', jsonb_build_array(
+          jsonb_build_object('check_in_at', '2026-11-16T08:30:00+05:30', 'check_out_at', '2026-11-16T12:30:00+05:30'),
+          jsonb_build_object('check_in_at', '2026-11-16T12:00:00+05:30', 'check_out_at', '2026-11-16T16:30:00+05:30')
+        ),
+        'reason', 'Overlapping sessions should fail'
+      ),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'Overlapping multi-session entry must be rejected';
+
+  v_res := public.attendance_workspace_v840(
+    v_tenant_a, 'manual_entry',
+    jsonb_build_object(
+      'staff_id', v_staff_3, 'work_date', '2026-11-16',
+      'sessions', jsonb_build_array(
+        jsonb_build_object('check_in_at', '2026-11-16T08:30:00+05:30', 'check_out_at', '2026-11-16T12:30:00+05:30'),
+        jsonb_build_object('check_in_at', '2026-11-16T14:00:00+05:30', 'check_out_at', '2026-11-16T18:30:00+05:30')
+      ),
+      'reason', 'Valid split multi-session entry'
+    ),
+    v_loc_a1
+  );
+  assert (v_res->'summary'->>'net_work_minutes')::int = 510, 'Two sessions (4h + 4.5h) must total 510 net work minutes';
+
+  -- 10c. Multi-break replace & overlap rejection in break_manage
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'break_manage',
+    jsonb_build_object(
+      'staff_id', v_staff_3, 'work_date', '2026-11-16',
+      'sub_action', 'replace',
+      'breaks', jsonb_build_array(
+        jsonb_build_object('break_start', '2026-11-16T10:30:00+05:30', 'break_end', '2026-11-16T10:45:00+05:30'),
+        jsonb_build_object('break_start', '2026-11-16T16:00:00+05:30', 'break_end', '2026-11-16T16:15:00+05:30')
+      ),
+      'reason', 'Replace with two breaks'
+    ),
+    v_loc_a1
+  );
+  select * into v_sum from public.attendance_daily_summaries where tenant_id = v_tenant_a and staff_id = v_staff_3 and work_date = '2026-11-16'::date;
+  assert v_sum.break_minutes = 30 and v_sum.net_work_minutes = 480, 'Expected 30m break and 480m net work on multi-break day';
+
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'break_manage',
+      jsonb_build_object(
+        'staff_id', v_staff_3, 'work_date', '2026-11-16',
+        'sub_action', 'add',
+        'break_start', '2026-11-16T10:40:00+05:30',
+        'break_end', '2026-11-16T11:00:00+05:30',
+        'reason', 'Overlapping existing break'
+      ),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'Adding break overlapping existing active break must be rejected';
+
+  -- 10d. Bounds checks on status_override
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'status_override',
+      jsonb_build_object('staff_id', v_staff_3, 'work_date', '2026-11-16', 'payable_day_fraction', 1.5, 'reason', 'Out of range'),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'payable_day_fraction > 1.0 must be rejected';
+
+  -- 10e. Override payable_hours reconciliation between reports and closing period entries (Hourly worker Staff 2 at Branch 2)
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'manual_entry',
+    jsonb_build_object(
+      'staff_id', v_staff_2, 'work_date', '2026-11-16',
+      'override_status', 'present',
+      'override_payable_day_fraction', 1.0,
+      'override_payable_hours', 7.25,
+      'reason', 'Hourly agreed payable hours'
+    ),
+    v_loc_a2
+  );
+  v_res := public.attendance_workspace_v840(v_tenant_a, 'reports', jsonb_build_object('from', '2026-11-16', 'to', '2026-11-16'), v_loc_a2);
+  assert coalesce((
+    select (item->>'regular_hours')::numeric
+    from jsonb_array_elements(v_res->'employee_summary') item
+    where item->>'staff_id' = v_staff_2::text
+  ), 0) = 7.25, 'reports employee_summary regular_hours must reconcile with override_payable_hours = 7.25';
+
+  v_res := public.attendance_period_close_v840(
+    v_tenant_a, 'create_or_review',
+    jsonb_build_object('period_from', '2026-11-16', 'period_to', '2026-11-16'),
+    v_loc_a2
+  );
+  assert coalesce((
+    select regular_hours from public.attendance_period_entries
+    where period_id = (v_res->>'period_id')::uuid and staff_id = v_staff_2
+  ), 0) = 7.25, 'attendance_period_entries regular_hours must equal 7.25';
+
   -- Revoke kiosk and confirm authentication fails
   update public.attendance_devices set status = 'revoked', revoked_at = now() where id = v_dev_id;
   v_res := public.attendance_kiosk_authenticate_v840(v_dev_id, v_secret_hash);
   assert (v_res->>'valid')::boolean = false, 'Revoked kiosk must fail authentication';
 
-  raise notice 'ALL ATTENDANCE V8.5.0 PHASE 12 END-TO-END SQL ASSERTIONS PASSED!';
+  raise notice 'ALL ATTENDANCE V8.5.1 PHASE 12.1 END-TO-END SQL ASSERTIONS PASSED!';
 end;
 $$;
 

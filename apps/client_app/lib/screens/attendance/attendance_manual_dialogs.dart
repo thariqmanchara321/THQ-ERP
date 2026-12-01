@@ -116,6 +116,7 @@ Future<bool> showManualAttendanceDialog(
       service: service,
       session: session,
       staffList: staffList,
+      shifts: shifts,
       policies: policies,
       preselectedStaffId: preselectedStaffId,
       preselectedDate: preselectedDate,
@@ -133,6 +134,7 @@ class _ManualAttendanceDialog extends StatefulWidget {
   final AttendanceService service;
   final ClientSession session;
   final List<Map<String, dynamic>> staffList;
+  final List<Map<String, dynamic>> shifts;
   final List<Map<String, dynamic>> policies;
   final String? preselectedStaffId;
   final String? preselectedDate;
@@ -146,6 +148,7 @@ class _ManualAttendanceDialog extends StatefulWidget {
     required this.service,
     required this.session,
     required this.staffList,
+    required this.shifts,
     required this.policies,
     required this.preselectedStaffId,
     required this.preselectedDate,
@@ -176,6 +179,7 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
   late final TextEditingController _otCtrl;
   late final TextEditingController _reasonCtrl;
   late final TextEditingController _notesCtrl;
+  final List<_ManualBreakDraft> _extraSessions = [];
   final List<_ManualBreakDraft> _breakDrafts = [];
 
   bool _outNextDay = false;
@@ -254,6 +258,45 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
       }
     }
 
+    // Populate additional work sessions if editing a split/multi-session day
+    final activeWork = widget.existingEvents
+        .where((e) =>
+            e['is_voided'] != true &&
+            (e['event_type'] == 'CHECK_IN' || e['event_type'] == 'CHECK_OUT'))
+        .toList();
+    final sessionPairs = <(String?, String?)>[];
+    String? sessIn;
+    for (final ev in activeWork) {
+      if (ev['event_type'] == 'CHECK_IN') {
+        if (sessIn != null) sessionPairs.add((sessIn, null));
+        sessIn = ev['event_timestamp']?.toString();
+      } else if (ev['event_type'] == 'CHECK_OUT') {
+        sessionPairs.add((sessIn, ev['event_timestamp']?.toString()));
+        sessIn = null;
+      }
+    }
+    if (sessIn != null) sessionPairs.add((sessIn, null));
+    if (sessionPairs.length > 1) {
+      _inCtrl.text = sessionPairs.first.$1 != null
+          ? AttendanceService.formatTimeLocal(sessionPairs.first.$1!)
+          : '';
+      _outCtrl.text = sessionPairs.first.$2 != null
+          ? AttendanceService.formatTimeLocal(sessionPairs.first.$2!)
+          : '';
+      for (var i = 1; i < sessionPairs.length; i++) {
+        _extraSessions.add(
+          _ManualBreakDraft(
+            start: sessionPairs[i].$1 != null
+                ? AttendanceService.formatTimeLocal(sessionPairs[i].$1!)
+                : '14:00',
+            end: sessionPairs[i].$2 != null
+                ? AttendanceService.formatTimeLocal(sessionPairs[i].$2!)
+                : '18:00',
+          ),
+        );
+      }
+    }
+
     _statusOnlyMode = widget.isEdit &&
         widget.existingSummary != null &&
         widget.existingSummary!['first_check_in'] == null &&
@@ -299,6 +342,9 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
     _otCtrl.dispose();
     _reasonCtrl.dispose();
     _notesCtrl.dispose();
+    for (final s in _extraSessions) {
+      s.dispose();
+    }
     for (final b in _breakDrafts) {
       b.dispose();
     }
@@ -356,14 +402,80 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
         ),
       );
     }
+    for (var i = 0; i < _extraSessions.length; i++) {
+      final s = _extraSessions[i];
+      final si = _tryParseHhMmDate(d, s.startCtrl.text, nextDay: s.nextDay);
+      final so = _tryParseHhMmDate(d, s.endCtrl.text, nextDay: s.nextDay);
+      if (si != null) {
+        evs.add(
+          AttendanceEventInput(
+            eventUuid: 'preview-in-$i',
+            type: AttendanceEventType.checkIn,
+            timestampUtc: si,
+            sequenceNo: seq++,
+          ),
+        );
+      }
+      if (so != null) {
+        evs.add(
+          AttendanceEventInput(
+            eventUuid: 'preview-out-$i',
+            type: AttendanceEventType.checkOut,
+            timestampUtc: so,
+            sequenceNo: seq++,
+          ),
+        );
+      }
+    }
     final policyRow = widget.policies.cast<Map<String, dynamic>?>().firstWhere(
       (p) => p?['location_id']?.toString() == _locId,
       orElse: () => widget.policies.isNotEmpty ? widget.policies.first : null,
     );
+    final shiftId = widget.existingSummary?['shift_id']?.toString();
+    final shiftRow = shiftId != null
+        ? widget.shifts.cast<Map<String, dynamic>?>().firstWhere(
+            (s) => s?['id']?.toString() == shiftId,
+            orElse: () => null,
+          )
+        : null;
+    AttendanceShift? shiftModel;
+    if (shiftRow != null) {
+      int? parseTime(dynamic v) {
+        final raw = v?.toString() ?? '';
+        final parts = raw.split(':');
+        if (parts.length < 2) return null;
+        final h = int.tryParse(parts[0]);
+        final m = int.tryParse(parts[1]);
+        if (h == null || m == null) return null;
+        return h * 60 + m;
+      }
+
+      shiftModel = AttendanceShift(
+        id: shiftRow['id'].toString(),
+        code: shiftRow['shift_code']?.toString() ?? 'SH',
+        name: shiftRow['name']?.toString() ?? 'Shift',
+        type: AttendanceShiftType.values.firstWhere(
+          (e) => e.wire == shiftRow['shift_type']?.toString(),
+          orElse: () => AttendanceShiftType.general,
+        ),
+        startMinuteOfDay: parseTime(shiftRow['start_time']),
+        endMinuteOfDay: parseTime(shiftRow['end_time']),
+        crossesMidnight: shiftRow['crosses_midnight'] == true,
+        halfDayMinutes: (shiftRow['half_day_minutes'] as num?)?.toInt() ?? 240,
+        fullDayMinutes: (shiftRow['full_day_minutes'] as num?)?.toInt() ?? 450,
+        graceLateMinutes:
+            (shiftRow['grace_late_minutes'] as num?)?.toInt() ?? 10,
+        graceEarlyMinutes:
+            (shiftRow['grace_early_minutes'] as num?)?.toInt() ?? 10,
+        overtimeAfterMinutes:
+            (shiftRow['overtime_after_minutes'] as num?)?.toInt() ?? 480,
+      );
+    }
     return const AttendanceCalculationEngine().calculateDay(
       workDate: DateTime.parse(d),
       events: evs,
       policy: _policyFromMap(policyRow),
+      shift: shiftModel,
       timezoneOffset: DateTime.now().timeZoneOffset,
     );
   }
@@ -429,18 +541,66 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
           return;
         }
       }
-      if (inRaw.isNotEmpty) {
-        payload['check_in_at'] = AttendanceService.combineDateAndHhMmIso(
-          d,
-          inRaw,
-        );
-      }
-      if (outRaw.isNotEmpty) {
-        payload['check_out_at'] = AttendanceService.combineDateAndHhMmIso(
-          d,
-          outRaw,
-          nextDay: _outNextDay,
-        );
+      if (_extraSessions.isEmpty) {
+        if (inRaw.isNotEmpty) {
+          payload['check_in_at'] = AttendanceService.combineDateAndHhMmIso(
+            d,
+            inRaw,
+          );
+        }
+        if (outRaw.isNotEmpty) {
+          payload['check_out_at'] = AttendanceService.combineDateAndHhMmIso(
+            d,
+            outRaw,
+            nextDay: _outNextDay,
+          );
+        }
+      } else {
+        final sessionsPayload = <Map<String, dynamic>>[
+          {
+            if (inRaw.isNotEmpty)
+              'check_in_at': AttendanceService.combineDateAndHhMmIso(d, inRaw),
+            if (outRaw.isNotEmpty)
+              'check_out_at': AttendanceService.combineDateAndHhMmIso(
+                d,
+                outRaw,
+                nextDay: _outNextDay,
+              ),
+          },
+        ];
+        for (final s in _extraSessions) {
+          final siRaw = s.startCtrl.text.trim();
+          final soRaw = s.endCtrl.text.trim();
+          if (siRaw.isEmpty && soRaw.isEmpty) {
+            setState(() => _formError = 'Extra session needs Start or End (HH:MM).');
+            return;
+          }
+          final si = siRaw.isNotEmpty ? _tryParseHhMmDate(d, siRaw, nextDay: s.nextDay) : null;
+          final so = soRaw.isNotEmpty ? _tryParseHhMmDate(d, soRaw, nextDay: s.nextDay) : null;
+          if ((siRaw.isNotEmpty && si == null) || (soRaw.isNotEmpty && so == null)) {
+            setState(() => _formError = 'Extra session times must be HH:MM.');
+            return;
+          }
+          if (si != null && so != null && !so.isAfter(si)) {
+            setState(() => _formError = 'Extra session Check-Out must follow Check-In.');
+            return;
+          }
+          sessionsPayload.add({
+            if (siRaw.isNotEmpty)
+              'check_in_at': AttendanceService.combineDateAndHhMmIso(
+                d,
+                siRaw,
+                nextDay: s.nextDay,
+              ),
+            if (soRaw.isNotEmpty)
+              'check_out_at': AttendanceService.combineDateAndHhMmIso(
+                d,
+                soRaw,
+                nextDay: s.nextDay,
+              ),
+          });
+        }
+        payload['sessions'] = sessionsPayload;
       }
       final breaksPayload = <Map<String, dynamic>>[];
       for (final b in _breakDrafts) {
@@ -476,16 +636,28 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
       if (!_clearOverride) {
         payload['override_status'] = _overrideStatus;
         if (_payDaysCtrl.text.trim().isNotEmpty) {
-          payload['override_payable_day_fraction'] =
-              double.tryParse(_payDaysCtrl.text.trim());
+          final pd = double.tryParse(_payDaysCtrl.text.trim());
+          if (pd == null || pd < 0 || pd > 1.0) {
+            setState(() => _formError = 'Payable Days must be between 0 and 1.0.');
+            return;
+          }
+          payload['override_payable_day_fraction'] = pd;
         }
         if (_payHoursCtrl.text.trim().isNotEmpty) {
-          payload['override_payable_hours'] =
-              double.tryParse(_payHoursCtrl.text.trim());
+          final ph = double.tryParse(_payHoursCtrl.text.trim());
+          if (ph == null || ph < 0 || ph > 24.0) {
+            setState(() => _formError = 'Payable Hours must be between 0 and 24.');
+            return;
+          }
+          payload['override_payable_hours'] = ph;
         }
         if (_otCtrl.text.trim().isNotEmpty) {
-          payload['approved_overtime_minutes'] =
-              int.tryParse(_otCtrl.text.trim());
+          final ot = int.tryParse(_otCtrl.text.trim());
+          if (ot == null || ot < 0) {
+            setState(() => _formError = 'Approved OT Mins must be >= 0.');
+            return;
+          }
+          payload['approved_overtime_minutes'] = ot;
         }
       }
     }
@@ -708,7 +880,70 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Work Sessions (${1 + _extraSessions.length})',
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => setState(
+                        () => _extraSessions.add(
+                          _ManualBreakDraft(start: '14:00', end: '18:00'),
+                        ),
+                      ),
+                      icon: const Icon(Icons.add, size: 16),
+                      label: const Text('Add Session'),
+                    ),
+                  ],
+                ),
+                for (var i = 0; i < _extraSessions.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: _extraSessions[i].startCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Session In (HH:MM)',
+                              isDense: true,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: TextField(
+                            controller: _extraSessions[i].endCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Session Out (HH:MM)',
+                              isDense: true,
+                            ),
+                            onChanged: (_) => setState(() {}),
+                          ),
+                        ),
+                        Checkbox(
+                          value: _extraSessions[i].nextDay,
+                          onChanged: (v) => setState(
+                            () => _extraSessions[i].nextDay = v ?? false,
+                          ),
+                        ),
+                        const Text('+1d', style: TextStyle(fontSize: 12)),
+                        IconButton(
+                          tooltip: 'Remove session',
+                          icon: const Icon(Icons.delete_outline, size: 18),
+                          onPressed: () => setState(() {
+                            final removed = _extraSessions.removeAt(i);
+                            removed.dispose();
+                          }),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: 6),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -1805,6 +2040,32 @@ class _StatusOverrideDialogState extends State<_StatusOverrideDialog> {
       setState(() => _error = 'Reason is required.');
       return;
     }
+    double? pd;
+    double? ph;
+    int? ot;
+    if (!_clearOverride) {
+      if (_daysCtrl.text.trim().isNotEmpty) {
+        pd = double.tryParse(_daysCtrl.text.trim());
+        if (pd == null || pd < 0 || pd > 1.0) {
+          setState(() => _error = 'Payable Days must be between 0 and 1.0.');
+          return;
+        }
+      }
+      if (_hoursCtrl.text.trim().isNotEmpty) {
+        ph = double.tryParse(_hoursCtrl.text.trim());
+        if (ph == null || ph < 0 || ph > 24.0) {
+          setState(() => _error = 'Payable Hours must be between 0 and 24.');
+          return;
+        }
+      }
+      if (_otCtrl.text.trim().isNotEmpty) {
+        ot = int.tryParse(_otCtrl.text.trim());
+        if (ot == null || ot < 0) {
+          setState(() => _error = 'Approved OT (mins) must be >= 0.');
+          return;
+        }
+      }
+    }
     setState(() => _saving = true);
     try {
       await widget.service.statusOverride(
@@ -1815,12 +2076,9 @@ class _StatusOverrideDialogState extends State<_StatusOverrideDialog> {
           'work_date': widget.workDate,
           'clear_override': _clearOverride,
           if (!_clearOverride) 'override_status': _status,
-          if (!_clearOverride && _daysCtrl.text.trim().isNotEmpty)
-            'payable_day_fraction': double.tryParse(_daysCtrl.text.trim()),
-          if (!_clearOverride && _hoursCtrl.text.trim().isNotEmpty)
-            'payable_hours': double.tryParse(_hoursCtrl.text.trim()),
-          if (!_clearOverride && _otCtrl.text.trim().isNotEmpty)
-            'approved_overtime_minutes': int.tryParse(_otCtrl.text.trim()),
+          'payable_day_fraction': ?pd,
+          'payable_hours': ?ph,
+          'approved_overtime_minutes': ?ot,
           'reason': _reasonCtrl.text.trim(),
           if (_notesCtrl.text.trim().isNotEmpty) 'notes': _notesCtrl.text.trim(),
         },

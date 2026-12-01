@@ -110,3 +110,16 @@
   - SQL integration suite (`supabase/tests/test_attendance_workforce_v840.sql` against `flexi-erp-dev`): exit code `0` (rolled back).
   - Client Attendance tests (`attendance_module_test.dart` + `attendance_phase12_test.dart`): `5/5` passed; `flutter analyze` on all Phase 12 attendance files: `0` issues.
   - Cross-app verification: `erp_core` (`13/13` passed, `0` analyze issues), `attendance_kiosk` (`7/7` passed, `0` analyze issues), `client_mobile` (`1/1` passed), `admin_panel` (`0` analyze issues). Full `client_app` suite passed `406` tests with `38` pre-existing unrelated failures in `test/v7_sale_fields_visibility_test.dart`.
+
+---
+
+## 8. Phase 12.1 Functional Acceptance, Defect Closure & Operating Guide (`v8.5.1`)
+- **Migration `#728` (`20261201120000_attendance_phase12_1_acceptance_fixes.sql`):**
+  - Tightened `audit_list` (`attendance.audit_view` / `attendance.manage`), `correction_submit` (`attendance.correction_submit` / `attendance.correction_approve` / `attendance.manage`), and embedded `audit_logs` outputs.
+  - Added multi-session (`sessions`) manual punch validation, multi-break & overlap validation in `break_manage`, bounds validation (`override_payable_day_fraction` in `0..1`, `override_payable_hours` in `0..24`, `OT >= 0`), and aligned `reports` `employee_summary.regular_hours` with closing payroll entries.
+- **Operating Instructions (Client App — `Attendance & Workforce`):**
+  1. **Manual Entry / Multi-Session (`Add Manual`):** Select employee & branch -> choose `Punches` (single or `+ Add Session` for split shifts + `Next Day Out` for overnight + breaks) or `Status Only` -> review live `AttendanceCalculationEngine` preview -> enter mandatory audit reason -> save. Existing active dates require `Edit` / `Replace Existing Day Punches`, which voids prior events (`is_voided = true`, `voided_by_correction_id`) without deleting kiosk evidence.
+  2. **Bulk Entry (`Bulk Entry`):** Filter & select employees -> review `Preview Bulk` -> apply cleanly; inspect per-employee `Succeeded` / `Failed` results.
+  3. **Closing, Reopen & Payroll:** Finalize periods cleanly once missing punches and pending corrections are resolved -> only users holding `attendance.reopen` may reopen untransferred periods with a mandatory reason -> `Transfer to Payroll` creates idempotent `staff_earnings_v630` entries without creating automatic payments.
+  4. **Reports & Exports (`Reports & Print`):** Choose from all 20 standard reports, apply employee/status/shift/search filters, and export RFC-4180 CSV (UTF-8 BOM), typed XLSX (numeric totals), or proportional A4 PDF / Print layouts.
+- **Acceptance Ledger:** See [`docs/attendance_phase12_1_acceptance_report.md`](./attendance_phase12_1_acceptance_report.md) (`PASSED` for controlled software acceptance; physical kiosk tablet, printer hardware & release signing credentials remain blocked).

@@ -128,6 +128,23 @@ class AttendanceReportService {
       return true;
     }
 
+    final fromDay = DateTime(from.year, from.month, from.day);
+    final toDay = DateTime(to.year, to.month, to.day);
+    bool inDateRange(dynamic raw) {
+      final s = (raw ?? '').toString().trim();
+      if (s.length < 10) return true;
+      final dt = DateTime.tryParse(s.substring(0, 10));
+      if (dt == null) return true;
+      final d = DateTime(dt.year, dt.month, dt.day);
+      return !d.isBefore(fromDay) && !d.isAfter(toDay);
+    }
+
+    bool matchSearchFields(List<dynamic> fields) {
+      if (search.isEmpty) return true;
+      final hay = fields.map((e) => '${e ?? ''}').join(' ').toLowerCase();
+      return hay.contains(search.toLowerCase());
+    }
+
     final filteredDaily = baseDaily.where(matchDaily).toList();
     final empSummaryAll = AttendanceService.rows(reportsData['employee_summary']).where((r) {
       if (employeeId != null && employeeId.isNotEmpty && r['staff_id']?.toString() != employeeId) return false;
@@ -233,7 +250,9 @@ class AttendanceReportService {
           AttendanceReportColumn('approved_overtime_hours', 'Appr OT(h)', numeric: true, width: 85),
           AttendanceReportColumn('payable_days', 'Pay Days', numeric: true, width: 85),
         ];
-        rows = AttendanceService.rows(reportsData['location_summary']);
+        rows = AttendanceService.rows(reportsData['location_summary'])
+            .where((r) => matchSearchFields([r['location_name']]))
+            .toList();
         totals['Locations'] = '${rows.length}';
         totals['Total Work Hours'] = _round2(rows.fold<double>(0, (a, b) => a + _num(b['total_work_hours']))).toStringAsFixed(2);
         totals['Total Payable Days'] = _round2(rows.fold<double>(0, (a, b) => a + _num(b['payable_days']))).toStringAsFixed(2);
@@ -249,7 +268,9 @@ class AttendanceReportService {
           AttendanceReportColumn('approved_overtime_hours', 'Appr OT(h)', numeric: true, width: 85),
           AttendanceReportColumn('payable_days', 'Pay Days', numeric: true, width: 85),
         ];
-        rows = AttendanceService.rows(reportsData['department_summary']);
+        rows = AttendanceService.rows(reportsData['department_summary'])
+            .where((r) => matchSearchFields([r['department']]))
+            .toList();
         totals['Departments'] = '${rows.length}';
         totals['Total Work Hours'] = _round2(rows.fold<double>(0, (a, b) => a + _num(b['total_work_hours']))).toStringAsFixed(2);
 
@@ -316,9 +337,18 @@ class AttendanceReportService {
           AttendanceReportColumn('unpaid_break_minutes', 'Unpaid(m)', numeric: true, width: 80),
           AttendanceReportColumn('net_work_minutes', 'Net(m)', numeric: true, width: 80),
         ];
-        rows = subset;
+        rows = subset.map((r) => {
+          'work_date': r['work_date'] ?? '',
+          'staff_code': r['staff_code'] ?? '',
+          'staff_name': r['staff_name'] ?? '',
+          'gross_minutes': _num(r['gross_minutes']).toInt(),
+          'break_minutes': _num(r['break_minutes']).toInt(),
+          'paid_break_minutes': _num(r['paid_break_minutes']).toInt(),
+          'unpaid_break_minutes': _num(r['unpaid_break_minutes']).toInt(),
+          'net_work_minutes': _num(r['net_work_minutes']).toInt(),
+        }).toList();
         totals['Days With Breaks'] = '${rows.length}';
-        totals['Total Break Minutes'] = '${rows.fold<int>(0, (a, b) => a + _num(b['break_minutes']).toInt())}m';
+        totals['Total Break Minutes'] = '${rows.fold<int>(0, (a, b) => a + _num(b['break_minutes']).toInt())}';
 
       case 'overtime':
         final subset = filteredDaily.where((r) => _num(r['eligible_overtime_minutes']) > 0 || _num(r['approved_overtime_minutes']) > 0).toList();
@@ -331,7 +361,15 @@ class AttendanceReportService {
           AttendanceReportColumn('approved_overtime_minutes', 'Approved OT(m)', numeric: true, width: 105),
           AttendanceReportColumn('overtime_approval_status', 'OT Status', width: 95),
         ];
-        rows = subset;
+        rows = subset.map((r) => {
+          'work_date': r['work_date'] ?? '',
+          'staff_code': r['staff_code'] ?? '',
+          'staff_name': r['staff_name'] ?? '',
+          'net_work_minutes': _num(r['net_work_minutes']).toInt(),
+          'eligible_overtime_minutes': _num(r['eligible_overtime_minutes']).toInt(),
+          'approved_overtime_minutes': _num(r['approved_overtime_minutes']).toInt(),
+          'overtime_approval_status': r['overtime_approval_status'] ?? 'none',
+        }).toList();
         totals['OT Records'] = '${rows.length}';
         totals['Eligible OT'] = AttendanceService.formatMinutes(rows.fold<int>(0, (a, b) => a + _num(b['eligible_overtime_minutes']).toInt()));
         totals['Approved OT'] = AttendanceService.formatMinutes(rows.fold<int>(0, (a, b) => a + _num(b['approved_overtime_minutes']).toInt()));
@@ -346,17 +384,27 @@ class AttendanceReportService {
           AttendanceReportColumn('days', 'Days', numeric: true, width: 65),
           AttendanceReportColumn('status', 'Status', width: 90),
         ];
+        final filtLeaves = leaveRequests.where((l) {
+          if (employeeId != null && employeeId.isNotEmpty && l['staff_id']?.toString() != employeeId) return false;
+          if (!inDateRange(l['from_date']) && !inDateRange(l['to_date'])) return false;
+          return matchSearchFields([l['staff_name'], l['staff_code'], l['leave_type_name'], l['reason']]);
+        });
+        final filtHolidays = holidays.where((h) {
+          if (employeeId != null && employeeId.isNotEmpty) return false;
+          if (!inDateRange(h['holiday_date'])) return false;
+          return matchSearchFields([h['name'], h['location_name']]);
+        });
         rows = [
-          ...leaveRequests.map((l) => {
+          ...filtLeaves.map((l) => {
             'kind': l['is_paid'] == true ? 'Paid Leave' : 'Unpaid Leave',
             'staff_name': '${l['staff_name'] ?? ''} (${l['staff_code'] ?? ''})',
             'title': l['leave_type_name'] ?? 'Leave',
             'from_date': l['from_date'] ?? '',
             'to_date': l['to_date'] ?? '',
-            'days': l['total_days'] ?? 0,
+            'days': _num(l['total_days']),
             'status': l['status'] ?? '',
           }),
-          ...holidays.map((h) => {
+          ...filtHolidays.map((h) => {
             'kind': h['is_paid'] == true ? 'Paid Holiday' : 'Holiday',
             'staff_name': h['location_name'] ?? 'All Branches',
             'title': h['name'] ?? '',
@@ -402,9 +450,22 @@ class AttendanceReportService {
 
       case 'corrections':
       case 'approvals_pending':
-        final subset = spec.key == 'approvals_pending'
-            ? corrections.where((c) => c['status'] == 'pending').toList()
-            : corrections;
+        final subset = (spec.key == 'approvals_pending'
+                ? corrections.where((c) => c['status'] == 'pending')
+                : corrections)
+            .where((c) {
+              if (employeeId != null && employeeId.isNotEmpty && c['staff_id']?.toString() != employeeId) return false;
+              if (!inDateRange(c['work_date'])) return false;
+              return matchSearchFields([c['staff_name'], c['staff_code'], c['request_kind'], c['reason']]);
+            })
+            .toList();
+        final otSubset = spec.key == 'approvals_pending'
+            ? overtimePending.where((o) {
+                if (employeeId != null && employeeId.isNotEmpty && o['staff_id']?.toString() != employeeId) return false;
+                if (!inDateRange(o['work_date'])) return false;
+                return matchSearchFields([o['staff_name'], o['staff_code']]);
+              })
+            : const <Map<String, dynamic>>[];
         cols = const [
           AttendanceReportColumn('work_date', 'Work Date', width: 94),
           AttendanceReportColumn('staff_name', 'Employee', width: 160),
@@ -422,20 +483,23 @@ class AttendanceReportService {
             'status': c['status'] ?? '',
             'created_at': (c['created_at'] ?? '').toString().split('.').first,
           }),
-          if (spec.key == 'approvals_pending')
-            ...overtimePending.map((o) => {
-              'work_date': o['work_date'] ?? '',
-              'staff_name': '${o['staff_name'] ?? ''} (${o['staff_code'] ?? ''})',
-              'request_kind': 'overtime_pending',
-              'reason': 'Eligible OT ${o['eligible_overtime_minutes']}m awaiting manager decision',
-              'status': o['overtime_approval_status'] ?? 'pending',
-              'created_at': o['calculated_at']?.toString().split('.').first ?? '',
-            }),
+          ...otSubset.map((o) => {
+            'work_date': o['work_date'] ?? '',
+            'staff_name': '${o['staff_name'] ?? ''} (${o['staff_code'] ?? ''})',
+            'request_kind': 'overtime_pending',
+            'reason': 'Eligible OT ${o['eligible_overtime_minutes']}m awaiting manager decision',
+            'status': o['overtime_approval_status'] ?? 'pending',
+            'created_at': o['calculated_at']?.toString().split('.').first ?? '',
+          }),
         ];
         totals['Records'] = '${rows.length}';
 
       case 'manual_entries':
-        final manualEv = AttendanceService.rows(reportsData['manual_events']);
+        final manualEv = AttendanceService.rows(reportsData['manual_events']).where((e) {
+          if (employeeId != null && employeeId.isNotEmpty && e['staff_id']?.toString() != employeeId) return false;
+          if (!inDateRange(e['event_timestamp'])) return false;
+          return matchSearchFields([e['staff_name'], e['staff_code'], e['location_name'], e['notes'], e['registration_method']]);
+        }).toList();
         cols = const [
           AttendanceReportColumn('staff_name', 'Employee', width: 160),
           AttendanceReportColumn('location_name', 'Branch', width: 115),
@@ -458,7 +522,9 @@ class AttendanceReportService {
 
       case 'kiosk_device':
         final devStats = AttendanceService.rows(reportsData['device_events']);
-        final src = devStats.isNotEmpty ? devStats : devices;
+        final src = (devStats.isNotEmpty ? devStats : devices)
+            .where((d) => matchSearchFields([d['device_code'], d['device_name'], d['location_name'], d['status']]))
+            .toList();
         cols = const [
           AttendanceReportColumn('device_code', 'Code', width: 100),
           AttendanceReportColumn('device_name', 'Kiosk Name', width: 165),
@@ -504,12 +570,12 @@ class AttendanceReportService {
         rows = empSummaryAll.map((r) {
           final sid = r['staff_id']?.toString() ?? '';
           final pe = periodEntriesByStaff[sid];
-          final basis = r['wage_basis']?.toString() ?? 'daily';
+          final basis = pe?['wage_basis']?.toString() ?? r['wage_basis']?.toString() ?? 'daily';
           final rate = _num(r['base_rate']);
           final otRate = _num(r['overtime_rate']);
-          final payDays = _num(r['payable_days']);
-          final regHrs = _num(r['regular_hours']);
-          final otHrs = _num(r['approved_overtime_hours']);
+          final payDays = pe != null ? _num(pe['payable_days']) : _num(r['payable_days']);
+          final regHrs = pe != null ? _num(pe['regular_hours']) : _num(r['regular_hours']);
+          final otHrs = pe != null ? _num(pe['approved_overtime_hours']) : _num(r['approved_overtime_hours']);
           final double estBase = switch (basis) {
             'monthly' => rate * (payDays / (calDays > 0 ? calDays : 1)).clamp(0, 1),
             'daily' => rate * payDays,
@@ -538,7 +604,11 @@ class AttendanceReportService {
 
       case 'audit_changes':
       default:
-        final logs = AttendanceService.rows(reportsData['audit_logs']);
+        final logs = AttendanceService.rows(reportsData['audit_logs']).where((a) {
+          if (employeeId != null && employeeId.isNotEmpty && a['staff_id']?.toString() != employeeId) return false;
+          if (!inDateRange(a['created_at'])) return false;
+          return matchSearchFields([a['staff_name'], a['staff_code'], a['location_name'], a['entity_type'], a['action']]);
+        }).toList();
         cols = const [
           AttendanceReportColumn('created_at', 'Timestamp', width: 145),
           AttendanceReportColumn('staff_name', 'Employee', width: 145),
@@ -619,22 +689,32 @@ class AttendanceReportService {
     sheet.appendRow([]);
     sheet.appendRow(report.columns.map((c) => TextCellValue(c.label)).toList());
 
+    CellValue excelVal(dynamic v) {
+      if (v is int) return IntCellValue(v);
+      if (v is num) return DoubleCellValue(v.toDouble());
+      if (v is bool) return BoolCellValue(v);
+      final raw = (v ?? '').toString().trim();
+      final asInt = int.tryParse(raw);
+      if (asInt != null && RegExp(r'^-?\d+$').hasMatch(raw)) {
+        return IntCellValue(asInt);
+      }
+      final asDouble = double.tryParse(raw);
+      if (asDouble != null && RegExp(r'^-?\d+\.\d+$').hasMatch(raw)) {
+        return DoubleCellValue(asDouble);
+      }
+      return TextCellValue(raw);
+    }
+
     for (final row in report.rows) {
       sheet.appendRow(
-        report.columns.map((c) {
-          final v = row[c.key];
-          if (v is int) return IntCellValue(v);
-          if (v is num) return DoubleCellValue(v.toDouble());
-          if (v is bool) return BoolCellValue(v);
-          return TextCellValue((v ?? '').toString());
-        }).toList(),
+        report.columns.map((c) => excelVal(row[c.key])).toList(),
       );
     }
 
     if (report.totals.isNotEmpty) {
       sheet.appendRow([]);
       sheet.appendRow(
-        report.totals.entries.expand((e) => [TextCellValue(e.key), TextCellValue(e.value)]).toList(),
+        report.totals.entries.expand((e) => [TextCellValue(e.key), excelVal(e.value)]).toList(),
       );
     }
 
@@ -662,8 +742,18 @@ class AttendanceReportService {
 
     final doc = pw.Document(theme: theme);
     final generatedAt = DateFormat('yyyy-MM-dd HH:mm').format(DateTime.now());
-    final landscape = report.columns.length > 8;
+    final landscape = report.columns.length > 7;
     final pageFormat = landscape ? PdfPageFormat.a4.landscape : PdfPageFormat.a4;
+    final colWidths = <int, pw.TableColumnWidth>{
+      for (var i = 0; i < report.columns.length; i++)
+        i: pw.FlexColumnWidth(report.columns[i].width),
+    };
+    final cellAligns = <int, pw.Alignment>{
+      for (var i = 0; i < report.columns.length; i++)
+        i: report.columns[i].numeric
+            ? pw.Alignment.centerRight
+            : pw.Alignment.centerLeft,
+    };
 
     doc.addPage(
       pw.MultiPage(
@@ -722,6 +812,8 @@ class AttendanceReportService {
             )
           else
             pw.TableHelper.fromTextArray(
+              columnWidths: colWidths,
+              cellAlignments: cellAligns,
               headers: report.columns.map((c) => c.label).toList(),
               data: report.rows
                   .map(

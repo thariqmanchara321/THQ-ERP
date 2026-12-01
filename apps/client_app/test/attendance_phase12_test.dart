@@ -4,6 +4,7 @@ import 'package:client_app/models/client_session.dart';
 import 'package:client_app/screens/attendance/attendance_screen.dart';
 import 'package:client_app/services/attendance_report_service.dart';
 import 'package:client_app/services/attendance_service.dart';
+import 'package:excel/excel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -223,6 +224,14 @@ class _Phase12FakeAttendanceService extends AttendanceService {
         'audit_logs': [],
       },
       'manual_entry' || 'manual_edit' => {'saved': true, 'summary': {'attendance_status': 'present'}},
+      'manual_bulk_entry' => {
+        'succeeded': 1,
+        'failed': 1,
+        'results': [
+          {'staff_id': 'emp-1', 'ok': true},
+          {'staff_id': 'emp-2', 'ok': false, 'error': 'Pre-join date rejected'},
+        ],
+      },
       _ => {'ok': true},
     };
   }
@@ -401,6 +410,85 @@ void main() {
     expect(payroll.rows.length, 1);
     expect(payroll.rows.first['estimated_gross'], 875.0);
     expect(payroll.totals['Estimated Payroll'], '875.00');
+
+    // Phase 12.1: Decode XLSX & assert worksheet structure + numeric totals
+    final xlsxBytes = svc.buildExcelBytes(payroll);
+    final decoded = Excel.decodeBytes(xlsxBytes);
+    expect(decoded.tables.keys, contains('payroll summary'));
+    final sheet = decoded.tables['payroll summary']!;
+    final lastRow = sheet.rows.last;
+    bool isNumericValue(CellValue? v, num expected) {
+      if (v is DoubleCellValue) return v.value == expected.toDouble();
+      if (v is IntCellValue) return v.value == expected.toInt();
+      return false;
+    }
+
+    expect(
+      lastRow.any((c) => isNumericValue(c?.value, 875)),
+      isTrue,
+      reason: 'Estimated Payroll total must be stored as numeric CellValue in XLSX (${lastRow.map((c) => '${c?.value.runtimeType}:${c?.value}').toList()})',
+    );
+
+    // Phase 12.1: RFC-4180 CSV escaping (commas, quotes, newlines) & Unicode handling
+    final unicodeReport = svc.buildReport(
+      reportKey: 'manual_entries',
+      businessName: 'THQ "Global", Co\nBranch 1',
+      locationLabel: 'Kochi, Kerala',
+      from: DateTime(2026, 11, 1),
+      to: DateTime(2026, 11, 30),
+      reportsData: {
+        'manual_events': [
+          {
+            'staff_id': 'emp-1',
+            'staff_code': 'EMP-001',
+            'staff_name': 'അമീന, "Lead"',
+            'location_name': 'Main Branch',
+            'event_type': 'CHECK_IN',
+            'registration_method': 'manual',
+            'event_timestamp': '2026-11-30T09:00:00+05:30',
+            'notes': 'Line1\nLine2',
+            'is_voided': false,
+          },
+        ],
+      },
+      registerRows: const [],
+      corrections: const [],
+      overtimePending: const [],
+      leaveRequests: const [],
+      holidays: const [],
+      devices: const [],
+      periods: const [],
+      employeeId: 'emp-1',
+    );
+    final escapedCsv = utf8.decode(svc.buildCsvBytes(unicodeReport));
+    expect(escapedCsv, contains('"THQ ""Global"", Co\nBranch 1"'));
+    expect(escapedCsv, contains('"അമീന, ""Lead"" (EMP-001)"'));
+    expect(escapedCsv, contains('"Line1\nLine2"'));
+
+    // Phase 12.1: Leave & Holiday report respects employeeId filter cleanly
+    final leaveEmpOnly = svc.buildReport(
+      reportKey: 'leave_holiday',
+      businessName: 'THQ Test Biz',
+      locationLabel: 'Main Branch',
+      from: DateTime(2026, 11, 1),
+      to: DateTime(2026, 11, 30),
+      reportsData: const {},
+      registerRows: const [],
+      corrections: const [],
+      overtimePending: const [],
+      leaveRequests: [
+        {'staff_id': 'emp-1', 'staff_name': 'Amina', 'staff_code': 'EMP-001', 'leave_type_name': 'CL', 'from_date': '2026-11-10', 'to_date': '2026-11-10', 'total_days': 1, 'status': 'approved', 'is_paid': true},
+        {'staff_id': 'emp-2', 'staff_name': 'Bala', 'staff_code': 'EMP-002', 'leave_type_name': 'CL', 'from_date': '2026-11-12', 'to_date': '2026-11-12', 'total_days': 1, 'status': 'approved', 'is_paid': true},
+      ],
+      holidays: [
+        {'holiday_date': '2026-11-01', 'name': 'State Day', 'active': true, 'is_paid': true},
+      ],
+      devices: const [],
+      periods: const [],
+      employeeId: 'emp-1',
+    );
+    expect(leaveEmpOnly.rows.length, 1);
+    expect(leaveEmpOnly.rows.first['staff_name'], contains('Amina'));
   });
 
   testWidgets('Owner can open Add Manual modal, submit validated entry, and browse Reports & Audit tabs', (
@@ -491,8 +579,9 @@ void main() {
     // Clerk CAN add manual attendance
     expect(find.text('Add Manual'), findsOneWidget);
     expect(find.text('Bulk Entry'), findsOneWidget);
-    // Clerk CANNOT recalculate (needs attendance.manage)
+    // Clerk CANNOT recalculate (needs attendance.manage) or trigger audit_list RPC
     expect(find.text('Recalculate'), findsNothing);
+    expect(service.workspaceCalls.where((c) => c.$1 == 'audit_list'), isEmpty);
 
     // Closing tab hides Transfer to Payroll & Reopen from unauthorized clerk
     await tester.ensureVisible(find.text('Closing & Payroll'));
@@ -509,5 +598,61 @@ void main() {
       find.text('You do not have permission to view attendance audit history.'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Owner can add multi-session manual entry and review bulk partial failures', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1440, 960);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final service = _Phase12FakeAttendanceService();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AttendanceScreen(session: _buildSession(), service: service),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    // Multi-session manual entry (+ Add Session)
+    await tester.tap(find.text('Add Manual'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add Session'));
+    await tester.pumpAndSettle();
+    expect(find.text('Work Sessions (2)'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Mandatory Audit Reason *'),
+      'Split shift coverage',
+    );
+    await tester.tap(find.text('Save Attendance'));
+    await tester.pumpAndSettle();
+
+    final multiCall = service.workspaceCalls.lastWhere((c) => c.$1 == 'manual_entry');
+    expect(multiCall.$2['sessions'], isA<List>());
+    expect((multiCall.$2['sessions'] as List).length, 2);
+
+    // Bulk Entry partial success + failure readout
+    await tester.tap(find.text('Bulk Entry'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Select Filtered'));
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Mandatory Bulk Reason *'),
+      'Batch branch shift',
+    );
+    await tester.tap(find.text('Preview Bulk'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm & Apply Bulk'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Succeeded: 1'), findsOneWidget);
+    expect(find.text('Failed: 1'), findsOneWidget);
+    expect(find.text('Pre-join date rejected'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 3));
   });
 }

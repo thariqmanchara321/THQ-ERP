@@ -572,130 +572,180 @@ Future<void> showCorrectionSubmitDialog(
   required String workDate,
   required VoidCallback onSubmitted,
 }) async {
-  var kind = 'missing_out';
-  final dateCtrl = TextEditingController(text: workDate);
-  final inCtrl = TextEditingController();
-  final outCtrl = TextEditingController();
-  final reasonCtrl = TextEditingController();
-
   await showThqDialog<void>(
     context: context,
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setLocal) => AlertDialog(
-        title: const Text('Submit Attendance Correction'),
-        content: SizedBox(
-          width: 460,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              DropdownButtonFormField<String>(
-                initialValue: kind,
-                decoration: const InputDecoration(labelText: 'Correction Type'),
-                items: const [
-                  DropdownMenuItem(
-                    value: 'missing_in',
-                    child: Text('Missing Check-In'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'missing_out',
-                    child: Text('Missing Check-Out'),
-                  ),
-                  DropdownMenuItem(
-                    value: 'time_correction',
-                    child: Text('Time Correction'),
-                  ),
-                ],
-                onChanged: (v) => setLocal(() => kind = v ?? kind),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: dateCtrl,
-                decoration: const InputDecoration(
-                  labelText: 'Work Date (YYYY-MM-DD)',
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: inCtrl,
-                decoration: const InputDecoration(
-                  labelText:
-                      'Check-In ISO or HH:MM (e.g. 09:00 or 2026-11-30T09:00:00+05:30)',
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: outCtrl,
-                decoration: const InputDecoration(
-                  labelText:
-                      'Check-Out ISO or HH:MM (e.g. 18:00 or 2026-11-30T18:00:00+05:30)',
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: reasonCtrl,
-                maxLines: 2,
-                decoration: const InputDecoration(labelText: 'Reason *'),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () async {
-              if (reasonCtrl.text.trim().isEmpty) {
-                ThqNotify.error(context, 'Reason required');
-                return;
-              }
-              String? normalizeTime(String raw) {
-                final t = raw.trim();
-                if (t.isEmpty) return null;
-                if (RegExp(r'^([01]?\d|2[0-3]):([0-5]\d)$').hasMatch(t)) {
-                  return AttendanceService.combineDateAndHhMmIso(
-                    dateCtrl.text.trim(),
-                    t,
-                  );
-                }
-                return t;
-              }
-
-              try {
-                final inIso = normalizeTime(inCtrl.text);
-                final outIso = normalizeTime(outCtrl.text);
-                await service.workspace(
-                  tenantId: session.business.id,
-                  action: 'correction_submit',
-                  locationId: LocationScopeService.currentForCreate(session),
-                  data: {
-                    'staff_id': staffId,
-                    'work_date': dateCtrl.text.trim(),
-                    'request_kind': kind,
-                    'requested_check_in': ?inIso,
-                    'requested_check_out': ?outIso,
-                    'reason': reasonCtrl.text.trim(),
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                onSubmitted();
-              } catch (e) {
-                if (context.mounted) {
-                  ThqNotify.error(context, 'Error', message: '$e');
-                }
-              }
-            },
-            child: const Text('Submit for Approval'),
-          ),
-        ],
-      ),
+    builder: (_) => _CorrectionSubmitDialog(
+      service: service,
+      session: session,
+      staffId: staffId,
+      workDate: workDate,
+      onSubmitted: onSubmitted,
     ),
   );
-  dateCtrl.dispose();
-  inCtrl.dispose();
-  outCtrl.dispose();
-  reasonCtrl.dispose();
+}
+
+class _CorrectionSubmitDialog extends StatefulWidget {
+  final AttendanceService service;
+  final ClientSession session;
+  final String staffId;
+  final String workDate;
+  final VoidCallback onSubmitted;
+
+  const _CorrectionSubmitDialog({
+    required this.service,
+    required this.session,
+    required this.staffId,
+    required this.workDate,
+    required this.onSubmitted,
+  });
+
+  @override
+  State<_CorrectionSubmitDialog> createState() =>
+      _CorrectionSubmitDialogState();
+}
+
+class _CorrectionSubmitDialogState extends State<_CorrectionSubmitDialog> {
+  String _kind = 'missing_out';
+  late final TextEditingController _dateCtrl;
+  final _inCtrl = TextEditingController();
+  final _outCtrl = TextEditingController();
+  final _reasonCtrl = TextEditingController();
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _dateCtrl = TextEditingController(text: widget.workDate);
+  }
+
+  @override
+  void dispose() {
+    _dateCtrl.dispose();
+    _inCtrl.dispose();
+    _outCtrl.dispose();
+    _reasonCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Submit Attendance Correction'),
+      content: SizedBox(
+        width: 460,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _kind,
+              decoration: const InputDecoration(labelText: 'Correction Type'),
+              items: const [
+                DropdownMenuItem(
+                  value: 'missing_in',
+                  child: Text('Missing Check-In'),
+                ),
+                DropdownMenuItem(
+                  value: 'missing_out',
+                  child: Text('Missing Check-Out'),
+                ),
+                DropdownMenuItem(
+                  value: 'time_correction',
+                  child: Text('Time Correction'),
+                ),
+              ],
+              onChanged: (v) => setState(() => _kind = v ?? _kind),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _dateCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Work Date (YYYY-MM-DD)',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _inCtrl,
+              decoration: const InputDecoration(
+                labelText:
+                    'Check-In ISO or HH:MM (e.g. 09:00 or 2026-11-30T09:00:00+05:30)',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _outCtrl,
+              decoration: const InputDecoration(
+                labelText:
+                    'Check-Out ISO or HH:MM (e.g. 18:00 or 2026-11-30T18:00:00+05:30)',
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _reasonCtrl,
+              maxLines: 2,
+              decoration: const InputDecoration(labelText: 'Reason *'),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: _saving
+              ? null
+              : () async {
+                  if (_reasonCtrl.text.trim().isEmpty) {
+                    ThqNotify.error(context, 'Reason required');
+                    return;
+                  }
+                  String? normalizeTime(String raw) {
+                    final t = raw.trim();
+                    if (t.isEmpty) return null;
+                    if (RegExp(r'^([01]?\d|2[0-3]):([0-5]\d)$').hasMatch(t)) {
+                      return AttendanceService.combineDateAndHhMmIso(
+                        _dateCtrl.text.trim(),
+                        t,
+                      );
+                    }
+                    return t;
+                  }
+
+                  setState(() => _saving = true);
+                  try {
+                    final inIso = normalizeTime(_inCtrl.text);
+                    final outIso = normalizeTime(_outCtrl.text);
+                    await widget.service.workspace(
+                      tenantId: widget.session.business.id,
+                      action: 'correction_submit',
+                      locationId:
+                          LocationScopeService.currentForCreate(widget.session),
+                      data: {
+                        'staff_id': widget.staffId,
+                        'work_date': _dateCtrl.text.trim(),
+                        'request_kind': _kind,
+                        'requested_check_in': ?inIso,
+                        'requested_check_out': ?outIso,
+                        'reason': _reasonCtrl.text.trim(),
+                      },
+                    );
+                    if (context.mounted) Navigator.pop(context);
+                    widget.onSubmitted();
+                  } catch (e) {
+                    if (mounted) {
+                      setState(() => _saving = false);
+                      if (context.mounted) {
+                        ThqNotify.error(context, 'Error', message: '$e');
+                      }
+                    }
+                  }
+                },
+          child: const Text('Submit for Approval'),
+        ),
+      ],
+    );
+  }
 }
 
 Future<void> showActivationCodeDialog(

@@ -109,6 +109,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       _hasAnyPerm(['attendance.kiosk_manage', 'attendance.devices', 'attendance.manage']);
   bool get _canApprove =>
       _hasAnyPerm(['attendance.correction_approve', 'attendance.overtime_approve', 'attendance.approve', 'attendance.manage']);
+  bool get _canCorrectionSubmit =>
+      _hasAnyPerm(['attendance.correction_submit', 'attendance.correction_approve', 'attendance.manage']);
   bool get _canCorrectionApprove =>
       _hasAnyPerm(['attendance.correction_approve', 'attendance.approve', 'attendance.manage']);
   bool get _canOvertimeApprove =>
@@ -218,22 +220,32 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           action: 'list',
           locationId: _readLoc,
         ),
-        _service.workspace(
-          tenantId: _tenantId,
-          action: 'reports',
-          locationId: _readLoc,
-          data: {'from': fromIso, 'to': toIso},
-        ),
+        _canReportsView
+            ? _service
+                  .workspace(
+                    tenantId: _tenantId,
+                    action: 'reports',
+                    locationId: _readLoc,
+                    data: {'from': fromIso, 'to': toIso},
+                  )
+                  .catchError((_) => <String, dynamic>{})
+            : Future<Map<String, dynamic>>.value(const <String, dynamic>{}),
         _service.staffList(tenantId: _tenantId, locationId: _readLoc),
-        _service.auditList(
-          tenantId: _tenantId,
-          locationId: _readLoc,
-          from: _from,
-          to: _to,
-          auditAction: _auditActionFilter,
-          limit: _pageSize,
-          offset: _auditPage * _pageSize,
-        ),
+        _canAuditView
+            ? _service
+                  .auditList(
+                    tenantId: _tenantId,
+                    locationId: _readLoc,
+                    from: _from,
+                    to: _to,
+                    auditAction: _auditActionFilter,
+                    limit: _pageSize,
+                    offset: _auditPage * _pageSize,
+                  )
+                  .catchError((_) => <String, dynamic>{'total': 0, 'rows': []})
+            : Future<Map<String, dynamic>>.value(
+                const <String, dynamic>{'total': 0, 'rows': []},
+              ),
         _service.permissionsOverview(tenantId: _tenantId, locationId: _readLoc),
       ]);
       if (!mounted) return;
@@ -243,6 +255,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       final effPerms = (results[13]['effective_permissions'] as List? ?? const [])
           .map((e) => e.toString())
           .toSet();
+      final hadAuditBefore = _canAuditView;
+      final hadReportsBefore = _canReportsView;
       setState(() {
         _dashboard = results[0];
         _registerRows = AttendanceService.rows(results[1]['rows']);
@@ -270,6 +284,36 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         _allPermissions = AttendanceService.rows(results[13]['all_permissions']);
         _rolePermissions = AttendanceService.rows(results[13]['roles']);
       });
+      if (!hadReportsBefore && _canReportsView && mounted) {
+        final rep = await _service
+            .workspace(
+              tenantId: _tenantId,
+              action: 'reports',
+              locationId: _readLoc,
+              data: {'from': fromIso, 'to': toIso},
+            )
+            .catchError((_) => <String, dynamic>{});
+        if (mounted) setState(() => _reports = rep);
+      }
+      if (!hadAuditBefore && _canAuditView && mounted) {
+        final aud = await _service
+            .auditList(
+              tenantId: _tenantId,
+              locationId: _readLoc,
+              from: _from,
+              to: _to,
+              auditAction: _auditActionFilter,
+              limit: _pageSize,
+              offset: _auditPage * _pageSize,
+            )
+            .catchError((_) => <String, dynamic>{'total': 0, 'rows': []});
+        if (mounted) {
+          setState(() {
+            _auditRows = AttendanceService.rows(aud['rows']);
+            _auditTotal = (aud['total'] as num?)?.toInt() ?? _auditRows.length;
+          });
+        }
+      }
       if (_historyStaffId != null && _tabs.index == 2) {
         await _loadEmployeeHistory();
       }
@@ -763,7 +807,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             staffList: _effectiveStaffPool,
             shifts: _shifts,
             policies: _policies,
-            canCorrect: _canApprove || _canManage,
+            canCorrect: _canCorrectionSubmit,
             canManualAdjust: _canManualAdjust,
             canBreakManage: _canBreakManage,
             canStatusChange: _canStatusChange,
@@ -804,7 +848,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     staffId: staffId,
                     from: _from,
                     to: _to,
-                    canCorrect: _canApprove || _canManage,
+                    canCorrect: _canCorrectionSubmit,
                     canManualAdjust: _canManualAdjust,
                     canBreakManage: _canBreakManage,
                     canStatusChange: _canStatusChange,
@@ -831,7 +875,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       staffList: _effectiveStaffPool,
                       shifts: _shifts,
                       policies: _policies,
-                      canCorrect: _canApprove || _canManage,
+                      canCorrect: _canCorrectionSubmit,
                       canManualAdjust: _canManualAdjust,
                       canBreakManage: _canBreakManage,
                       canStatusChange: _canStatusChange,
@@ -933,6 +977,46 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ],
           ),
         ),
+        if (summaries.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    'Present: ${summaries.where((s) => s['attendance_status'] == 'present').length}',
+                  ),
+                ),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    'Half: ${summaries.where((s) => s['attendance_status'] == 'half_day').length}',
+                  ),
+                ),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    'Absent: ${summaries.where((s) => s['attendance_status'] == 'absent').length}',
+                  ),
+                ),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    'Work: ${AttendanceService.formatMinutes(summaries.fold<int>(0, (a, s) => a + ((s['net_work_minutes'] as num?)?.toInt() ?? 0)))}',
+                  ),
+                ),
+                Chip(
+                  visualDensity: VisualDensity.compact,
+                  label: Text(
+                    'Payable Days: ${summaries.fold<double>(0, (a, s) => a + ((s['payable_day_fraction'] as num?)?.toDouble() ?? 0)).toStringAsFixed(2)}',
+                  ),
+                ),
+              ],
+            ),
+          ),
         Expanded(
           child: _historyLoading
               ? const Center(child: CircularProgressIndicator())
@@ -1040,6 +1124,33 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const Spacer(),
+            if (_canBreakManage && _effectiveStaffPool.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(right: 8),
+                child: OutlinedButton.icon(
+                  onPressed: () => showBreakEditorDialog(
+                    context,
+                    service: _service,
+                    session: widget.session,
+                    staffId: _historyStaffId ??
+                        _effectiveStaffPool.first['id'].toString(),
+                    staffName: (_effectiveStaffPool.firstWhere(
+                          (e) =>
+                              e['id']?.toString() ==
+                              (_historyStaffId ??
+                                  _effectiveStaffPool.first['id'].toString()),
+                          orElse: () => _effectiveStaffPool.first,
+                        )['name'] ??
+                        'Employee')
+                        .toString(),
+                    workDate: AttendanceService.dateIso(_to),
+                    locationId: _writeLoc,
+                    onSaved: _loadAll,
+                  ),
+                  icon: const Icon(Icons.free_breakfast_outlined, size: 16),
+                  label: const Text('Manage Day Breaks'),
+                ),
+              ),
             if (_canShiftManage)
               FilledButton.icon(
                 onPressed: _createShiftDialog,
@@ -1266,6 +1377,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         TextButton(
+                                          style: TextButton.styleFrom(
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            minimumSize: const Size(0, 28),
+                                          ),
                                           onPressed: () => _runAction(
                                             'Activation Failed',
                                             () async {
@@ -1286,6 +1405,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                         ),
                                         if (d['status'] != 'revoked')
                                           TextButton(
+                                            style: TextButton.styleFrom(
+                                              visualDensity:
+                                                  VisualDensity.compact,
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                    horizontal: 6,
+                                                  ),
+                                              minimumSize: const Size(0, 28),
+                                            ),
                                             onPressed: () => _runAction(
                                               'Revoke Failed',
                                               () async {
@@ -1479,7 +1607,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 icon: const Icon(Icons.event_available, size: 16),
                 label: const Text('Enter Leave'),
               ),
-            if (_canManage || _canLeave)
+            if (_canSettingsManage)
               OutlinedButton.icon(
                 onPressed: _createLeaveTypeDialog,
                 icon: const Icon(Icons.add, size: 16),
@@ -1567,7 +1695,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               style: TextStyle(fontWeight: FontWeight.w700),
             ),
             const Spacer(),
-            if (_canLeave || _canSettingsManage)
+            if (_canSettingsManage)
               OutlinedButton.icon(
                 onPressed: _createHolidayDialog,
                 icon: const Icon(Icons.event, size: 16),
@@ -1582,7 +1710,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             subtitle: Text(
               '${h['holiday_type']} • ${h['location_name'] ?? 'All Branches'}',
             ),
-            trailing: (_canLeave || _canSettingsManage)
+            trailing: _canSettingsManage
                 ? IconButton(
                     tooltip: 'Delete Holiday',
                     icon: const Icon(Icons.delete_outline, size: 18),
