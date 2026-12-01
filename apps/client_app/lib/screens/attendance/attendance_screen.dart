@@ -3,10 +3,11 @@ import 'package:flutter/services.dart';
 import 'package:thq_ui/thq_ui.dart';
 
 import '../../models/client_session.dart';
+import '../../services/attendance_report_service.dart';
 import '../../services/attendance_service.dart';
 import '../../services/location_scope_service.dart';
-import '../../services/operational_export_service.dart';
 import 'attendance_dialogs.dart';
+import 'attendance_manual_dialogs.dart';
 
 class AttendanceScreen extends StatefulWidget {
   final ClientSession session;
@@ -27,7 +28,7 @@ class AttendanceScreen extends StatefulWidget {
 class _AttendanceScreenState extends State<AttendanceScreen>
     with SingleTickerProviderStateMixin {
   late final AttendanceService _service = widget.service ?? AttendanceService();
-  final _export = OperationalExportService();
+  final _reportService = AttendanceReportService();
   late final TabController _tabs;
 
   DateTime _from = DateTime(DateTime.now().year, DateTime.now().month, 1);
@@ -35,12 +36,40 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   String _search = '';
   String _departmentFilter = '';
   String _statusFilter = '';
+  String _sourceFilter = '';
+
+  int _registerPage = 0;
+  static const int _pageSize = 50;
+
+  // Employee history tab state
+  String? _historyStaffId;
+  Map<String, dynamic> _historyDetail = const {};
+  bool _historyLoading = false;
+
+  // Reports & print tab state
+  String _selectedReportKey = AttendanceReportService.catalog.first.key;
+  String? _reportStaffId;
+  String _reportStatusFilter = '';
+  String _reportShiftFilter = '';
+  bool _exporting = false;
+
+  // Audit history tab state
+  List<Map<String, dynamic>> _auditRows = const [];
+  int _auditTotal = 0;
+  int _auditPage = 0;
+  String _auditActionFilter = '';
+
+  // Permissions overview state
+  Set<String> _effectivePermissions = const {};
+  List<Map<String, dynamic>> _allPermissions = const [];
+  List<Map<String, dynamic>> _rolePermissions = const [];
 
   bool _loading = true;
   String? _error;
 
   Map<String, dynamic> _dashboard = const {};
   List<Map<String, dynamic>> _registerRows = const [];
+  List<Map<String, dynamic>> _staffList = const [];
   List<Map<String, dynamic>> _shifts = const [];
   List<Map<String, dynamic>> _assignments = const [];
   List<Map<String, dynamic>> _policies = const [];
@@ -59,32 +88,55 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   String? get _readLoc => LocationScopeService.currentForRead(widget.session);
   String? get _writeLoc => LocationScopeService.currentForCreate(widget.session);
 
-  bool get _canManage =>
+  bool _hasAnyPerm(List<String> keys) =>
       widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.manage');
+      keys.any(
+        (k) =>
+            widget.session.hasPermission(k) ||
+            _effectivePermissions.contains(k),
+      );
+
+  bool get _canManage => _hasAnyPerm(['attendance.manage']);
+  bool get _canManualCreate =>
+      _hasAnyPerm(['attendance.manual_create', 'attendance.create', 'attendance.manage']);
+  bool get _canManualAdjust =>
+      _hasAnyPerm(['attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
+  bool get _canStatusChange =>
+      _hasAnyPerm(['attendance.status_change', 'attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
+  bool get _canBreakManage =>
+      _hasAnyPerm(['attendance.break_manage', 'attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
   bool get _canDevices =>
-      widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.devices');
+      _hasAnyPerm(['attendance.kiosk_manage', 'attendance.devices', 'attendance.manage']);
   bool get _canApprove =>
-      widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.approve');
+      _hasAnyPerm(['attendance.correction_approve', 'attendance.overtime_approve', 'attendance.approve', 'attendance.manage']);
+  bool get _canCorrectionApprove =>
+      _hasAnyPerm(['attendance.correction_approve', 'attendance.approve', 'attendance.manage']);
+  bool get _canOvertimeApprove =>
+      _hasAnyPerm(['attendance.overtime_approve', 'attendance.approve', 'attendance.manage']);
   bool get _canLeave =>
-      widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.leave');
-  bool get _canClose =>
-      widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.close');
+      _hasAnyPerm(['attendance.leave_manage', 'attendance.leave', 'attendance.manage']);
+  bool get _canShiftManage =>
+      _hasAnyPerm(['attendance.shift_manage', 'attendance.manage']);
+  bool get _canSettingsManage =>
+      _hasAnyPerm(['attendance.settings_manage', 'attendance.manage']);
+  bool get _canClose => _hasAnyPerm(['attendance.close', 'attendance.manage']);
+  bool get _canReopen => _hasAnyPerm(['attendance.reopen', 'attendance.manage']);
   bool get _canPayrollSync =>
-      widget.session.hasRole('owner') ||
-      widget.session.hasPermission('attendance.payroll_sync');
+      _hasAnyPerm(['attendance.payroll_transfer', 'attendance.payroll_sync', 'attendance.manage']);
+  bool get _canReportsView =>
+      _hasAnyPerm(['attendance.reports_view', 'attendance.view', 'attendance.manage']);
+  bool get _canReportsExport =>
+      _hasAnyPerm(['attendance.reports_export', 'attendance.reports_view', 'attendance.manage']);
+  bool get _canAuditView =>
+      _hasAnyPerm(['attendance.audit_view', 'attendance.manage']);
 
   @override
   void initState() {
     super.initState();
     _tabs = TabController(
-      length: 10,
+      length: 11,
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 9),
+      initialIndex: widget.initialTab.clamp(0, 10),
     );
     LocationScopeService.selectedLocationId.addListener(_loadAll);
     _loadAll();
@@ -123,6 +175,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             'to': toIso,
             if (_departmentFilter.isNotEmpty) 'department': _departmentFilter,
             if (_statusFilter.isNotEmpty) 'status': _statusFilter,
+            if (_sourceFilter.isNotEmpty) 'source': _sourceFilter,
           },
         ),
         _service.workspace(
@@ -171,15 +224,37 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           locationId: _readLoc,
           data: {'from': fromIso, 'to': toIso},
         ),
+        _service.staffList(tenantId: _tenantId, locationId: _readLoc),
+        _service.auditList(
+          tenantId: _tenantId,
+          locationId: _readLoc,
+          from: _from,
+          to: _to,
+          auditAction: _auditActionFilter,
+          limit: _pageSize,
+          offset: _auditPage * _pageSize,
+        ),
+        _service.permissionsOverview(tenantId: _tenantId, locationId: _readLoc),
       ]);
       if (!mounted) return;
+      final staffFromList = AttendanceService.rows(results[11]['staff']);
+      final credStaff = AttendanceService.rows(results[4]['staff']);
+      final resolvedStaff = staffFromList.isNotEmpty ? staffFromList : credStaff;
+      final effPerms = (results[13]['effective_permissions'] as List? ?? const [])
+          .map((e) => e.toString())
+          .toSet();
       setState(() {
         _dashboard = results[0];
         _registerRows = AttendanceService.rows(results[1]['rows']);
+        _registerPage = 0;
         _shifts = AttendanceService.rows(results[2]['shifts']);
         _assignments = AttendanceService.rows(results[2]['assignments']);
         _policies = AttendanceService.rows(results[3]['policies']);
-        _credentialsStaff = AttendanceService.rows(results[4]['staff']);
+        _credentialsStaff = credStaff;
+        _staffList = resolvedStaff;
+        if (_historyStaffId == null && resolvedStaff.isNotEmpty) {
+          _historyStaffId = resolvedStaff.first['id']?.toString();
+        }
         _devices = AttendanceService.rows(results[5]['devices']);
         _corrections = AttendanceService.rows(results[6]['corrections']);
         _overtimePending = AttendanceService.rows(results[6]['overtime_pending']);
@@ -189,11 +264,41 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         _holidays = AttendanceService.rows(results[8]['holidays']);
         _periods = AttendanceService.rows(results[9]['periods']);
         _reports = results[10];
+        _auditRows = AttendanceService.rows(results[12]['rows']);
+        _auditTotal = (results[12]['total'] as num?)?.toInt() ?? _auditRows.length;
+        _effectivePermissions = effPerms;
+        _allPermissions = AttendanceService.rows(results[13]['all_permissions']);
+        _rolePermissions = AttendanceService.rows(results[13]['roles']);
       });
+      if (_historyStaffId != null && _tabs.index == 2) {
+        await _loadEmployeeHistory();
+      }
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _loadEmployeeHistory() async {
+    if (_historyStaffId == null) return;
+    setState(() => _historyLoading = true);
+    try {
+      final res = await _service.workspace(
+        tenantId: _tenantId,
+        action: 'employee_detail',
+        locationId: _readLoc,
+        data: {
+          'staff_id': _historyStaffId,
+          'from': AttendanceService.dateIso(_from),
+          'to': AttendanceService.dateIso(_to),
+        },
+      );
+      if (mounted) setState(() => _historyDetail = res);
+    } catch (e) {
+      if (mounted) ThqNotify.error(context, 'History Load Failed', message: '$e');
+    } finally {
+      if (mounted) setState(() => _historyLoading = false);
     }
   }
 
@@ -225,6 +330,35 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return methods;
   }
 
+  String get _currentLocationLabel {
+    final locId = _readLoc;
+    if (locId == null) return 'All Authorized Branches';
+    final locs = LocationScopeService.orderedLocations(widget.session);
+    for (final l in locs) {
+      if (l.id == locId) return '${l.code} • ${l.name}';
+    }
+    return 'Selected Branch';
+  }
+
+  List<Map<String, dynamic>> get _effectiveStaffPool {
+    if (_staffList.isNotEmpty) return _staffList;
+    final seen = <String, Map<String, dynamic>>{};
+    for (final r in _registerRows) {
+      final sid = r['staff_id']?.toString();
+      if (sid == null) continue;
+      seen[sid] = {
+        'id': sid,
+        'staff_code': r['staff_code'] ?? '',
+        'name': r['staff_name'] ?? '',
+        'department': r['department'] ?? '',
+        'location_id': r['location_id'],
+        'location_name': r['location_name'] ?? '',
+        'active': true,
+      };
+    }
+    return seen.values.toList();
+  }
+
   @override
   Widget build(BuildContext context) {
     final pendingApprovalsCount =
@@ -235,15 +369,22 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
-          child: Row(
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Icon(Icons.fingerprint_rounded, size: 20),
-              const SizedBox(width: 8),
-              const Text(
-                'Attendance & Workforce',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: const [
+                  Icon(Icons.fingerprint_rounded, size: 20),
+                  SizedBox(width: 8),
+                  Text(
+                    'Attendance & Workforce',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                  ),
+                ],
               ),
-              const Spacer(),
               OutlinedButton.icon(
                 onPressed: _loading ? null : _pickDates,
                 icon: const Icon(Icons.date_range_outlined, size: 16),
@@ -251,7 +392,6 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   '${AttendanceService.dateIso(_from)} — ${AttendanceService.dateIso(_to)}',
                 ),
               ),
-              const SizedBox(width: 8),
               SizedBox(
                 width: 220,
                 height: 36,
@@ -261,10 +401,43 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     hintText: 'Search employee or code...',
                     prefixIcon: Icon(Icons.search, size: 16),
                   ),
-                  onChanged: (v) => setState(() => _search = v.trim().toLowerCase()),
+                  onChanged: (v) => setState(() {
+                    _search = v.trim().toLowerCase();
+                    _registerPage = 0;
+                  }),
                 ),
               ),
-              const SizedBox(width: 8),
+              if (_canManualCreate)
+                FilledButton.icon(
+                  onPressed: _loading
+                      ? null
+                      : () => showManualAttendanceDialog(
+                          context,
+                          service: _service,
+                          session: widget.session,
+                          staffList: _effectiveStaffPool,
+                          shifts: _shifts,
+                          policies: _policies,
+                          canStatusChange: _canStatusChange,
+                          onSaved: _loadAll,
+                        ),
+                  icon: const Icon(Icons.add_circle_outline, size: 16),
+                  label: const Text('Add Manual'),
+                ),
+              if (_canManualCreate)
+                FilledButton.tonalIcon(
+                  onPressed: _loading
+                      ? null
+                      : () => showBulkAttendanceDialog(
+                          context,
+                          service: _service,
+                          session: widget.session,
+                          staffList: _effectiveStaffPool,
+                          onSaved: _loadAll,
+                        ),
+                  icon: const Icon(Icons.groups_outlined, size: 16),
+                  label: const Text('Bulk Entry'),
+                ),
               if (_canManage)
                 FilledButton.tonalIcon(
                   onPressed: _loading
@@ -284,7 +457,6 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   icon: const Icon(Icons.calculate_outlined, size: 16),
                   label: const Text('Recalculate'),
                 ),
-              const SizedBox(width: 6),
               IconButton(
                 tooltip: 'Refresh Attendance',
                 onPressed: _loading ? null : _loadAll,
@@ -297,17 +469,23 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           controller: _tabs,
           isScrollable: true,
           tabAlignment: TabAlignment.start,
+          onTap: (idx) {
+            if (idx == 2 && _historyStaffId != null && _historyDetail.isEmpty) {
+              _loadEmployeeHistory();
+            }
+          },
           tabs: [
             const Tab(text: 'Dashboard'),
-            const Tab(text: 'Register'),
-            const Tab(text: 'Shifts'),
-            const Tab(text: 'Registration & Credentials'),
-            const Tab(text: 'Kiosk Devices'),
+            const Tab(text: 'Register & Manual'),
+            const Tab(text: 'Employee History'),
+            const Tab(text: 'Shifts & Breaks'),
+            const Tab(text: 'Credentials & Kiosks'),
             Tab(text: 'Approvals ($pendingApprovalsCount)'),
             const Tab(text: 'Leave & Holidays'),
-            const Tab(text: 'Policies'),
+            const Tab(text: 'Policies & Access'),
             const Tab(text: 'Closing & Payroll'),
-            const Tab(text: 'Reports'),
+            const Tab(text: 'Reports & Print'),
+            const Tab(text: 'Audit History'),
           ],
         ),
         if (_error != null)
@@ -326,14 +504,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   children: [
                     _buildDashboardTab(),
                     _buildRegisterTab(),
+                    _buildEmployeeHistoryTab(),
                     _buildShiftsTab(),
-                    _buildCredentialsTab(),
-                    _buildDevicesTab(),
+                    _buildCredentialsAndKiosksTab(),
                     _buildApprovalsTab(),
                     _buildLeaveAndHolidaysTab(),
-                    _buildPoliciesTab(),
+                    _buildPoliciesAndPermissionsTab(),
                     _buildClosingTab(),
                     _buildReportsTab(),
+                    _buildAuditTab(),
                   ],
                 ),
         ),
@@ -343,7 +522,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
 
   Widget _kpiTile(String label, dynamic value, Color color) {
     return Container(
-      width: 150,
+      width: 146,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
@@ -373,7 +552,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Widget _buildDashboardTab() {
-    final kpis = Map<String, dynamic>.from(_dashboard['kpis'] as Map? ?? const {});
+    final kpis = Map<String, dynamic>.from(
+      _dashboard['kpis'] as Map? ?? const {},
+    );
     final scheme = Theme.of(context).colorScheme;
     return ListView(
       padding: const EdgeInsets.all(12),
@@ -387,11 +568,28 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             _kpiTile('Absent', kpis['absent'] ?? 0, Colors.red.shade700),
             _kpiTile('Late', kpis['late'] ?? 0, Colors.orange.shade800),
             _kpiTile('On Leave', kpis['on_leave'] ?? 0, Colors.blue.shade700),
-            _kpiTile('Working Now', kpis['currently_working'] ?? 0, Colors.teal.shade700),
+            _kpiTile(
+              'Working Now',
+              kpis['currently_working'] ?? 0,
+              Colors.teal.shade700,
+            ),
             _kpiTile('On Break', kpis['on_break'] ?? 0, Colors.amber.shade800),
             _kpiTile('Checked Out', kpis['checked_out'] ?? 0, scheme.secondary),
-            _kpiTile('Missing Punches', kpis['missing_punches'] ?? 0, Colors.deepOrange),
-            _kpiTile('OT Pending', kpis['overtime_pending'] ?? 0, Colors.purple.shade700),
+            _kpiTile(
+              'Missing Punches',
+              kpis['missing_punches'] ?? 0,
+              Colors.deepOrange,
+            ),
+            _kpiTile(
+              'OT Pending',
+              kpis['overtime_pending'] ?? 0,
+              Colors.purple.shade700,
+            ),
+            _kpiTile(
+              'Manual / Adj',
+              kpis['manual_adjusted_today'] ?? 0,
+              Colors.cyan.shade800,
+            ),
             _kpiTile(
               'Kiosks Online',
               '${kpis['kiosks_online'] ?? 0}/${kpis['kiosks_total'] ?? 0}',
@@ -402,8 +600,24 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         const SizedBox(height: 16),
         Row(
           children: [
-            const Text('Today Attendance Snapshot', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Today Attendance Snapshot',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
+            if (_canLeave)
+              TextButton.icon(
+                onPressed: () => showManagerLeaveApplyDialog(
+                  context,
+                  service: _service,
+                  session: widget.session,
+                  staffList: _effectiveStaffPool,
+                  leaveTypes: _leaveTypes,
+                  onSaved: _loadAll,
+                ),
+                icon: const Icon(Icons.event_available_outlined, size: 16),
+                label: const Text('Enter Leave'),
+              ),
             TextButton(
               onPressed: () => _tabs.animateTo(1),
               child: const Text('Open Full Register'),
@@ -422,37 +636,68 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   Widget _buildRegisterTab() {
     final filtered = _registerRows.where((r) {
       if (_search.isEmpty) return true;
-      return '${r['staff_name']} ${r['staff_code']} ${r['department']}'
+      return '${r['staff_name']} ${r['staff_code']} ${r['department']} ${r['location_name'] ?? ''}'
           .toLowerCase()
           .contains(_search);
     }).toList();
+    final totalPages = (filtered.length / _pageSize).ceil().clamp(1, 9999);
+    final safePage = _registerPage.clamp(0, totalPages - 1);
+    final pageRows = filtered
+        .skip(safePage * _pageSize)
+        .take(_pageSize)
+        .toList();
 
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Row(
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               DropdownButton<String>(
                 value: _statusFilter,
-                hint: const Text('All Statuses'),
                 items: const [
                   DropdownMenuItem(value: '', child: Text('All Statuses')),
                   DropdownMenuItem(value: 'present', child: Text('Present')),
                   DropdownMenuItem(value: 'half_day', child: Text('Half Day')),
                   DropdownMenuItem(value: 'absent', child: Text('Absent')),
-                  DropdownMenuItem(value: 'missing_punch', child: Text('Missing Punch')),
+                  DropdownMenuItem(
+                    value: 'missing_punch',
+                    child: Text('Missing Punch'),
+                  ),
                   DropdownMenuItem(value: 'paid_leave', child: Text('Paid Leave')),
-                  DropdownMenuItem(value: 'unpaid_leave', child: Text('Unpaid Leave')),
+                  DropdownMenuItem(
+                    value: 'unpaid_leave',
+                    child: Text('Unpaid Leave'),
+                  ),
+                  DropdownMenuItem(value: 'holiday', child: Text('Holiday')),
+                  DropdownMenuItem(value: 'weekly_off', child: Text('Weekly Off')),
                 ],
                 onChanged: (v) {
                   setState(() => _statusFilter = v ?? '');
                   _loadAll();
                 },
               ),
-              const SizedBox(width: 12),
+              DropdownButton<String>(
+                value: _sourceFilter,
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('All Sources')),
+                  DropdownMenuItem(value: 'kiosk', child: Text('Kiosk')),
+                  DropdownMenuItem(value: 'manual', child: Text('Manual')),
+                  DropdownMenuItem(value: 'mixed', child: Text('Mixed (Kiosk+Manual)')),
+                  DropdownMenuItem(value: 'leave', child: Text('Leave')),
+                  DropdownMenuItem(value: 'holiday', child: Text('Holiday')),
+                  DropdownMenuItem(value: 'weekly_off', child: Text('Weekly Off')),
+                ],
+                onChanged: (v) {
+                  setState(() => _sourceFilter = v ?? '');
+                  _loadAll();
+                },
+              ),
               SizedBox(
-                width: 180,
+                width: 170,
                 height: 36,
                 child: TextField(
                   decoration: const InputDecoration(
@@ -465,12 +710,24 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   },
                 ),
               ),
-              const Spacer(),
-              Text('${filtered.length} records', style: Theme.of(context).textTheme.bodySmall),
+              Text(
+                '${filtered.length} records (Page ${safePage + 1}/$totalPages)',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              if (safePage > 0)
+                IconButton(
+                  icon: const Icon(Icons.chevron_left, size: 18),
+                  onPressed: () => setState(() => _registerPage = safePage - 1),
+                ),
+              if (safePage + 1 < totalPages)
+                IconButton(
+                  icon: const Icon(Icons.chevron_right, size: 18),
+                  onPressed: () => setState(() => _registerPage = safePage + 1),
+                ),
             ],
           ),
         ),
-        Expanded(child: _registerTable(filtered)),
+        Expanded(child: _registerTable(pageRows)),
       ],
     );
   }
@@ -478,46 +735,297 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   Widget _registerTable(List<Map<String, dynamic>> rows) {
     return ThqDenseTable(
       columns: const [
-        ThqTableColumn(label: 'Date', width: 96),
-        ThqTableColumn(label: 'Employee', width: 170),
-        ThqTableColumn(label: 'Branch / Shift', width: 140),
-        ThqTableColumn(label: 'In / Out', width: 140),
-        ThqTableColumn(label: 'Break', width: 76),
-        ThqTableColumn(label: 'Net Hrs', width: 82),
-        ThqTableColumn(label: 'Late', width: 64),
-        ThqTableColumn(label: 'OT (Appr)', width: 86),
-        ThqTableColumn(label: 'Status', width: 112),
+        ThqTableColumn(label: 'Date', width: 94),
+        ThqTableColumn(label: 'Employee', width: 165),
+        ThqTableColumn(label: 'Branch / Shift', width: 135),
+        ThqTableColumn(label: 'In / Out', width: 120),
+        ThqTableColumn(label: 'Break', width: 68),
+        ThqTableColumn(label: 'Net Hrs', width: 76),
+        ThqTableColumn(label: 'Late', width: 56),
+        ThqTableColumn(label: 'OT', width: 62),
+        ThqTableColumn(label: 'Status / Source', width: 130),
+        ThqTableColumn(label: 'Actions', width: 185),
       ],
       rows: rows.map((r) {
-        final inStr = r['first_check_in']?.toString();
-        final outStr = r['last_check_out']?.toString();
-        final inTime = inStr != null && inStr.length >= 16 ? inStr.substring(11, 16) : '--:--';
-        final outTime = outStr != null && outStr.length >= 16 ? outStr.substring(11, 16) : '--:--';
+        final inTime = AttendanceService.formatTimeLocal(r['first_check_in']);
+        final outTime = AttendanceService.formatTimeLocal(r['last_check_out']);
+        final staffId = r['staff_id'].toString();
+        final workDate = r['work_date'].toString();
+        final source = r['source_summary']?.toString() ?? 'kiosk';
+        final locked = r['is_locked'] == true;
         return ThqTableRow(
-          onTap: () => showEmployeeAttendanceDetailDialog(
+          onTap: () => showDayInspectorDialog(
             context,
             service: _service,
             session: widget.session,
-            staffId: r['staff_id'].toString(),
-            from: _from,
-            to: _to,
+            staffId: staffId,
+            workDate: workDate,
+            staffList: _effectiveStaffPool,
+            shifts: _shifts,
+            policies: _policies,
             canCorrect: _canApprove || _canManage,
+            canManualAdjust: _canManualAdjust,
+            canBreakManage: _canBreakManage,
+            canStatusChange: _canStatusChange,
             onChanged: _loadAll,
           ),
           cells: [
-            Text('${r['work_date'] ?? ''}'),
-            Text('${r['staff_name'] ?? ''} (${r['staff_code'] ?? ''})', overflow: TextOverflow.ellipsis),
-            Text('${r['location_name'] ?? '-'} • ${r['shift_name'] ?? 'Default'}', overflow: TextOverflow.ellipsis),
+            Text('$workDate${locked ? ' 🔒' : ''}'),
+            Text(
+              '${r['staff_name'] ?? ''} (${r['staff_code'] ?? ''})',
+              overflow: TextOverflow.ellipsis,
+            ),
+            Text(
+              '${r['location_name'] ?? '-'} • ${r['shift_name'] ?? 'Default'}',
+              overflow: TextOverflow.ellipsis,
+            ),
             Text('$inTime → $outTime'),
             Text(AttendanceService.formatMinutes(r['break_minutes'])),
             Text(AttendanceService.formatMinutes(r['net_work_minutes'])),
             Text('${r['late_minutes'] ?? 0}m'),
             Text('${r['approved_overtime_minutes'] ?? 0}m'),
-            Text('${r['attendance_status'] ?? ''}'),
+            Text(
+              '${r['attendance_status'] ?? ''} ($source)',
+              overflow: TextOverflow.ellipsis,
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextButton(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    minimumSize: const Size(0, 28),
+                  ),
+                  onPressed: () => showEmployeeAttendanceDetailDialog(
+                    context,
+                    service: _service,
+                    session: widget.session,
+                    staffId: staffId,
+                    from: _from,
+                    to: _to,
+                    canCorrect: _canApprove || _canManage,
+                    canManualAdjust: _canManualAdjust,
+                    canBreakManage: _canBreakManage,
+                    canStatusChange: _canStatusChange,
+                    staffList: _effectiveStaffPool,
+                    shifts: _shifts,
+                    policies: _policies,
+                    onChanged: _loadAll,
+                  ),
+                  child: const Text('Log'),
+                ),
+                if (!locked && (_canManualAdjust || _canStatusChange))
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      minimumSize: const Size(0, 28),
+                    ),
+                    onPressed: () => showDayInspectorDialog(
+                      context,
+                      service: _service,
+                      session: widget.session,
+                      staffId: staffId,
+                      workDate: workDate,
+                      staffList: _effectiveStaffPool,
+                      shifts: _shifts,
+                      policies: _policies,
+                      canCorrect: _canApprove || _canManage,
+                      canManualAdjust: _canManualAdjust,
+                      canBreakManage: _canBreakManage,
+                      canStatusChange: _canStatusChange,
+                      onChanged: _loadAll,
+                    ),
+                    child: const Text('Edit'),
+                  ),
+              ],
+            ),
           ],
         );
       }).toList(),
-      empty: const Center(child: Text('No attendance records in selected scope.')),
+      empty: const Center(
+        child: Text('No attendance records in selected scope.'),
+      ),
+    );
+  }
+
+  Widget _buildEmployeeHistoryTab() {
+    final pool = _effectiveStaffPool;
+    final summaries = AttendanceService.rows(_historyDetail['summaries']);
+    final events = AttendanceService.rows(_historyDetail['events']);
+    final validSelected = pool.any((s) => s['id']?.toString() == _historyStaffId);
+    final selectedId = validSelected
+        ? _historyStaffId
+        : (pool.isNotEmpty ? pool.first['id']?.toString() : null);
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 300,
+                child: DropdownButtonFormField<String>(
+                  initialValue: selectedId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Select Employee',
+                    isDense: true,
+                  ),
+                  items: pool
+                      .map(
+                        (s) => DropdownMenuItem<String>(
+                          value: s['id']?.toString(),
+                          child: Text(
+                            '${s['staff_code'] ?? ''} • ${s['name'] ?? ''}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    setState(() => _historyStaffId = v);
+                    _loadEmployeeHistory();
+                  },
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: selectedId == null || _historyLoading
+                    ? null
+                    : _loadEmployeeHistory,
+                icon: const Icon(Icons.sync, size: 16),
+                label: const Text('Load History'),
+              ),
+              if (_canManualCreate && selectedId != null)
+                FilledButton.icon(
+                  onPressed: () => showManualAttendanceDialog(
+                    context,
+                    service: _service,
+                    session: widget.session,
+                    staffList: pool,
+                    shifts: _shifts,
+                    policies: _policies,
+                    preselectedStaffId: selectedId,
+                    canStatusChange: _canStatusChange,
+                    onSaved: () async {
+                      await _loadAll();
+                      await _loadEmployeeHistory();
+                    },
+                  ),
+                  icon: const Icon(Icons.add, size: 16),
+                  label: const Text('Add Day for Employee'),
+                ),
+              if (_canReportsExport && selectedId != null)
+                OutlinedButton.icon(
+                  onPressed: () => _exportSpecificReport(
+                    'employee_statement',
+                    employeeId: selectedId,
+                    format: 'pdf',
+                  ),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                  label: const Text('Employee Statement PDF'),
+                ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _historyLoading
+              ? const Center(child: CircularProgressIndicator())
+              : DefaultTabController(
+                  length: 2,
+                  child: Column(
+                    children: [
+                      const TabBar(
+                        tabs: [
+                          Tab(text: 'Daily Attendance History'),
+                          Tab(text: 'Raw Kiosk & Manual Punches'),
+                        ],
+                      ),
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            summaries.isEmpty
+                                ? const Center(
+                                    child: Text(
+                                      'Select an employee and click Load History.',
+                                    ),
+                                  )
+                                : ListView.separated(
+                                    itemCount: summaries.length,
+                                    separatorBuilder: (_, _) =>
+                                        const Divider(height: 1),
+                                    itemBuilder: (_, i) {
+                                      final s = summaries[i];
+                                      return ListTile(
+                                        dense: true,
+                                        title: Text(
+                                          '${s['work_date']} • ${s['attendance_status']} (${s['source_summary'] ?? 'kiosk'}) • ${s['shift_name'] ?? 'Default'}',
+                                        ),
+                                        subtitle: Text(
+                                          'In ${AttendanceService.formatTimeLocal(s['first_check_in'])} Out ${AttendanceService.formatTimeLocal(s['last_check_out'])} • Net ${AttendanceService.formatMinutes(s['net_work_minutes'])} • Break ${AttendanceService.formatMinutes(s['break_minutes'])} • Payable ${s['payable_day_fraction']}d / ${s['payable_hours']}h',
+                                        ),
+                                        trailing: OutlinedButton(
+                                          onPressed: () => showDayInspectorDialog(
+                                            context,
+                                            service: _service,
+                                            session: widget.session,
+                                            staffId: selectedId!,
+                                            workDate: s['work_date'].toString(),
+                                            staffList: pool,
+                                            shifts: _shifts,
+                                            policies: _policies,
+                                            canCorrect: _canApprove || _canManage,
+                                            canManualAdjust: _canManualAdjust,
+                                            canBreakManage: _canBreakManage,
+                                            canStatusChange: _canStatusChange,
+                                            onChanged: () async {
+                                              await _loadAll();
+                                              await _loadEmployeeHistory();
+                                            },
+                                          ),
+                                          child: const Text('Inspect / Edit'),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                            events.isEmpty
+                                ? const Center(child: Text('No punches recorded.'))
+                                : ListView.separated(
+                                    itemCount: events.length,
+                                    separatorBuilder: (_, _) =>
+                                        const Divider(height: 1),
+                                    itemBuilder: (_, i) {
+                                      final e = events[i];
+                                      return ListTile(
+                                        dense: true,
+                                        leading: Icon(
+                                          e['is_voided'] == true
+                                              ? Icons.cancel_outlined
+                                              : Icons.verified_user_outlined,
+                                          size: 18,
+                                        ),
+                                        title: Text(
+                                          '${e['event_type']} • ${e['event_timestamp']} • ${e['registration_method']}${e['is_voided'] == true ? ' [VOIDED]' : ''}',
+                                        ),
+                                        subtitle: Text(
+                                          'Device: ${e['device_name'] ?? 'Manual'} • Result: ${e['verification_result']}${e['notes'] != null ? ' • ${e['notes']}' : ''}',
+                                        ),
+                                      );
+                                    },
+                                  ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+        ),
+      ],
     );
   }
 
@@ -527,9 +1035,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       children: [
         Row(
           children: [
-            const Text('Configured Shifts', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Configured Shifts & Schedules',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
-            if (_canManage)
+            if (_canShiftManage)
               FilledButton.icon(
                 onPressed: _createShiftDialog,
                 icon: const Icon(Icons.add, size: 16),
@@ -567,9 +1078,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         const SizedBox(height: 16),
         Row(
           children: [
-            const Text('Shift Assignments (Employee / Department / Branch)', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Shift Assignments (Employee / Department / Branch)',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
-            if (_canManage && _shifts.isNotEmpty)
+            if (_canShiftManage && _shifts.isNotEmpty)
               OutlinedButton.icon(
                 onPressed: _assignShiftDialog,
                 icon: const Icon(Icons.assignment_ind_outlined, size: 16),
@@ -588,7 +1102,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ThqTableColumn(label: 'Effective From', width: 120),
             ],
             rows: _assignments.map((a) {
-              final target = a['staff_name'] ?? a['department'] ?? a['location_name'] ?? '-';
+              final target =
+                  a['staff_name'] ?? a['department'] ?? a['location_name'] ?? '-';
               return ThqTableRow(
                 cells: [
                   Text('${a['scope_type']}'),
@@ -605,154 +1120,207 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     );
   }
 
-  Widget _buildCredentialsTab() {
+  Widget _buildCredentialsAndKiosksTab() {
     final supported = _supportedBranchMethods;
     final staffRows = _credentialsStaff.where((s) {
       if (_search.isEmpty) return true;
       return '${s['name']} ${s['staff_code']}'.toLowerCase().contains(_search);
     }).toList();
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              Text(
-                'Hardware-supported methods on active kiosks: ${supported.isEmpty ? "QR & Card (default) — register kiosks to advertise biometric adapters" : supported.join(", ").toUpperCase()}',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
+    return DefaultTabController(
+      length: 2,
+      child: Column(
+        children: [
+          const TabBar(
+            tabs: [
+              Tab(text: 'Employee Credentials & Biometrics'),
+              Tab(text: 'Registered Android Kiosks'),
             ],
           ),
-        ),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.all(12),
-            itemCount: staffRows.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 6),
-            itemBuilder: (_, i) {
-              final s = staffRows[i];
-              final creds = AttendanceService.rows(s['credentials']);
-              final bios = AttendanceService.rows(s['biometrics']);
-              return Card(
-                margin: EdgeInsets.zero,
-                child: ListTile(
-                  dense: true,
-                  title: Text('${s['name']} • ${s['staff_code']}'),
-                  subtitle: Text(
-                    'Active Cards/QR: ${creds.where((c) => c['status'] == 'active').length} • Biometric Enrollments: ${bios.where((b) => b['status'] == 'active').length}',
-                  ),
-                  trailing: _canManage
-                      ? Wrap(
-                          spacing: 6,
-                          children: [
-                            OutlinedButton(
-                              onPressed: () => _issueCredentialDialog(s['id'].toString(), 'qr_badge'),
-                              child: const Text('Issue QR'),
+          Expanded(
+            child: TabBarView(
+              children: [
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Hardware-supported methods on active kiosks: ${supported.isEmpty ? "QR & Card (default) — register kiosks to advertise biometric adapters" : supported.join(", ").toUpperCase()}',
+                              style: Theme.of(context).textTheme.bodySmall,
                             ),
-                            OutlinedButton(
-                              onPressed: () => _issueCredentialDialog(s['id'].toString(), 'nfc_card'),
-                              child: const Text('Assign Card'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ListView.separated(
+                        padding: const EdgeInsets.all(12),
+                        itemCount: staffRows.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 6),
+                        itemBuilder: (_, i) {
+                          final s = staffRows[i];
+                          final creds = AttendanceService.rows(s['credentials']);
+                          final bios = AttendanceService.rows(s['biometrics']);
+                          return Card(
+                            margin: EdgeInsets.zero,
+                            child: ListTile(
+                              dense: true,
+                              title: Text('${s['name']} • ${s['staff_code']}'),
+                              subtitle: Text(
+                                'Active Cards/QR: ${creds.where((c) => c['status'] == 'active').length} • Biometric Enrollments: ${bios.where((b) => b['status'] == 'active').length}',
+                              ),
+                              trailing: _canManage
+                                  ? Wrap(
+                                      spacing: 6,
+                                      children: [
+                                        OutlinedButton(
+                                          onPressed: () => _issueCredentialDialog(
+                                            s['id'].toString(),
+                                            'qr_badge',
+                                          ),
+                                          child: const Text('Issue QR'),
+                                        ),
+                                        OutlinedButton(
+                                          onPressed: () => _issueCredentialDialog(
+                                            s['id'].toString(),
+                                            'nfc_card',
+                                          ),
+                                          child: const Text('Assign Card'),
+                                        ),
+                                        if (supported.contains('face'))
+                                          OutlinedButton(
+                                            onPressed: () =>
+                                                _enrollBiometricDialog(
+                                                  s['id'].toString(),
+                                                  'face',
+                                                ),
+                                            child: const Text('Enroll Face'),
+                                          ),
+                                        if (supported.contains('fingerprint'))
+                                          OutlinedButton(
+                                            onPressed: () =>
+                                                _enrollBiometricDialog(
+                                                  s['id'].toString(),
+                                                  'fingerprint',
+                                                ),
+                                            child: const Text('Enroll Finger'),
+                                          ),
+                                      ],
+                                    )
+                                  : null,
                             ),
-                            if (supported.contains('face'))
-                              OutlinedButton(
-                                onPressed: () => _enrollBiometricDialog(s['id'].toString(), 'face'),
-                                child: const Text('Enroll Face'),
-                              ),
-                            if (supported.contains('fingerprint'))
-                              OutlinedButton(
-                                onPressed: () => _enrollBiometricDialog(s['id'].toString(), 'fingerprint'),
-                                child: const Text('Enroll Finger'),
-                              ),
-                          ],
-                        )
-                      : null,
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDevicesTab() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.all(10),
-          child: Row(
-            children: [
-              const Text('Registered Android Attendance Kiosks', style: TextStyle(fontWeight: FontWeight.w700)),
-              const Spacer(),
-              if (_canDevices)
-                FilledButton.icon(
-                  onPressed: _registerKioskDialog,
-                  icon: const Icon(Icons.tablet_android, size: 16),
-                  label: const Text('Register Kiosk'),
-                ),
-            ],
-          ),
-        ),
-        Expanded(
-          child: ThqDenseTable(
-            columns: const [
-              ThqTableColumn(label: 'Code', width: 110),
-              ThqTableColumn(label: 'Kiosk Name', width: 160),
-              ThqTableColumn(label: 'Branch', width: 140),
-              ThqTableColumn(label: 'Status', width: 90),
-              ThqTableColumn(label: 'Version', width: 80),
-              ThqTableColumn(label: 'Last Sync', width: 140),
-              ThqTableColumn(label: 'Actions', width: 180),
-            ],
-            rows: _devices.map((d) {
-              return ThqTableRow(
-                cells: [
-                  Text('${d['device_code']}'),
-                  Text('${d['device_name']}'),
-                  Text('${d['location_name']}'),
-                  Text('${d['status']}'),
-                  Text('${d['app_version'] ?? '-'}'),
-                  Text('${d['last_sync_at'] ?? 'Never'}', overflow: TextOverflow.ellipsis),
-                  _canDevices
-                      ? Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            TextButton(
-                              onPressed: () => _runAction('Activation Failed', () async {
-                                final res = await _service.devices(
-                                  tenantId: _tenantId,
-                                  action: 'issue_activation',
-                                  data: {'device_id': d['id']},
-                                );
-                                if (!mounted) return;
-                                await showActivationCodeDialog(context, activationResult: res);
-                                await _loadAll();
-                              }),
-                              child: const Text('Activate Code'),
+                Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
+                        children: [
+                          const Text(
+                            'Registered Android Attendance Kiosks',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          const Spacer(),
+                          if (_canDevices)
+                            FilledButton.icon(
+                              onPressed: _registerKioskDialog,
+                              icon: const Icon(Icons.tablet_android, size: 16),
+                              label: const Text('Register Kiosk'),
                             ),
-                            if (d['status'] != 'revoked')
-                              TextButton(
-                                onPressed: () => _runAction('Revoke Failed', () async {
-                                  await _service.devices(
-                                    tenantId: _tenantId,
-                                    action: 'revoke',
-                                    data: {'device_id': d['id'], 'reason': 'Revoked by manager'},
-                                  );
-                                  await _loadAll();
-                                }, successTitle: 'Device revoked'),
-                                child: const Text('Revoke'),
+                        ],
+                      ),
+                    ),
+                    Expanded(
+                      child: ThqDenseTable(
+                        columns: const [
+                          ThqTableColumn(label: 'Code', width: 110),
+                          ThqTableColumn(label: 'Kiosk Name', width: 160),
+                          ThqTableColumn(label: 'Branch', width: 140),
+                          ThqTableColumn(label: 'Status', width: 90),
+                          ThqTableColumn(label: 'Version', width: 80),
+                          ThqTableColumn(label: 'Last Sync', width: 140),
+                          ThqTableColumn(label: 'Actions', width: 180),
+                        ],
+                        rows: _devices.map((d) {
+                          return ThqTableRow(
+                            cells: [
+                              Text('${d['device_code']}'),
+                              Text('${d['device_name']}'),
+                              Text('${d['location_name']}'),
+                              Text('${d['status']}'),
+                              Text('${d['app_version'] ?? '-'}'),
+                              Text(
+                                '${d['last_sync_at'] ?? 'Never'}',
+                                overflow: TextOverflow.ellipsis,
                               ),
-                          ],
-                        )
-                      : const Text('-'),
-                ],
-              );
-            }).toList(),
-            empty: const Center(child: Text('No attendance kiosks registered yet.')),
+                              _canDevices
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        TextButton(
+                                          onPressed: () => _runAction(
+                                            'Activation Failed',
+                                            () async {
+                                              final res = await _service.devices(
+                                                tenantId: _tenantId,
+                                                action: 'issue_activation',
+                                                data: {'device_id': d['id']},
+                                              );
+                                              if (!mounted) return;
+                                              await showActivationCodeDialog(
+                                                context,
+                                                activationResult: res,
+                                              );
+                                              await _loadAll();
+                                            },
+                                          ),
+                                          child: const Text('Activate Code'),
+                                        ),
+                                        if (d['status'] != 'revoked')
+                                          TextButton(
+                                            onPressed: () => _runAction(
+                                              'Revoke Failed',
+                                              () async {
+                                                await _service.devices(
+                                                  tenantId: _tenantId,
+                                                  action: 'revoke',
+                                                  data: {
+                                                    'device_id': d['id'],
+                                                    'reason': 'Revoked by manager',
+                                                  },
+                                                );
+                                                await _loadAll();
+                                              },
+                                              successTitle: 'Device revoked',
+                                            ),
+                                            child: const Text('Revoke'),
+                                          ),
+                                      ],
+                                    )
+                                  : const Text('-'),
+                            ],
+                          );
+                        }).toList(),
+                        empty: const Center(
+                          child: Text('No attendance kiosks registered yet.'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -760,7 +1328,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        const Text('Correction & Missing-Punch Requests', style: TextStyle(fontWeight: FontWeight.w700)),
+        const Text(
+          'Correction & Missing-Punch Requests',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 8),
         if (_corrections.isEmpty)
           const Text('No correction requests.')
@@ -770,32 +1341,44 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             return Card(
               child: ListTile(
                 dense: true,
-                title: Text('${c['staff_name']} • ${c['work_date']} • ${c['request_kind']} (${c['status']})'),
-                subtitle: Text('Reason: ${c['reason']} • Branch: ${c['location_name'] ?? ''}'),
-                trailing: pending && _canApprove
+                title: Text(
+                  '${c['staff_name']} • ${c['work_date']} • ${c['request_kind']} (${c['status']})',
+                ),
+                subtitle: Text(
+                  'Reason: ${c['reason']} • Branch: ${c['location_name'] ?? ''}',
+                ),
+                trailing: pending && _canCorrectionApprove
                     ? Wrap(
                         spacing: 6,
                         children: [
                           FilledButton(
-                            onPressed: () => _runAction('Correction Decision Failed', () async {
-                              await _service.workspace(
-                                tenantId: _tenantId,
-                                action: 'correction_decide',
-                                data: {'id': c['id'], 'approve': true},
-                              );
-                              await _loadAll();
-                            }, successTitle: 'Correction approved'),
+                            onPressed: () => _runAction(
+                              'Correction Decision Failed',
+                              () async {
+                                await _service.workspace(
+                                  tenantId: _tenantId,
+                                  action: 'correction_decide',
+                                  data: {'id': c['id'], 'approve': true},
+                                );
+                                await _loadAll();
+                              },
+                              successTitle: 'Correction approved',
+                            ),
                             child: const Text('Approve'),
                           ),
                           OutlinedButton(
-                            onPressed: () => _runAction('Correction Decision Failed', () async {
-                              await _service.workspace(
-                                tenantId: _tenantId,
-                                action: 'correction_decide',
-                                data: {'id': c['id'], 'approve': false},
-                              );
-                              await _loadAll();
-                            }, successTitle: 'Correction rejected'),
+                            onPressed: () => _runAction(
+                              'Correction Decision Failed',
+                              () async {
+                                await _service.workspace(
+                                  tenantId: _tenantId,
+                                  action: 'correction_decide',
+                                  data: {'id': c['id'], 'approve': false},
+                                );
+                                await _loadAll();
+                              },
+                              successTitle: 'Correction rejected',
+                            ),
                             child: const Text('Reject'),
                           ),
                         ],
@@ -805,7 +1388,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             );
           }),
         const SizedBox(height: 16),
-        const Text('Overtime Pending Manager Approval', style: TextStyle(fontWeight: FontWeight.w700)),
+        const Text(
+          'Overtime Pending Manager Approval',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 8),
         if (_overtimePending.isEmpty)
           const Text('No pending overtime entries.')
@@ -814,36 +1400,47 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             return Card(
               child: ListTile(
                 dense: true,
-                title: Text('${o['staff_name']} • ${o['work_date']} • Eligible OT: ${o['eligible_overtime_minutes']} mins'),
+                title: Text(
+                  '${o['staff_name']} • ${o['work_date']} • Eligible OT: ${o['eligible_overtime_minutes']} mins',
+                ),
                 subtitle: Text('Branch: ${o['location_name'] ?? ''}'),
-                trailing: _canApprove
+                trailing: _canOvertimeApprove
                     ? Wrap(
                         spacing: 6,
                         children: [
                           FilledButton(
-                            onPressed: () => _runAction('Overtime Decision Failed', () async {
-                              await _service.workspace(
-                                tenantId: _tenantId,
-                                action: 'overtime_decide',
-                                data: {
-                                  'id': o['id'],
-                                  'approve': true,
-                                  'approved_minutes': o['eligible_overtime_minutes'],
-                                },
-                              );
-                              await _loadAll();
-                            }, successTitle: 'Overtime approved'),
+                            onPressed: () => _runAction(
+                              'Overtime Decision Failed',
+                              () async {
+                                await _service.workspace(
+                                  tenantId: _tenantId,
+                                  action: 'overtime_decide',
+                                  data: {
+                                    'id': o['id'],
+                                    'approve': true,
+                                    'approved_minutes':
+                                        o['eligible_overtime_minutes'],
+                                  },
+                                );
+                                await _loadAll();
+                              },
+                              successTitle: 'Overtime approved',
+                            ),
                             child: const Text('Approve OT'),
                           ),
                           OutlinedButton(
-                            onPressed: () => _runAction('Overtime Decision Failed', () async {
-                              await _service.workspace(
-                                tenantId: _tenantId,
-                                action: 'overtime_decide',
-                                data: {'id': o['id'], 'approve': false},
-                              );
-                              await _loadAll();
-                            }, successTitle: 'Overtime rejected'),
+                            onPressed: () => _runAction(
+                              'Overtime Decision Failed',
+                              () async {
+                                await _service.workspace(
+                                  tenantId: _tenantId,
+                                  action: 'overtime_decide',
+                                  data: {'id': o['id'], 'approve': false},
+                                );
+                                await _loadAll();
+                              },
+                              successTitle: 'Overtime rejected',
+                            ),
                             child: const Text('Reject'),
                           ),
                         ],
@@ -860,11 +1457,29 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            const Text('Leave Types & Balances', style: TextStyle(fontWeight: FontWeight.w700)),
-            const Spacer(),
-            if (_canManage)
+            const Text(
+              'Leave Types & Balances',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+            if (_canLeave)
+              FilledButton.icon(
+                onPressed: () => showManagerLeaveApplyDialog(
+                  context,
+                  service: _service,
+                  session: widget.session,
+                  staffList: _effectiveStaffPool,
+                  leaveTypes: _leaveTypes,
+                  onSaved: _loadAll,
+                ),
+                icon: const Icon(Icons.event_available, size: 16),
+                label: const Text('Enter Leave'),
+              ),
+            if (_canManage || _canLeave)
               OutlinedButton.icon(
                 onPressed: _createLeaveTypeDialog,
                 icon: const Icon(Icons.add, size: 16),
@@ -876,42 +1491,61 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         Wrap(
           spacing: 8,
           children: _leaveTypes
-              .map((lt) => Chip(label: Text('${lt['name']} (${lt['is_paid'] == true ? 'Paid' : 'Unpaid'} • ${lt['annual_allowance']}d)')))
+              .map(
+                (lt) => Chip(
+                  label: Text(
+                    '${lt['name']} (${lt['is_paid'] == true ? 'Paid' : 'Unpaid'} • ${lt['annual_allowance']}d)',
+                  ),
+                ),
+              )
               .toList(),
         ),
         const SizedBox(height: 12),
-        const Text('Leave Requests', style: TextStyle(fontWeight: FontWeight.w700)),
+        const Text(
+          'Leave Requests',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
         ..._leaveRequests.map((lr) {
           final pending = lr['status'] == 'pending';
           return Card(
             child: ListTile(
               dense: true,
-              title: Text('${lr['staff_name']} • ${lr['leave_type_name']} (${lr['from_date']} → ${lr['to_date']}) [${lr['status']}]'),
+              title: Text(
+                '${lr['staff_name']} • ${lr['leave_type_name']} (${lr['from_date']} → ${lr['to_date']}) [${lr['status']}]',
+              ),
               subtitle: Text('${lr['total_days']} day(s) • ${lr['reason']}'),
               trailing: pending && _canLeave
                   ? Wrap(
                       spacing: 6,
                       children: [
                         FilledButton(
-                          onPressed: () => _runAction('Leave Decision Failed', () async {
-                            await _service.workspace(
-                              tenantId: _tenantId,
-                              action: 'leave_decide',
-                              data: {'id': lr['id'], 'approve': true},
-                            );
-                            await _loadAll();
-                          }, successTitle: 'Leave approved'),
+                          onPressed: () => _runAction(
+                            'Leave Decision Failed',
+                            () async {
+                              await _service.workspace(
+                                tenantId: _tenantId,
+                                action: 'leave_decide',
+                                data: {'id': lr['id'], 'approve': true},
+                              );
+                              await _loadAll();
+                            },
+                            successTitle: 'Leave approved',
+                          ),
                           child: const Text('Approve'),
                         ),
                         OutlinedButton(
-                          onPressed: () => _runAction('Leave Decision Failed', () async {
-                            await _service.workspace(
-                              tenantId: _tenantId,
-                              action: 'leave_decide',
-                              data: {'id': lr['id'], 'approve': false},
-                            );
-                            await _loadAll();
-                          }, successTitle: 'Leave rejected'),
+                          onPressed: () => _runAction(
+                            'Leave Decision Failed',
+                            () async {
+                              await _service.workspace(
+                                tenantId: _tenantId,
+                                action: 'leave_decide',
+                                data: {'id': lr['id'], 'approve': false},
+                              );
+                              await _loadAll();
+                            },
+                            successTitle: 'Leave rejected',
+                          ),
                           child: const Text('Reject'),
                         ),
                       ],
@@ -921,13 +1555,19 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           );
         }),
         const SizedBox(height: 12),
-        Text('Leave Balances (${_leaveBalances.length})', style: const TextStyle(fontWeight: FontWeight.w700)),
+        Text(
+          'Leave Balances (${_leaveBalances.length})',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 12),
         Row(
           children: [
-            const Text('Holidays Calendar', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Holidays Calendar',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
-            if (_canManage)
+            if (_canLeave || _canSettingsManage)
               OutlinedButton.icon(
                 onPressed: _createHolidayDialog,
                 icon: const Icon(Icons.event, size: 16),
@@ -939,22 +1579,46 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           (h) => ListTile(
             dense: true,
             title: Text('${h['holiday_date']} • ${h['name']}'),
-            subtitle: Text('${h['holiday_type']} • ${h['location_name'] ?? 'All Branches'}'),
+            subtitle: Text(
+              '${h['holiday_type']} • ${h['location_name'] ?? 'All Branches'}',
+            ),
+            trailing: (_canLeave || _canSettingsManage)
+                ? IconButton(
+                    tooltip: 'Delete Holiday',
+                    icon: const Icon(Icons.delete_outline, size: 18),
+                    onPressed: () => _runAction(
+                      'Delete Holiday Failed',
+                      () async {
+                        await _service.workspace(
+                          tenantId: _tenantId,
+                          action: 'holiday_delete',
+                          locationId: _writeLoc,
+                          data: {'id': h['id']},
+                        );
+                        await _loadAll();
+                      },
+                      successTitle: 'Holiday removed',
+                    ),
+                  )
+                : null,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildPoliciesTab() {
+  Widget _buildPoliciesAndPermissionsTab() {
     return ListView(
       padding: const EdgeInsets.all(12),
       children: [
         Row(
           children: [
-            const Text('Attendance Policies', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Attendance Policies',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
-            if (_canManage)
+            if (_canSettingsManage)
               FilledButton.icon(
                 onPressed: _createPolicyDialog,
                 icon: const Icon(Icons.add, size: 16),
@@ -966,13 +1630,66 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         ..._policies.map(
           (p) => Card(
             child: ListTile(
-              title: Text('${p['policy_name']} (v${p['version']})${p['is_default'] == true ? ' • Default' : ''}'),
+              title: Text(
+                '${p['policy_name']} (v${p['version']})${p['is_default'] == true ? ' • Default' : ''}',
+              ),
               subtitle: Text(
                 'Kiosk-only: ${p['kiosk_only_punching']} • Grace Late/Early: ${p['grace_late_minutes']}/${p['grace_early_minutes']}m • Half/Full: ${p['half_day_threshold_minutes']}/${p['full_day_threshold_minutes']}m • OT After: ${p['overtime_threshold_minutes']}m (Approval Req: ${p['overtime_requires_approval']})',
               ),
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        const Text(
+          'Your Effective Attendance Permissions',
+          style: TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 6),
+        if (_effectivePermissions.isEmpty && _allPermissions.isEmpty)
+          const Text('Role permissions follow business owner & assigned role rules.')
+        else
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: _allPermissions.map((p) {
+              final key = p['key']?.toString() ?? '';
+              final active =
+                  widget.session.hasRole('owner') ||
+                  _effectivePermissions.contains(key);
+              return Chip(
+                avatar: Icon(
+                  active ? Icons.check_circle_outline : Icons.lock_outline,
+                  size: 16,
+                  color: active ? Colors.green : Colors.grey,
+                ),
+                label: Text('${p['name'] ?? key} ($key)'),
+              );
+            }).toList(),
+          ),
+        if (_rolePermissions.isNotEmpty) ...[
+          const SizedBox(height: 16),
+          const Text(
+            'Role Permission Governance Matrix',
+            style: TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          ..._rolePermissions.map((r) {
+            final perms = (r['permissions'] as List? ?? const [])
+                .map((e) => e.toString())
+                .toList();
+            return Card(
+              child: ListTile(
+                dense: true,
+                title: Text('${r['role_name']} (${r['role_key']})'),
+                subtitle: Text(
+                  perms.isEmpty
+                      ? 'No attendance permissions assigned'
+                      : perms.join(', '),
+                ),
+              ),
+            );
+          }),
+        ],
       ],
     );
   }
@@ -983,7 +1700,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       children: [
         Row(
           children: [
-            const Text('Attendance Closing & Payroll Integration', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'Attendance Closing & Payroll Integration',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
             const Spacer(),
             if (_canClose)
               FilledButton.icon(
@@ -1010,12 +1730,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           final entries = AttendanceService.rows(p['entries']);
           return Card(
             child: ExpansionTile(
-              title: Text('${p['period_from']} → ${p['period_to']} • ${p['location_name'] ?? 'All Branches'} [$status]'),
+              title: Text(
+                '${p['period_from']} → ${p['period_to']} • ${p['location_name'] ?? 'All Branches'} [$status]',
+              ),
               subtitle: Text('${entries.length} employee entries'),
               trailing: Wrap(
                 spacing: 6,
                 children: [
-                  if (_canClose && (status == 'under_review' || status == 'reopened'))
+                  if (_canClose &&
+                      (status == 'under_review' || status == 'reopened'))
                     FilledButton(
                       onPressed: () async {
                         try {
@@ -1026,7 +1749,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           );
                           await _loadAll();
                         } catch (e) {
-                          if (mounted) ThqNotify.error(context, 'Cannot Finalize', message: '$e');
+                          if (mounted) {
+                            ThqNotify.error(
+                              context,
+                              'Cannot Finalize',
+                              message: '$e',
+                            );
+                          }
                         }
                       },
                       child: const Text('Finalize'),
@@ -1041,25 +1770,29 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                             data: {'period_id': p['id']},
                           );
                           if (mounted) {
-                            ThqNotify.success(context, 'Payroll Transferred', message: 'Transferred ${res['transferred']} payroll record(s).');
+                            ThqNotify.success(
+                              context,
+                              'Payroll Transferred',
+                              message:
+                                  'Transferred ${res['transferred']} payroll record(s).',
+                            );
                           }
                           await _loadAll();
                         } catch (e) {
-                          if (mounted) ThqNotify.error(context, 'Transfer Failed', message: '$e');
+                          if (mounted) {
+                            ThqNotify.error(
+                              context,
+                              'Transfer Failed',
+                              message: '$e',
+                            );
+                          }
                         }
                       },
                       child: const Text('Transfer to Payroll'),
                     ),
-                  if (_canClose && status == 'finalized')
+                  if (_canReopen && status == 'finalized')
                     OutlinedButton(
-                      onPressed: () => _runAction('Reopen Failed', () async {
-                        await _service.closing(
-                          tenantId: _tenantId,
-                          action: 'reopen',
-                          data: {'period_id': p['id'], 'reason': 'Authorized review adjustment'},
-                        );
-                        await _loadAll();
-                      }, successTitle: 'Period reopened'),
+                      onPressed: () => _reopenPeriodDialog(p['id'].toString()),
                       child: const Text('Reopen'),
                     ),
                 ],
@@ -1083,61 +1816,494 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     );
   }
 
+  Future<void> _reopenPeriodDialog(String periodId) async {
+    final reasonCtrl = TextEditingController();
+    String? error;
+    await showThqDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Reopen Finalized Period'),
+          content: SizedBox(
+            width: 440,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  'Reopening unlocks finalized attendance records for audited adjustments. An audit log entry will be created.',
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: reasonCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    labelText: 'Mandatory Reopen Reason *',
+                  ),
+                ),
+                if (error != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    error!,
+                    style: TextStyle(color: Theme.of(ctx).colorScheme.error),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () async {
+                final reason = reasonCtrl.text.trim();
+                if (reason.isEmpty) {
+                  setLocal(() => error = 'Reopen reason is required.');
+                  return;
+                }
+                await _runAction('Reopen Failed', () async {
+                  await _service.closing(
+                    tenantId: _tenantId,
+                    action: 'reopen',
+                    data: {'period_id': periodId, 'reason': reason},
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadAll();
+                }, successTitle: 'Period reopened');
+              },
+              child: const Text('Confirm Reopen'),
+            ),
+          ],
+        ),
+      ),
+    );
+    reasonCtrl.dispose();
+  }
+
+  AttendanceReportResult _buildCurrentReport({
+    String? overrideKey,
+    String? overrideEmployeeId,
+  }) {
+    final empId = overrideEmployeeId ?? _reportStaffId;
+    String? empLabel;
+    if (empId != null) {
+      for (final s in _effectiveStaffPool) {
+        if (s['id']?.toString() == empId) {
+          empLabel = '${s['staff_code'] ?? ''} ${s['name'] ?? ''}'.trim();
+          break;
+        }
+      }
+    }
+    return _reportService.buildReport(
+      reportKey: overrideKey ?? _selectedReportKey,
+      businessName: widget.session.business.name,
+      locationLabel: _currentLocationLabel,
+      from: _from,
+      to: _to,
+      reportsData: _reports,
+      registerRows: _registerRows,
+      corrections: _corrections,
+      overtimePending: _overtimePending,
+      leaveRequests: _leaveRequests,
+      holidays: _holidays,
+      devices: _devices,
+      periods: _periods,
+      employeeId: empId,
+      employeeLabel: empLabel,
+      statusFilter: _reportStatusFilter,
+      shiftFilter: _reportShiftFilter,
+      search: _search,
+    );
+  }
+
+  Future<void> _exportSpecificReport(
+    String reportKey, {
+    String? employeeId,
+    required String format,
+  }) async {
+    setState(() => _exporting = true);
+    try {
+      final result = _buildCurrentReport(
+        overrideKey: reportKey,
+        overrideEmployeeId: employeeId,
+      );
+      switch (format) {
+        case 'csv':
+          await _reportService.exportCsv(result);
+        case 'xlsx':
+          await _reportService.exportExcel(result);
+        case 'pdf':
+          await _reportService.exportPdf(result);
+        case 'print':
+          await _reportService.printA4(result);
+      }
+      if (mounted && format != 'print') {
+        ThqNotify.success(
+          context,
+          'Export Ready',
+          message: '${result.spec.title} ($format)',
+        );
+      }
+    } catch (e) {
+      if (mounted) ThqNotify.error(context, 'Export Failed', message: '$e');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
+    }
+  }
+
   Widget _buildReportsTab() {
-    final summary = AttendanceService.rows(_reports['employee_summary']);
+    if (!_canReportsView) {
+      return const Center(
+        child: Text('You do not have permission to view attendance reports.'),
+      );
+    }
+    final result = _buildCurrentReport();
+    final pool = _effectiveStaffPool;
+    final shiftNames = _shifts
+        .map((s) => s['name']?.toString() ?? '')
+        .where((s) => s.isNotEmpty)
+        .toSet()
+        .toList();
+
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SizedBox(
+                width: 280,
+                child: DropdownButtonFormField<String>(
+                  initialValue: _selectedReportKey,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Attendance Report (20 Standard)',
+                    isDense: true,
+                  ),
+                  items: AttendanceReportService.catalog
+                      .map(
+                        (s) => DropdownMenuItem(
+                          value: s.key,
+                          child: Text(
+                            '${s.category}: ${s.title}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setState(() => _selectedReportKey = v);
+                  },
+                ),
+              ),
+              SizedBox(
+                width: 200,
+                child: DropdownButtonFormField<String?>(
+                  initialValue: pool.any((s) => s['id']?.toString() == _reportStaffId)
+                      ? _reportStaffId
+                      : null,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Employee',
+                    isDense: true,
+                  ),
+                  items: [
+                    const DropdownMenuItem<String?>(
+                      value: null,
+                      child: Text('All Employees'),
+                    ),
+                    ...pool.map(
+                      (s) => DropdownMenuItem<String?>(
+                        value: s['id']?.toString(),
+                        child: Text(
+                          '${s['staff_code'] ?? ''} • ${s['name'] ?? ''}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                  onChanged: (v) => setState(() => _reportStaffId = v),
+                ),
+              ),
+              DropdownButton<String>(
+                value: _reportStatusFilter,
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('All Statuses')),
+                  DropdownMenuItem(value: 'present', child: Text('Present')),
+                  DropdownMenuItem(value: 'half_day', child: Text('Half Day')),
+                  DropdownMenuItem(value: 'absent', child: Text('Absent')),
+                  DropdownMenuItem(
+                    value: 'missing_punch',
+                    child: Text('Missing Punch'),
+                  ),
+                  DropdownMenuItem(value: 'paid_leave', child: Text('Paid Leave')),
+                ],
+                onChanged: (v) => setState(() => _reportStatusFilter = v ?? ''),
+              ),
+              if (shiftNames.isNotEmpty)
+                DropdownButton<String>(
+                  value: shiftNames.contains(_reportShiftFilter)
+                      ? _reportShiftFilter
+                      : '',
+                  items: [
+                    const DropdownMenuItem(value: '', child: Text('All Shifts')),
+                    ...shiftNames.map(
+                      (n) => DropdownMenuItem(value: n, child: Text(n)),
+                    ),
+                  ],
+                  onChanged: (v) =>
+                      setState(() => _reportShiftFilter = v ?? ''),
+                ),
+              if (_canReportsExport) ...[
+                OutlinedButton.icon(
+                  onPressed: _exporting
+                      ? null
+                      : () => _exportSpecificReport(
+                          _selectedReportKey,
+                          format: 'csv',
+                        ),
+                  icon: const Icon(Icons.description_outlined, size: 16),
+                  label: const Text('Export CSV'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _exporting
+                      ? null
+                      : () => _exportSpecificReport(
+                          _selectedReportKey,
+                          format: 'xlsx',
+                        ),
+                  icon: const Icon(Icons.table_view_outlined, size: 16),
+                  label: const Text('Export Excel'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: _exporting
+                      ? null
+                      : () => _exportSpecificReport(
+                          _selectedReportKey,
+                          format: 'pdf',
+                        ),
+                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
+                  label: const Text('Export PDF'),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: _exporting
+                      ? null
+                      : () => _exportSpecificReport(
+                          _selectedReportKey,
+                          format: 'print',
+                        ),
+                  icon: const Icon(Icons.print_outlined, size: 16),
+                  label: const Text('Print A4'),
+                ),
+              ],
+            ],
+          ),
+        ),
+        if (result.totals.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: result.totals.entries
+                    .map(
+                      (e) => Chip(
+                        label: Text('${e.key}: ${e.value}'),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    )
+                    .toList(),
+              ),
+            ),
+          ),
+        Expanded(
+          child: ThqDenseTable(
+            columns: result.columns
+                .map(
+                  (c) => ThqTableColumn(
+                    label: c.label,
+                    width: c.width,
+                  ),
+                )
+                .toList(),
+            rows: result.rows
+                .map(
+                  (r) => ThqTableRow(
+                    cells: result.columns
+                        .map(
+                          (c) => Text(
+                            '${r[c.key] ?? ''}',
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )
+                        .toList(),
+                  ),
+                )
+                .toList(),
+            empty: Center(
+              child: Text('No rows for ${result.spec.title}.'),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildAuditTab() {
+    if (!_canAuditView) {
+      return const Center(
+        child: Text('You do not have permission to view attendance audit history.'),
+      );
+    }
+    final totalPages = (_auditTotal / _pageSize).ceil().clamp(1, 9999);
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: [
-              const Text('Payroll-Ready & Operational Attendance Reports', style: TextStyle(fontWeight: FontWeight.w700)),
+              const Text(
+                'Attendance Audit & Modification Trail',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(width: 12),
+              DropdownButton<String>(
+                value: _auditActionFilter,
+                items: const [
+                  DropdownMenuItem(value: '', child: Text('All Actions')),
+                  DropdownMenuItem(
+                    value: 'attendance.manual_entry',
+                    child: Text('Manual Entry'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'attendance.manual_edit',
+                    child: Text('Manual Edit'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'attendance.break_manage',
+                    child: Text('Break Adjust'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'attendance.status_override',
+                    child: Text('Status Override'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'correction.decide',
+                    child: Text('Correction Decision'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'overtime.decide',
+                    child: Text('Overtime Decision'),
+                  ),
+                  DropdownMenuItem(value: 'leave.apply', child: Text('Leave Apply')),
+                  DropdownMenuItem(
+                    value: 'period.finalize',
+                    child: Text('Period Finalize'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'period.reopen',
+                    child: Text('Period Reopen'),
+                  ),
+                ],
+                onChanged: (v) {
+                  setState(() {
+                    _auditActionFilter = v ?? '';
+                    _auditPage = 0;
+                  });
+                  _loadAll();
+                },
+              ),
               const Spacer(),
-              OutlinedButton.icon(
-                onPressed: () => _export.saveExcel('Attendance_${AttendanceService.dateIso(_from)}', _reports),
-                icon: const Icon(Icons.table_view_outlined, size: 16),
-                label: const Text('Export Excel'),
-              ),
-              const SizedBox(width: 8),
-              OutlinedButton.icon(
-                onPressed: () => _export.printDataset('Attendance_${AttendanceService.dateIso(_from)}', _reports),
-                icon: const Icon(Icons.print_outlined, size: 16),
-                label: const Text('Print / PDF'),
-              ),
+              Text('Total: $_auditTotal (Page ${_auditPage + 1}/$totalPages)'),
+              if (_auditPage > 0)
+                IconButton(
+                  icon: const Icon(Icons.chevron_left, size: 18),
+                  onPressed: () {
+                    setState(() => _auditPage--);
+                    _loadAll();
+                  },
+                ),
+              if (_auditPage + 1 < totalPages)
+                IconButton(
+                  icon: const Icon(Icons.chevron_right, size: 18),
+                  onPressed: () {
+                    setState(() => _auditPage++);
+                    _loadAll();
+                  },
+                ),
             ],
           ),
         ),
         Expanded(
           child: ThqDenseTable(
             columns: const [
-              ThqTableColumn(label: 'Code', width: 90),
+              ThqTableColumn(label: 'Timestamp', width: 165),
+              ThqTableColumn(label: 'Action', width: 170),
               ThqTableColumn(label: 'Employee', width: 170),
-              ThqTableColumn(label: 'Present', width: 70),
-              ThqTableColumn(label: 'Half', width: 60),
-              ThqTableColumn(label: 'Absent', width: 70),
-              ThqTableColumn(label: 'Leave', width: 70),
-              ThqTableColumn(label: 'Missing', width: 70),
-              ThqTableColumn(label: 'Work Hrs', width: 80),
-              ThqTableColumn(label: 'Appr OT', width: 80),
-              ThqTableColumn(label: 'Payable Days', width: 95),
+              ThqTableColumn(label: 'Branch', width: 130),
+              ThqTableColumn(label: 'Entity', width: 150),
+              ThqTableColumn(label: 'Details', width: 110),
             ],
-            rows: summary.map((r) {
+            rows: _auditRows.map((a) {
               return ThqTableRow(
                 cells: [
-                  Text('${r['staff_code']}'),
-                  Text('${r['staff_name']}'),
-                  Text('${r['present_days']}'),
-                  Text('${r['half_days']}'),
-                  Text('${r['absent_days']}'),
-                  Text('${(r['paid_leave_days'] ?? 0) + (r['unpaid_leave_days'] ?? 0)}'),
-                  Text('${r['missing_punch_days']}'),
-                  Text('${r['total_work_hours']}'),
-                  Text('${r['approved_overtime_hours']}'),
-                  Text('${r['payable_days']}'),
+                  Text('${a['created_at'] ?? ''}', overflow: TextOverflow.ellipsis),
+                  Text('${a['action'] ?? ''}'),
+                  Text(
+                    '${a['staff_name'] ?? '-'} ${a['staff_code'] != null ? '(${a['staff_code']})' : ''}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text('${a['location_name'] ?? 'All'}'),
+                  Text('${a['entity_type'] ?? ''}'),
+                  TextButton(
+                    onPressed: () => showThqDialog<void>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: Text('Audit Details • ${a['action']}'),
+                        content: SizedBox(
+                          width: 560,
+                          child: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SelectableText('Actor ID: ${a['actor_id']}'),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'Before State:',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                SelectableText('${a['before_state'] ?? 'None'}'),
+                                const SizedBox(height: 8),
+                                const Text(
+                                  'After State:',
+                                  style: TextStyle(fontWeight: FontWeight.w700),
+                                ),
+                                SelectableText('${a['after_state'] ?? 'None'}'),
+                              ],
+                            ),
+                          ),
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx),
+                            child: const Text('Close'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    child: const Text('View Diff'),
+                  ),
                 ],
               );
             }).toList(),
-            empty: const Center(child: Text('No attendance report rows.')),
+            empty: const Center(child: Text('No audit entries in selected range.')),
           ),
         ),
       ],
@@ -1178,8 +2344,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: codeCtrl, decoration: const InputDecoration(labelText: 'Shift Code *')),
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Shift Name *')),
+                TextField(
+                  controller: codeCtrl,
+                  decoration: const InputDecoration(labelText: 'Shift Code *'),
+                ),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Shift Name *'),
+                ),
                 DropdownButtonFormField<String>(
                   initialValue: shiftType,
                   decoration: const InputDecoration(labelText: 'Shift Type'),
@@ -1187,15 +2359,31 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     DropdownMenuItem(value: 'general', child: Text('General')),
                     DropdownMenuItem(value: 'morning', child: Text('Morning')),
                     DropdownMenuItem(value: 'evening', child: Text('Evening')),
-                    DropdownMenuItem(value: 'night', child: Text('Night / Overnight')),
+                    DropdownMenuItem(
+                      value: 'night',
+                      child: Text('Night / Overnight'),
+                    ),
                     DropdownMenuItem(value: 'flexible', child: Text('Flexible')),
                     DropdownMenuItem(value: 'split', child: Text('Split Shift')),
-                    DropdownMenuItem(value: 'rotational', child: Text('Rotational')),
+                    DropdownMenuItem(
+                      value: 'rotational',
+                      child: Text('Rotational'),
+                    ),
                   ],
                   onChanged: (v) => setLocal(() => shiftType = v ?? 'general'),
                 ),
-                TextField(controller: startCtrl, decoration: const InputDecoration(labelText: 'Start Time (HH:MM)')),
-                TextField(controller: endCtrl, decoration: const InputDecoration(labelText: 'End Time (HH:MM)')),
+                TextField(
+                  controller: startCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Start Time (HH:MM)',
+                  ),
+                ),
+                TextField(
+                  controller: endCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'End Time (HH:MM)',
+                  ),
+                ),
                 SwitchListTile(
                   value: crossesMidnight,
                   title: const Text('Crosses Midnight (Overnight)'),
@@ -1205,25 +2393,34 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
-              onPressed: () => _runAction('Failed to Save Shift', () async {
-                await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'shift_save',
-                  locationId: _writeLoc,
-                  data: {
-                    'shift_code': codeCtrl.text.trim(),
-                    'name': nameCtrl.text.trim(),
-                    'shift_type': shiftType,
-                    if (shiftType != 'flexible') 'start_time': '${startCtrl.text.trim()}:00',
-                    if (shiftType != 'flexible') 'end_time': '${endCtrl.text.trim()}:00',
-                    'crosses_midnight': crossesMidnight,
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                await _loadAll();
-              }, successTitle: 'Shift saved'),
+              onPressed: () => _runAction(
+                'Failed to Save Shift',
+                () async {
+                  await _service.workspace(
+                    tenantId: _tenantId,
+                    action: 'shift_save',
+                    locationId: _writeLoc,
+                    data: {
+                      'shift_code': codeCtrl.text.trim(),
+                      'name': nameCtrl.text.trim(),
+                      'shift_type': shiftType,
+                      if (shiftType != 'flexible')
+                        'start_time': '${startCtrl.text.trim()}:00',
+                      if (shiftType != 'flexible')
+                        'end_time': '${endCtrl.text.trim()}:00',
+                      'crosses_midnight': crossesMidnight,
+                    },
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadAll();
+                },
+                successTitle: 'Shift saved',
+              ),
               child: const Text('Save Shift'),
             ),
           ],
@@ -1242,56 +2439,128 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       ThqNotify.warning(
         context,
         'Cannot Assign Shift',
-        message: _shifts.isEmpty ? 'Create a shift first.' : 'No writable branch selected.',
+        message: _shifts.isEmpty
+            ? 'Create a shift first.'
+            : 'No writable branch selected.',
       );
       return;
     }
     var shiftId = _shifts.first['id'].toString();
-    var locId = writable.any((l) => l.id == _writeLoc) ? _writeLoc : writable.first.id;
+    var scopeType = 'location';
+    var locId =
+        writable.any((l) => l.id == _writeLoc) ? _writeLoc : writable.first.id;
+    String? empId = _effectiveStaffPool.isNotEmpty
+        ? _effectiveStaffPool.first['id']?.toString()
+        : null;
+    final deptCtrl = TextEditingController();
+
     await showThqDialog<void>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: const Text('Assign Shift to Branch'),
+          title: const Text('Assign Shift'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
                 initialValue: shiftId,
                 decoration: const InputDecoration(labelText: 'Shift'),
-                items: _shifts.map((s) => DropdownMenuItem(value: s['id'].toString(), child: Text('${s['name']}'))).toList(),
+                items: _shifts
+                    .map(
+                      (s) => DropdownMenuItem(
+                        value: s['id'].toString(),
+                        child: Text('${s['name']}'),
+                      ),
+                    )
+                    .toList(),
                 onChanged: (v) => setLocal(() => shiftId = v ?? shiftId),
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
-                initialValue: locId,
-                decoration: const InputDecoration(labelText: 'Branch'),
-                items: writable
-                    .map((l) => DropdownMenuItem(value: l.id, child: Text('${l.code} • ${l.name}')))
-                    .toList(),
-                onChanged: (v) => setLocal(() => locId = v),
+                initialValue: scopeType,
+                decoration: const InputDecoration(labelText: 'Assignment Scope'),
+                items: const [
+                  DropdownMenuItem(value: 'location', child: Text('Branch')),
+                  DropdownMenuItem(
+                    value: 'department',
+                    child: Text('Department'),
+                  ),
+                  DropdownMenuItem(value: 'staff', child: Text('Employee')),
+                ],
+                onChanged: (v) => setLocal(() => scopeType = v ?? 'location'),
               ),
+              const SizedBox(height: 8),
+              if (scopeType == 'location')
+                DropdownButtonFormField<String>(
+                  initialValue: locId,
+                  decoration: const InputDecoration(labelText: 'Branch'),
+                  items: writable
+                      .map(
+                        (l) => DropdownMenuItem(
+                          value: l.id,
+                          child: Text('${l.code} • ${l.name}'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setLocal(() => locId = v),
+                )
+              else if (scopeType == 'staff')
+                DropdownButtonFormField<String>(
+                  initialValue: empId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Employee'),
+                  items: _effectiveStaffPool
+                      .map(
+                        (s) => DropdownMenuItem(
+                          value: s['id']?.toString(),
+                          child: Text('${s['staff_code']} • ${s['name']}'),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) => setLocal(() => empId = v),
+                )
+              else
+                TextField(
+                  controller: deptCtrl,
+                  decoration: const InputDecoration(labelText: 'Department *'),
+                ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
-              onPressed: () => _runAction('Shift Assignment Failed', () async {
-                await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'shift_assign',
-                  locationId: locId,
-                  data: {'shift_id': shiftId, 'scope_type': 'location', 'location_id': locId},
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                await _loadAll();
-              }, successTitle: 'Shift assigned'),
+              onPressed: () => _runAction(
+                'Shift Assignment Failed',
+                () async {
+                  await _service.workspace(
+                    tenantId: _tenantId,
+                    action: 'shift_assign',
+                    locationId: locId,
+                    data: {
+                      'shift_id': shiftId,
+                      'scope_type': scopeType,
+                      if (scopeType == 'location') 'location_id': locId,
+                      if (scopeType == 'staff' && empId != null)
+                        'staff_id': empId,
+                      if (scopeType == 'department')
+                        'department': deptCtrl.text.trim(),
+                    },
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadAll();
+                },
+                successTitle: 'Shift assigned',
+              ),
               child: const Text('Assign'),
             ),
           ],
         ),
       ),
     );
+    deptCtrl.dispose();
   }
 
   Future<void> _registerKioskDialog() async {
@@ -1305,31 +2574,50 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Kiosk Name *')),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Kiosk Name *'),
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 initialValue: locId,
-                decoration: const InputDecoration(labelText: 'Authorized Branch *'),
+                decoration: const InputDecoration(
+                  labelText: 'Authorized Branch *',
+                ),
                 items: LocationScopeService.writableLocations(widget.session)
-                    .map((l) => DropdownMenuItem(value: l.id, child: Text('${l.code} • ${l.name}')))
+                    .map(
+                      (l) => DropdownMenuItem(
+                        value: l.id,
+                        child: Text('${l.code} • ${l.name}'),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) => setLocal(() => locId = v),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () => _runAction('Failed to Register Kiosk', () async {
                 final res = await _service.devices(
                   tenantId: _tenantId,
                   action: 'create',
                   locationId: locId,
-                  data: {'device_name': nameCtrl.text.trim(), 'location_id': locId},
+                  data: {
+                    'device_name': nameCtrl.text.trim(),
+                    'location_id': locId,
+                  },
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (mounted) {
-                  await showActivationCodeDialog(context, activationResult: res);
+                  await showActivationCodeDialog(
+                    context,
+                    activationResult: res,
+                  );
                 }
                 await _loadAll();
               }),
@@ -1352,7 +2640,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setLocal) => AlertDialog(
-          title: Text(type == 'qr_badge' ? 'Issue QR Badge' : 'Issue NFC/RFID Card'),
+          title: Text(
+            type == 'qr_badge' ? 'Issue QR Badge' : 'Issue NFC/RFID Card',
+          ),
           content: SizedBox(
             width: 420,
             child: Column(
@@ -1361,7 +2651,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 TextField(
                   controller: idCtrl,
                   decoration: InputDecoration(
-                    labelText: type == 'qr_badge' ? 'Badge Code / Label (optional)' : 'Card Print Number (optional)',
+                    labelText: type == 'qr_badge'
+                        ? 'Badge Code / Label (optional)'
+                        : 'Card Print Number (optional)',
                   ),
                 ),
                 if (type == 'nfc_card') ...[
@@ -1369,7 +2661,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   TextField(
                     controller: tokenCtrl,
                     decoration: const InputDecoration(
-                      labelText: 'Physical Card UID / Token (leave blank to auto-generate)',
+                      labelText:
+                          'Physical Card UID / Token (leave blank to auto-generate)',
                     ),
                   ),
                 ],
@@ -1383,7 +2676,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () => _runAction('Credential Issuance Failed', () async {
                 issued = await _service.workspace(
@@ -1394,8 +2690,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     'staff_id': staffId,
                     'credential_type': type,
                     'offline_allowed': offlineAllowed,
-                    if (idCtrl.text.trim().isNotEmpty) 'credential_identifier': idCtrl.text.trim(),
-                    if (tokenCtrl.text.trim().isNotEmpty) 'raw_token': tokenCtrl.text.trim(),
+                    if (idCtrl.text.trim().isNotEmpty)
+                      'credential_identifier': idCtrl.text.trim(),
+                    if (tokenCtrl.text.trim().isNotEmpty)
+                      'raw_token': tokenCtrl.text.trim(),
                   },
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
@@ -1414,7 +2712,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     await showThqDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text(type == 'qr_badge' ? 'QR Badge Issued' : 'NFC/RFID Card Token Issued'),
+        title: Text(
+          type == 'qr_badge' ? 'QR Badge Issued' : 'NFC/RFID Card Token Issued',
+        ),
         content: SelectableText('Token (save onto card/QR): $token'),
         actions: [
           TextButton(
@@ -1424,7 +2724,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             },
             child: const Text('Copy Token'),
           ),
-          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Done'),
+          ),
         ],
       ),
     );
@@ -1440,29 +2743,38 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           title: Text('Enroll $modality'),
           content: CheckboxListTile(
             value: consent,
-            title: const Text('Employee gave explicit biometric enrollment consent'),
+            title: const Text(
+              'Employee gave explicit biometric enrollment consent',
+            ),
             onChanged: (v) => setLocal(() => consent = v ?? false),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: consent
-                  ? () => _runAction('Enrollment Failed', () async {
-                      await _service.workspace(
-                        tenantId: _tenantId,
-                        action: 'biometric_enroll',
-                        locationId: _writeLoc,
-                        data: {
-                          'staff_id': staffId,
-                          'modality': modality,
-                          'adapter_key': '${modality}_kiosk_adapter',
-                          'consent_given': true,
-                          'liveness_verified': modality == 'face',
-                        },
-                      );
-                      if (ctx.mounted) Navigator.pop(ctx);
-                      await _loadAll();
-                    }, successTitle: 'Biometric enrollment recorded')
+                  ? () => _runAction(
+                      'Enrollment Failed',
+                      () async {
+                        await _service.workspace(
+                          tenantId: _tenantId,
+                          action: 'biometric_enroll',
+                          locationId: _writeLoc,
+                          data: {
+                            'staff_id': staffId,
+                            'modality': modality,
+                            'adapter_key': '${modality}_kiosk_adapter',
+                            'consent_given': true,
+                            'liveness_verified': modality == 'face',
+                          },
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                        await _loadAll();
+                      },
+                      successTitle: 'Biometric enrollment recorded',
+                    )
                   : null,
               child: const Text('Record Enrollment'),
             ),
@@ -1490,11 +2802,38 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Policy Name *')),
-                TextField(controller: lateCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Grace Late Minutes')),
-                TextField(controller: halfCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Half-Day Threshold (mins)')),
-                TextField(controller: fullCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Full-Day Threshold (mins)')),
-                TextField(controller: otCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Overtime Threshold (mins)')),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(labelText: 'Policy Name *'),
+                ),
+                TextField(
+                  controller: lateCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Grace Late Minutes',
+                  ),
+                ),
+                TextField(
+                  controller: halfCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Half-Day Threshold (mins)',
+                  ),
+                ),
+                TextField(
+                  controller: fullCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Full-Day Threshold (mins)',
+                  ),
+                ),
+                TextField(
+                  controller: otCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Overtime Threshold (mins)',
+                  ),
+                ),
                 SwitchListTile(
                   value: otApproval,
                   title: const Text('Overtime requires manager approval'),
@@ -1504,26 +2843,36 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
-              onPressed: () => _runAction('Failed to Save Policy', () async {
-                await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'policy_save',
-                  locationId: _writeLoc,
-                  data: {
-                    'policy_name': nameCtrl.text.trim(),
-                    'grace_late_minutes': int.tryParse(lateCtrl.text) ?? 10,
-                    'half_day_threshold_minutes': int.tryParse(halfCtrl.text) ?? 240,
-                    'full_day_threshold_minutes': int.tryParse(fullCtrl.text) ?? 450,
-                    'overtime_threshold_minutes': int.tryParse(otCtrl.text) ?? 480,
-                    'overtime_requires_approval': otApproval,
-                    'is_default': true,
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                await _loadAll();
-              }, successTitle: 'Policy saved'),
+              onPressed: () => _runAction(
+                'Failed to Save Policy',
+                () async {
+                  await _service.workspace(
+                    tenantId: _tenantId,
+                    action: 'policy_save',
+                    locationId: _writeLoc,
+                    data: {
+                      'policy_name': nameCtrl.text.trim(),
+                      'grace_late_minutes': int.tryParse(lateCtrl.text) ?? 10,
+                      'half_day_threshold_minutes':
+                          int.tryParse(halfCtrl.text) ?? 240,
+                      'full_day_threshold_minutes':
+                          int.tryParse(fullCtrl.text) ?? 450,
+                      'overtime_threshold_minutes':
+                          int.tryParse(otCtrl.text) ?? 480,
+                      'overtime_requires_approval': otApproval,
+                      'is_default': true,
+                    },
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadAll();
+                },
+                successTitle: 'Policy saved',
+              ),
               child: const Text('Save Policy'),
             ),
           ],
@@ -1551,9 +2900,21 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: codeCtrl, decoration: const InputDecoration(labelText: 'Code *')),
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Name *')),
-              TextField(controller: allowCtrl, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Annual Allowance (Days)')),
+              TextField(
+                controller: codeCtrl,
+                decoration: const InputDecoration(labelText: 'Code *'),
+              ),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Name *'),
+              ),
+              TextField(
+                controller: allowCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: 'Annual Allowance (Days)',
+                ),
+              ),
               SwitchListTile(
                 value: isPaid,
                 title: const Text('Paid Leave'),
@@ -1562,22 +2923,29 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
-              onPressed: () => _runAction('Failed to Save Leave Type', () async {
-                await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'leave_type_save',
-                  data: {
-                    'code': codeCtrl.text.trim(),
-                    'name': nameCtrl.text.trim(),
-                    'annual_allowance': double.tryParse(allowCtrl.text) ?? 12,
-                    'is_paid': isPaid,
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                await _loadAll();
-              }, successTitle: 'Leave type saved'),
+              onPressed: () => _runAction(
+                'Failed to Save Leave Type',
+                () async {
+                  await _service.workspace(
+                    tenantId: _tenantId,
+                    action: 'leave_type_save',
+                    data: {
+                      'code': codeCtrl.text.trim(),
+                      'name': nameCtrl.text.trim(),
+                      'annual_allowance': double.tryParse(allowCtrl.text) ?? 12,
+                      'is_paid': isPaid,
+                    },
+                  );
+                  if (ctx.mounted) Navigator.pop(ctx);
+                  await _loadAll();
+                },
+                successTitle: 'Leave type saved',
+              ),
               child: const Text('Save'),
             ),
           ],
@@ -1590,7 +2958,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   }
 
   Future<void> _createHolidayDialog() async {
-    final dateCtrl = TextEditingController(text: AttendanceService.dateIso(DateTime.now()));
+    final dateCtrl = TextEditingController(
+      text: AttendanceService.dateIso(DateTime.now()),
+    );
     final nameCtrl = TextEditingController();
     await showThqDialog<void>(
       context: context,
@@ -1599,23 +2969,41 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(controller: dateCtrl, decoration: const InputDecoration(labelText: 'Holiday Date (YYYY-MM-DD)')),
-            TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Holiday Name *')),
+            TextField(
+              controller: dateCtrl,
+              decoration: const InputDecoration(
+                labelText: 'Holiday Date (YYYY-MM-DD)',
+              ),
+            ),
+            TextField(
+              controller: nameCtrl,
+              decoration: const InputDecoration(labelText: 'Holiday Name *'),
+            ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
-            onPressed: () => _runAction('Failed to Save Holiday', () async {
-              await _service.workspace(
-                tenantId: _tenantId,
-                action: 'holiday_save',
-                locationId: _writeLoc,
-                data: {'holiday_date': dateCtrl.text.trim(), 'name': nameCtrl.text.trim()},
-              );
-              if (ctx.mounted) Navigator.pop(ctx);
-              await _loadAll();
-            }, successTitle: 'Holiday saved'),
+            onPressed: () => _runAction(
+              'Failed to Save Holiday',
+              () async {
+                await _service.workspace(
+                  tenantId: _tenantId,
+                  action: 'holiday_save',
+                  locationId: _writeLoc,
+                  data: {
+                    'holiday_date': dateCtrl.text.trim(),
+                    'name': nameCtrl.text.trim(),
+                  },
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                await _loadAll();
+              },
+              successTitle: 'Holiday saved',
+            ),
             child: const Text('Save'),
           ),
         ],
