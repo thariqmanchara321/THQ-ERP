@@ -778,12 +778,100 @@ begin
     where period_id = (v_res->>'period_id')::uuid and staff_id = v_staff_2
   ), 0) = 7.25, 'attendance_period_entries regular_hours must equal 7.25';
 
+  -- 11. Cross-device concurrency & conflict preservation (Android Kiosk + Browser client reconciliation)
+  v_ev_uuid_1 := gen_random_uuid();
+  v_res := public.attendance_kiosk_ingest_events_v840(
+    v_dev_id,
+    v_secret_hash,
+    'kiosk-sync-cross-device',
+    '2026-11-17T09:00:10+05:30'::timestamptz,
+    jsonb_build_array(
+      jsonb_build_object(
+        'event_uuid', v_ev_uuid_1,
+        'staff_id', v_staff_3,
+        'event_type', 'CHECK_IN',
+        'registration_method', 'qr',
+        'event_timestamp', '2026-11-17T09:00:00+05:30',
+        'device_sequence_no', 99
+      )
+    )
+  );
+  assert (v_res->>'inserted')::int = 1, 'Cross-device kiosk initial CHECK_IN must insert';
+
+  -- Browser edit without replace_existing must guard active kiosk punches first
+  begin
+    perform public.attendance_workspace_v840(
+      v_tenant_a, 'manual_edit',
+      jsonb_build_object(
+        'staff_id', v_staff_3,
+        'work_date', '2026-11-17',
+        'check_in_at', '2026-11-17T09:00:00+05:30',
+        'check_out_at', '2026-11-17T18:00:00+05:30',
+        'reason', 'Missing replace_existing confirmation'
+      ),
+      v_loc_a1
+    );
+    v_err := false;
+  exception when others then v_err := true;
+  end;
+  assert v_err = true, 'manual_edit without replace_existing must protect active kiosk punches';
+
+  -- Manager on laptop browser edits day with replace_existing=true while preserving kiosk event history (voided cleanly)
+  perform public.attendance_workspace_v840(
+    v_tenant_a, 'manual_edit',
+    jsonb_build_object(
+      'staff_id', v_staff_3,
+      'work_date', '2026-11-17',
+      'replace_existing', true,
+      'check_in_at', '2026-11-17T09:00:00+05:30',
+      'check_out_at', '2026-11-17T18:00:00+05:30',
+      'breaks', jsonb_build_array(
+        jsonb_build_object('break_start', '2026-11-17T13:00:00+05:30', 'break_end', '2026-11-17T13:30:00+05:30')
+      ),
+      'reason', 'Browser completion after kiosk check-in'
+    ),
+    v_loc_a1
+  );
+
+  select * into v_sum from public.attendance_daily_summaries
+  where tenant_id = v_tenant_a and staff_id = v_staff_3 and work_date = '2026-11-17'::date;
+  assert v_sum.attendance_status = 'present' and v_sum.net_work_minutes = 510,
+    'Browser correction after kiosk check-in must recalculate cleanly to 510 net minutes';
+
+  -- Late/retried duplicate offline punch from kiosk must remain idempotent without corrupting browser correction
+  v_res := public.attendance_kiosk_ingest_events_v840(
+    v_dev_id,
+    v_secret_hash,
+    'kiosk-sync-cross-device-retry',
+    '2026-11-17T18:05:00+05:30'::timestamptz,
+    jsonb_build_array(
+      jsonb_build_object(
+        'event_uuid', v_ev_uuid_1,
+        'staff_id', v_staff_3,
+        'event_type', 'CHECK_IN',
+        'registration_method', 'qr',
+        'event_timestamp', '2026-11-17T09:00:00+05:30',
+        'device_sequence_no', 99
+      )
+    )
+  );
+  assert (v_res->>'duplicate')::int = 1, 'Retried kiosk event must remain idempotent after browser correction';
+
+  select count(*) into v_cnt from public.attendance_events
+  where tenant_id = v_tenant_a and event_uuid = v_ev_uuid_1 and is_voided = true and voided_by_correction_id is not null;
+  assert v_cnt = 1, 'Original kiosk punch evidence must be voided immutably on browser replacement';
+
+  select count(*) into v_cnt from public.attendance_audit_logs
+  where tenant_id = v_tenant_a and staff_id = v_staff_3 and action = 'attendance.manual_edit'
+    and coalesce(after_data->>'work_date', '') = '2026-11-17';
+  assert v_cnt >= 1, 'Cross-device browser manual correction audit log must be persisted';
+
   -- Revoke kiosk and confirm authentication fails
   update public.attendance_devices set status = 'revoked', revoked_at = now() where id = v_dev_id;
   v_res := public.attendance_kiosk_authenticate_v840(v_dev_id, v_secret_hash);
   assert (v_res->>'valid')::boolean = false, 'Revoked kiosk must fail authentication';
 
-  raise notice 'ALL ATTENDANCE V8.5.1 PHASE 12.1 END-TO-END SQL ASSERTIONS PASSED!';
+  raise notice 'ALL ATTENDANCE V8.5.2 PHASE 12.2 END-TO-END SQL ASSERTIONS PASSED!';
 end;
 $$;
 

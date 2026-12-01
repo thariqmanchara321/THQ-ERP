@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'staff_screen.dart';
 import 'attendance/attendance_screen.dart';
@@ -8,6 +9,7 @@ import 'package:thq_ui/thq_ui.dart';
 import 'package:erp_core/erp_core.dart';
 
 import '../models/client_session.dart';
+import '../services/browser_route_helper.dart';
 import '../features/gst/gst_v520_entry_screen.dart';
 import '../features/audit_intelligence/audit_intelligence_screen.dart';
 import '../models/app_menu_node.dart';
@@ -92,6 +94,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   Timer? _syncWarmupTimer;
   Timer? _syncTimer;
   Timer? _menuSearchTimer;
+  StreamSubscription<AuthState>? _authSub;
+  bool _signingOut = false;
   bool _syncCheckBusy = false;
   ThqSyncVersions? _syncVersions;
   bool _updatesAvailable = false;
@@ -125,6 +129,9 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       _moduleArgs = args;
       _contentGeneration++;
     });
+    if (match != null) {
+      BrowserRouteHelper.syncBrowserUrl(match.key, tabIndex: tabIndex);
+    }
   }
 
   void _rebuildSessionCaches() {
@@ -276,7 +283,32 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     _startSyncMonitor();
     final modules = _modules;
     if (modules.isNotEmpty) {
-      _selectedModuleKey = _preferredLandingModuleKey(modules);
+      final routeTarget = BrowserRouteHelper.consumeOrParseInitialRoute();
+      final requested = routeTarget.moduleKey;
+      final deepMatch = requested != null
+          ? modules.cast<ClientModule?>().firstWhere(
+              (m) => m?.key.toLowerCase() == requested,
+              orElse: () => null,
+            )
+          : null;
+      _selectedModuleKey = deepMatch?.key ?? _preferredLandingModuleKey(modules);
+      _moduleInitialTab = deepMatch != null ? routeTarget.tabIndex : null;
+      BrowserRouteHelper.syncBrowserUrl(
+        _selectedModuleKey!,
+        tabIndex: _moduleInitialTab,
+      );
+    }
+    try {
+      _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+        if (data.event == AuthChangeEvent.signedOut && !_signingOut && mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const ClientLoginScreen()),
+            (_) => false,
+          );
+        }
+      });
+    } catch (_) {
+      // Safe no-op in widget tests without Supabase.initialize().
     }
     try {
       ThqDeviceAppearanceStore()
@@ -492,6 +524,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _syncWarmupTimer?.cancel();
     _syncTimer?.cancel();
     _menuSearchTimer?.cancel();
@@ -509,6 +542,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   }
 
   Future<void> _logout() async {
+    _signingOut = true;
     await _authService.signOut();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -528,6 +562,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
   IconData _moduleIcon(String key) => switch (key) {
     'staff' => Icons.badge_outlined,
+    'attendance' => Icons.fingerprint_rounded,
     'dashboard' => Icons.space_dashboard_outlined,
     'aggregate_yard' => Icons.landscape_outlined,
     'operations_intelligence' => Icons.monitor_heart_outlined,

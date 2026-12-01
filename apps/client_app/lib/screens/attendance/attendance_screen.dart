@@ -1,13 +1,18 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart';
+import 'package:printing/printing.dart';
 import 'package:thq_ui/thq_ui.dart';
 
 import '../../models/client_session.dart';
 import '../../services/attendance_report_service.dart';
 import '../../services/attendance_service.dart';
+import '../../services/browser_route_helper.dart';
 import '../../services/location_scope_service.dart';
 import 'attendance_dialogs.dart';
 import 'attendance_manual_dialogs.dart';
+import 'attendance_scanner_dialog.dart';
 
 class AttendanceScreen extends StatefulWidget {
   final ClientSession session;
@@ -132,6 +137,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   bool get _canAuditView =>
       _hasAnyPerm(['attendance.audit_view', 'attendance.manage']);
 
+  void _onTabChanged() {
+    if (_tabs.indexIsChanging) return;
+    BrowserRouteHelper.syncBrowserUrl('attendance', tabIndex: _tabs.index);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -140,12 +150,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       vsync: this,
       initialIndex: widget.initialTab.clamp(0, 10),
     );
+    _tabs.addListener(_onTabChanged);
     LocationScopeService.selectedLocationId.addListener(_loadAll);
     _loadAll();
   }
 
   @override
   void dispose() {
+    _tabs.removeListener(_onTabChanged);
     LocationScopeService.selectedLocationId.removeListener(_loadAll);
     _tabs.dispose();
     super.dispose();
@@ -403,6 +415,38 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     return seen.values.toList();
   }
 
+  Future<void> _openBadgeLookup({bool initialCameraTab = false}) async {
+    final outcome = await showAttendanceScannerDialog(
+      context,
+      tenantId: _tenantId,
+      staffList: _effectiveStaffPool,
+      credentialsStaff: _credentialsStaff,
+      initialCameraTab: initialCameraTab,
+    );
+    if (outcome == null || !mounted) return;
+    if (outcome.action == AttendanceScannerAction.inspectToday) {
+      await showDayInspectorDialog(
+        context,
+        service: _service,
+        session: widget.session,
+        staffId: outcome.staffId,
+        workDate: AttendanceService.dateIso(DateTime.now()),
+        staffList: _effectiveStaffPool,
+        shifts: _shifts,
+        policies: _policies,
+        canCorrect: _canCorrectionSubmit,
+        canManualAdjust: _canManualAdjust,
+        canBreakManage: _canBreakManage,
+        canStatusChange: _canStatusChange,
+        onChanged: _loadAll,
+      );
+    } else if (outcome.action == AttendanceScannerAction.viewHistory) {
+      setState(() => _historyStaffId = outcome.staffId);
+      _tabs.animateTo(2);
+      await _loadEmployeeHistory();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final pendingApprovalsCount =
@@ -501,6 +545,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   icon: const Icon(Icons.calculate_outlined, size: 16),
                   label: const Text('Recalculate'),
                 ),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _openBadgeLookup,
+                icon: const Icon(Icons.qr_code_scanner, size: 16),
+                label: const Text('Badge Lookup'),
+              ),
               IconButton(
                 tooltip: 'Refresh Attendance',
                 onPressed: _loading ? null : _loadAll,
@@ -1255,13 +1304,26 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(10),
-                      child: Row(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
-                          Expanded(
-                            child: Text(
-                              'Hardware-supported methods on active kiosks: ${supported.isEmpty ? "QR & Card (default) — register kiosks to advertise biometric adapters" : supported.join(", ").toUpperCase()}',
-                              style: Theme.of(context).textTheme.bodySmall,
+                          Text(
+                            'Active kiosk hardware methods: ${supported.isEmpty ? "QR & Card (default) — register kiosks to advertise biometric adapters" : supported.join(", ").toUpperCase()}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          if (kIsWeb)
+                            Text(
+                              '• Browser mode: Camera QR & USB HID Badge Lookup supported; direct NFC/biometric enrollment requires Android Kiosk.',
+                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                color: Theme.of(context).colorScheme.onSurfaceVariant,
+                              ),
                             ),
+                          OutlinedButton.icon(
+                            onPressed: () => _openBadgeLookup(initialCameraTab: kIsWeb),
+                            icon: const Icon(Icons.qr_code_scanner, size: 16),
+                            label: const Text('Lookup Badge (QR / USB)'),
                           ),
                         ],
                       ),
@@ -1277,51 +1339,78 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           final bios = AttendanceService.rows(s['biometrics']);
                           return Card(
                             margin: EdgeInsets.zero,
-                            child: ListTile(
-                              dense: true,
-                              title: Text('${s['name']} • ${s['staff_code']}'),
-                              subtitle: Text(
-                                'Active Cards/QR: ${creds.where((c) => c['status'] == 'active').length} • Biometric Enrollments: ${bios.where((b) => b['status'] == 'active').length}',
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              child: LayoutBuilder(
+                                builder: (ctx, box) {
+                                  final compact = box.maxWidth < 720;
+                                  final info = Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        '${s['name']} • ${s['staff_code']}',
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Active Cards/QR: ${creds.where((c) => c['status'] == 'active').length} • Biometric Enrollments: ${bios.where((b) => b['status'] == 'active').length}',
+                                        style: Theme.of(ctx).textTheme.bodySmall,
+                                      ),
+                                    ],
+                                  );
+                                  final actions = Wrap(
+                                    spacing: 6,
+                                    runSpacing: 6,
+                                    children: [
+                                      OutlinedButton(
+                                        onPressed: () => _issueCredentialDialog(
+                                          s['id'].toString(),
+                                          'qr_badge',
+                                        ),
+                                        child: const Text('Issue QR'),
+                                      ),
+                                      OutlinedButton(
+                                        onPressed: () => _issueCredentialDialog(
+                                          s['id'].toString(),
+                                          'nfc_card',
+                                        ),
+                                        child: const Text('Assign Card'),
+                                      ),
+                                      if (supported.contains('face'))
+                                        OutlinedButton(
+                                          onPressed: () => _enrollBiometricDialog(
+                                            s['id'].toString(),
+                                            'face',
+                                          ),
+                                          child: const Text('Enroll Face'),
+                                        ),
+                                      if (supported.contains('fingerprint'))
+                                        OutlinedButton(
+                                          onPressed: () => _enrollBiometricDialog(
+                                            s['id'].toString(),
+                                            'fingerprint',
+                                          ),
+                                          child: const Text('Enroll Finger'),
+                                        ),
+                                    ],
+                                  );
+                                  if (!_canManage) return info;
+                                  if (compact) {
+                                    return Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [info, const SizedBox(height: 8), actions],
+                                    );
+                                  }
+                                  return Row(
+                                    children: [
+                                      Expanded(child: info),
+                                      const SizedBox(width: 8),
+                                      Flexible(child: actions),
+                                    ],
+                                  );
+                                },
                               ),
-                              trailing: _canManage
-                                  ? Wrap(
-                                      spacing: 6,
-                                      children: [
-                                        OutlinedButton(
-                                          onPressed: () => _issueCredentialDialog(
-                                            s['id'].toString(),
-                                            'qr_badge',
-                                          ),
-                                          child: const Text('Issue QR'),
-                                        ),
-                                        OutlinedButton(
-                                          onPressed: () => _issueCredentialDialog(
-                                            s['id'].toString(),
-                                            'nfc_card',
-                                          ),
-                                          child: const Text('Assign Card'),
-                                        ),
-                                        if (supported.contains('face'))
-                                          OutlinedButton(
-                                            onPressed: () =>
-                                                _enrollBiometricDialog(
-                                                  s['id'].toString(),
-                                                  'face',
-                                                ),
-                                            child: const Text('Enroll Face'),
-                                          ),
-                                        if (supported.contains('fingerprint'))
-                                          OutlinedButton(
-                                            onPressed: () =>
-                                                _enrollBiometricDialog(
-                                                  s['id'].toString(),
-                                                  'fingerprint',
-                                                ),
-                                            child: const Text('Enroll Finger'),
-                                          ),
-                                      ],
-                                    )
-                                  : null,
                             ),
                           );
                         },
@@ -1335,11 +1424,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       padding: const EdgeInsets.all(10),
                       child: Row(
                         children: [
-                          const Text(
-                            'Registered Android Attendance Kiosks',
-                            style: TextStyle(fontWeight: FontWeight.w700),
+                          const Expanded(
+                            child: Text(
+                              'Registered Android Attendance Kiosks',
+                              style: TextStyle(fontWeight: FontWeight.w700),
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                          const Spacer(),
                           if (_canDevices)
                             FilledButton.icon(
                               onPressed: _registerKioskDialog,
@@ -2063,10 +2154,49 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           await _reportService.exportExcel(result);
         case 'pdf':
           await _reportService.exportPdf(result);
+        case 'preview':
+          final bytes = await _reportService.buildPdfBytes(result);
+          if (!mounted) return;
+          await showThqDialog<void>(
+            context: context,
+            builder: (ctx) => AlertDialog(
+              title: Row(
+                children: [
+                  const Icon(Icons.picture_as_pdf_outlined, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      '${result.spec.title} • A4 Preview',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              content: SizedBox(
+                width: 860,
+                height: 620,
+                child: PdfPreview(
+                  build: (_) async => bytes,
+                  initialPageFormat: PdfPageFormat.a4,
+                  canChangeOrientation: false,
+                  canChangePageFormat: false,
+                  canDebug: false,
+                  pdfFileName:
+                      '${result.spec.key}_${result.periodLabel.replaceAll(' ', '_')}.pdf',
+                ),
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+          );
         case 'print':
           await _reportService.printA4(result);
       }
-      if (mounted && format != 'print') {
+      if (mounted && format != 'print' && format != 'preview') {
         ThqNotify.success(
           context,
           'Export Ready',
@@ -2217,6 +2347,16 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                   label: const Text('Export PDF'),
                 ),
+                OutlinedButton.icon(
+                  onPressed: _exporting
+                      ? null
+                      : () => _exportSpecificReport(
+                          _selectedReportKey,
+                          format: 'preview',
+                        ),
+                  icon: const Icon(Icons.preview_outlined, size: 16),
+                  label: const Text('Preview A4'),
+                ),
                 FilledButton.tonalIcon(
                   onPressed: _exporting
                       ? null
@@ -2294,13 +2434,15 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          child: Row(
+          child: Wrap(
+            spacing: 10,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               const Text(
                 'Attendance Audit & Modification Trail',
                 style: TextStyle(fontWeight: FontWeight.w700),
               ),
-              const SizedBox(width: 12),
               DropdownButton<String>(
                 value: _auditActionFilter,
                 items: const [
@@ -2347,7 +2489,6 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   _loadAll();
                 },
               ),
-              const Spacer(),
               Text('Total: $_auditTotal (Page ${_auditPage + 1}/$totalPages)'),
               if (_auditPage > 0)
                 IconButton(

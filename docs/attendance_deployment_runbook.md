@@ -123,3 +123,15 @@
   3. **Closing, Reopen & Payroll:** Finalize periods cleanly once missing punches and pending corrections are resolved -> only users holding `attendance.reopen` may reopen untransferred periods with a mandatory reason -> `Transfer to Payroll` creates idempotent `staff_earnings_v630` entries without creating automatic payments.
   4. **Reports & Exports (`Reports & Print`):** Choose from all 20 standard reports, apply employee/status/shift/search filters, and export RFC-4180 CSV (UTF-8 BOM), typed XLSX (numeric totals), or proportional A4 PDF / Print layouts.
 - **Acceptance Ledger:** See [`docs/attendance_phase12_1_acceptance_report.md`](./attendance_phase12_1_acceptance_report.md) (`PASSED` for controlled software acceptance; physical kiosk tablet, printer hardware & release signing credentials remain blocked).
+
+---
+
+## 9. Phase 12.2 Full Browser-Based Attendance & Laptop Access (`Chrome` / `Microsoft Edge`)
+- **Supported Laptop Browsers & Build:**
+  - Verified against Flutter Web release build (`flutter build web --no-pub --release` inside `apps/client_app`) in **Google Chrome** and **Microsoft Edge** at `1366x768`, `1440x900`, and `1920x1080`.
+  - Browser deep-links preserve module and tab state across refreshes using `?module=attendance&tab=<0-10>` (`BrowserRouteHelper`).
+  - Session expiry/sign-out (`AuthChangeEvent.signedOut`) automatically returns the browser tab to `ClientLoginScreen`.
+- **Browser Capability Boundaries (Laptops vs Android Kiosk):**
+  - **Supported in Chrome & Edge:** All 11 Attendance tabs, manual/multi-session/break/overnight/bulk entry, approvals, leave & holidays, closing & payroll transfer, all 20 reports, CSV/XLSX/PDF downloads, A4 `Preview A4` / `Print A4`, USB HID keyboard-wedge badge lookup, and browser Webcam Camera QR badge lookup (`AttendanceScannerDialog` via `getUserMedia` / `mobile_scanner`).
+  - **Android Kiosk Only (Explicitly Unavailable in Laptop Browsers):** Direct hardware NFC/RFID card reading (`NfcAdapter`), OS biometric sensors, hardware liveness checks, and Managed Lock-Task kiosk mode.
+- **Phase 12.2 Verification Ledger:** See [`docs/attendance_phase12_2_acceptance_report.md`](./attendance_phase12_2_acceptance_report.md) (`PASSED` for Flutter Web build, Chrome/Edge CDP verification, `13/13` client attendance tests, `202/202` `erp_core`, `7/7` `attendance_kiosk`, `47/47` `client_mobile`, `0` `admin_panel` analyze issues, and `test_attendance_workforce_v840.sql` Sections 1–11 against `flexi-erp-dev`; physical webcam/USB HID scanner/A4 printer tests remain blocked due to hardware unavailability).
