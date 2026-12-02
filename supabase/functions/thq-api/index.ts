@@ -211,12 +211,13 @@ Deno.serve(async (req) => {
           rpc = 'save_business_simulation_v830'
           params = {
             ...params,
-            p_scenario_name: payload.scenario_name ?? payload.name,
             p_simulation_category: payload.category ?? payload.simulation_category,
-            p_parameters: payload.params ?? payload.parameters ?? {},
-            p_simulation_results: payload.simulation_results ?? payload.results ?? {},
+            p_name: payload.scenario_name ?? payload.name,
+            p_description: payload.notes ?? payload.description ?? null,
+            p_baseline: payload.baseline ?? payload.baseline_values ?? {},
+            p_params: payload.params ?? payload.parameters ?? {},
+            p_results: payload.results ?? payload.simulation_results ?? {},
             p_location_id: payload.location_id ?? null,
-            p_notes: payload.notes ?? null,
           }
         } else if (action === 'list') {
           rpc = 'list_business_simulations_v830'

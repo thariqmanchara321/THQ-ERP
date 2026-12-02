@@ -135,3 +135,16 @@
   - **Supported in Chrome & Edge:** All 11 Attendance tabs, manual/multi-session/break/overnight/bulk entry, approvals, leave & holidays, closing & payroll transfer, all 20 reports, CSV/XLSX/PDF downloads, A4 `Preview A4` / `Print A4`, USB HID keyboard-wedge badge lookup, and browser Webcam Camera QR badge lookup (`AttendanceScannerDialog` via `getUserMedia` / `mobile_scanner`).
   - **Android Kiosk Only (Explicitly Unavailable in Laptop Browsers):** Direct hardware NFC/RFID card reading (`NfcAdapter`), OS biometric sensors, hardware liveness checks, and Managed Lock-Task kiosk mode.
 - **Phase 12.2 Verification Ledger:** See [`docs/attendance_phase12_2_acceptance_report.md`](./attendance_phase12_2_acceptance_report.md) (`PASSED` for Flutter Web build, Chrome/Edge CDP verification, `13/13` client attendance tests, `202/202` `erp_core`, `7/7` `attendance_kiosk`, `47/47` `client_mobile`, `0` `admin_panel` analyze issues, and `test_attendance_workforce_v840.sql` Sections 1–11 against `flexi-erp-dev`; physical webcam/USB HID scanner/A4 printer tests remain blocked due to hardware unavailability).
+
+---
+
+## 10. Phase 12.2.1 Full-Platform Permanent E2E Verification & Defect Closure (`v8.5.2` – `v8.5.7`)
+
+- **Migrations Applied & Verified (`#729`–`#734` on `flexi-erp-dev`):**
+  - `#729` (`v8.5.2` `20261201163000_attendance_subscription_entitlement_fix.sql`): Seeds `'attendance'` alongside `'staff'` in `subscription_plan_modules` so tenant activation via `platform_update_business_modules_v2` succeeds cleanly (`DEF-001`).
+  - `#730` (`v8.5.3` `20261201170500_fix_client_device_supplier_payment_location.sql`): Aligns `supplier_payment_party_v626` and `supplier_payment_create_v490` so active multi-branch `client` devices can pay suppliers across authorized branches while `pos` devices stay store-pinned (`DEF-002`).
+  - `#731` (`v8.5.4` `20261202173500_fix_attendance_credential_reissue_fk.sql`): Fixes `attendance_workspace_v840('credential_issue')` insert ordering before setting `replaced_by_id` on prior active credentials (`DEF-003`).
+  - `#732` (`v8.5.5` `20261202174000_restore_oi_inventory_and_action_centre_v830.sql`): Restores Phase 4/7 schemas on `inventory_intelligence_v830` (`goods_receipt_items_v484`, 32 cols) and `erp_intelligence_action_centre_v830` while preserving phase-15 tenant/location hardening (`DEF-004`, `DEF-005`).
+  - `#733` (`v8.5.6` `20261202174500_fix_audit_workspace_journals_ambiguous_source_type.sql`): Qualifies `source_type` inside `private.audit_workspace_v703('journals')` (`DEF-006`).
+  - `#734` (`v8.5.7` `20261202181000_fix_business_simulation_list_and_save_v830.sql`) + `supabase/functions/thq-api/index.ts`: Aligns `list_business_simulations_v830` and `save_business_simulation_v830` parameters with `thq-api` callers and enforces tenant/location access (`DEF-007`).
+- **Permanent Test Store & Verification Ledger:** See [`docs/thq_full_system_e2e_acceptance_report.md`](./thq_full_system_e2e_acceptance_report.md) (Butterfly Portal A-to-Z permanent test dataset, `125` balanced posted journals `DR = CR = ₹1,519,737.47`, Chrome & Edge interactive verification with `0` HTTP `>=400` / console errors, 7-role RBAC/isolation matrix, `test_attendance_workforce_v840.sql`, and `test_phase12_2_1_e2e_defect_fixes.sql`).
