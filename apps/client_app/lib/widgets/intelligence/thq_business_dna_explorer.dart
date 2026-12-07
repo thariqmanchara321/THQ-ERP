@@ -365,80 +365,94 @@ class _ThqBusinessDnaExplorerState extends State<ThqBusinessDnaExplorer> {
           ),
         ),
         const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Relationship Graph (${nodes.length} nodes, ${edges.length} links)',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final graphCard = Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Relationship Graph (${nodes.length} nodes, ${edges.length} links)',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
                       ),
-                      const SizedBox(height: 8),
-                      for (final n in nodes.take(18))
+                    ),
+                    const SizedBox(height: 8),
+                    for (final n in nodes.take(18))
+                      ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.hub_outlined, size: 16),
+                        title: Text(
+                          '${n['label'] ?? n['entity_ref'] ?? n['entity_id']}',
+                        ),
+                        subtitle: Text('${n['entity_type']}'),
+                        trailing: n['entity_id']?.toString() == _entityId
+                            ? const Chip(label: Text('Focus'))
+                            : TextButton(
+                                onPressed: () => _loadEntityDna(
+                                  n['entity_type'].toString(),
+                                  n['entity_id'].toString(),
+                                  title: n['label']?.toString(),
+                                ),
+                                child: const Text('Focus'),
+                              ),
+                      ),
+                  ],
+                ),
+              ),
+            );
+            final lineageCard = Card(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Transaction Lineage (${timeline.length} events)',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    if (timeline.isEmpty)
+                      const Text('No linked lineage steps found yet.')
+                    else
+                      for (final step in timeline.take(20))
                         ListTile(
                           dense: true,
-                          leading: const Icon(Icons.hub_outlined, size: 16),
-                          title: Text('${n['label'] ?? n['entity_ref'] ?? n['entity_id']}'),
-                          subtitle: Text('${n['entity_type']}'),
-                          trailing: n['entity_id']?.toString() == _entityId
-                              ? const Chip(label: Text('Focus'))
-                              : TextButton(
-                                  onPressed: () => _loadEntityDna(
-                                    n['entity_type'].toString(),
-                                    n['entity_id'].toString(),
-                                    title: n['label']?.toString(),
-                                  ),
-                                  child: const Text('Focus'),
-                                ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Transaction Lineage (${timeline.length} events)',
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      if (timeline.isEmpty)
-                        const Text('No linked lineage steps found yet.')
-                      else
-                        for (final step in timeline.take(20))
-                          ListTile(
-                            dense: true,
-                            leading: const Icon(Icons.timeline, size: 16),
-                            title: Text(
-                              '${step['relation_type'] ?? step['entity_type']} · ${step['entity_ref'] ?? step['label'] ?? ''}',
-                            ),
-                            subtitle: Text(
-                              '${step['doc_date'] ?? ''} ${step['amount'] != null ? '• ₹${step['amount']}' : ''}',
-                            ),
+                          leading: const Icon(Icons.timeline, size: 16),
+                          title: Text(
+                            '${step['relation_type'] ?? step['entity_type']} · ${step['entity_ref'] ?? step['label'] ?? ''}',
                           ),
-                    ],
-                  ),
+                          subtitle: Text(
+                            '${step['doc_date'] ?? ''} ${step['amount'] != null ? '• ₹${step['amount']}' : ''}',
+                          ),
+                        ),
+                  ],
                 ),
               ),
-            ),
-          ],
+            );
+            if (constraints.maxWidth < 760) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  graphCard,
+                  const SizedBox(height: 12),
+                  lineageCard,
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: graphCard),
+                const SizedBox(width: 12),
+                Expanded(child: lineageCard),
+              ],
+            );
+          },
         ),
       ],
     );

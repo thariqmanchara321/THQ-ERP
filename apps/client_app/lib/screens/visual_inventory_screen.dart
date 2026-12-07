@@ -757,103 +757,126 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
     final cw = (_layout?['canvas_width'] as num?)?.toDouble() ?? 1200;
     final ch = (_layout?['canvas_height'] as num?)?.toDouble() ?? 760;
 
-    return Row(
+    final canvasPane = Column(
       children: [
-        Expanded(
-          child: Column(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-                child: Wrap(
-                  spacing: 8,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    for (final opt in _heatmapOptions)
-                      ChoiceChip(
-                        avatar: Icon(opt.$3, size: 14),
-                        label: Text(
-                          opt.$2,
-                          style: const TextStyle(fontSize: 11),
-                        ),
-                        visualDensity: VisualDensity.compact,
-                        selected: _heatmapMetric == opt.$1,
-                        onSelected: (_) => _switchHeatmap(opt.$1),
-                      ),
-                    if (_heatmapMasked)
-                      const Chip(
-                        visualDensity: VisualDensity.compact,
-                        avatar: Icon(Icons.lock_outline, size: 14),
-                        label: Text(
-                          'Cost Metric Masked by Role',
-                          style: TextStyle(fontSize: 11),
-                        ),
-                      ),
-                    if (_canManage) ...[
-                      FilterChip(
-                        avatar: const Icon(Icons.edit_location_alt, size: 14),
-                        label: const Text('Designer Mode'),
-                        selected: _designerMode,
-                        visualDensity: VisualDensity.compact,
-                        onSelected: (v) => setState(() => _designerMode = v),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: () => _openAddNodeDialog(),
-                        icon: const Icon(Icons.add, size: 15),
-                        label: const Text('Add Node'),
-                      ),
-                      FilledButton.icon(
-                        onPressed: _unassigned.isEmpty
-                            ? null
-                            : () => _openPutawayDialog(
-                                preselectedNodeId: _selectedNodeId,
-                              ),
-                        icon: const Icon(Icons.move_to_inbox_outlined, size: 15),
-                        label: const Text('Assign Stock'),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              Expanded(
-                child: Container(
-                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-                  decoration: BoxDecoration(
-                    border: Border.all(color: theme.dividerColor),
-                    borderRadius: BorderRadius.circular(12),
-                    color: theme.colorScheme.surfaceContainerLowest,
+              for (final opt in _heatmapOptions)
+                ChoiceChip(
+                  avatar: Icon(opt.$3, size: 14),
+                  label: Text(
+                    opt.$2,
+                    style: const TextStyle(fontSize: 11),
                   ),
-                  child: InteractiveViewer(
-                    boundaryMargin: const EdgeInsets.all(60),
-                    minScale: 0.4,
-                    maxScale: 2.2,
-                    child: SizedBox(
-                      width: cw,
-                      height: ch,
-                      child: Stack(
-                        children: [
-                          for (final node in _nodes)
-                            _buildCanvasNode(theme, node),
-                        ],
-                      ),
-                    ),
+                  visualDensity: VisualDensity.compact,
+                  selected: _heatmapMetric == opt.$1,
+                  onSelected: (_) => _switchHeatmap(opt.$1),
+                ),
+              if (_heatmapMasked)
+                const Chip(
+                  visualDensity: VisualDensity.compact,
+                  avatar: Icon(Icons.lock_outline, size: 14),
+                  label: Text(
+                    'Cost Metric Masked by Role',
+                    style: TextStyle(fontSize: 11),
                   ),
                 ),
-              ),
+              if (_canManage) ...[
+                FilterChip(
+                  avatar: const Icon(Icons.edit_location_alt, size: 14),
+                  label: const Text('Designer Mode'),
+                  selected: _designerMode,
+                  visualDensity: VisualDensity.compact,
+                  onSelected: (v) => setState(() => _designerMode = v),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => _openAddNodeDialog(),
+                  icon: const Icon(Icons.add, size: 15),
+                  label: const Text('Add Node'),
+                ),
+                FilledButton.icon(
+                  onPressed: _unassigned.isEmpty
+                      ? null
+                      : () => _openPutawayDialog(
+                          preselectedNodeId: _selectedNodeId,
+                        ),
+                  icon: const Icon(Icons.move_to_inbox_outlined, size: 15),
+                  label: const Text('Assign Stock'),
+                ),
+              ],
             ],
           ),
         ),
-        Container(
-          width: 310,
-          decoration: BoxDecoration(
-            border: Border(left: BorderSide(color: theme.dividerColor)),
-            color: theme.colorScheme.surface,
+        Expanded(
+          child: Container(
+            margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            decoration: BoxDecoration(
+              border: Border.all(color: theme.dividerColor),
+              borderRadius: BorderRadius.circular(12),
+              color: theme.colorScheme.surfaceContainerLowest,
+            ),
+            child: InteractiveViewer(
+              boundaryMargin: const EdgeInsets.all(60),
+              minScale: 0.4,
+              maxScale: 2.2,
+              child: SizedBox(
+                width: cw,
+                height: ch,
+                child: Stack(
+                  children: [
+                    for (final node in _nodes) _buildCanvasNode(theme, node),
+                  ],
+                ),
+              ),
+            ),
           ),
-          child: selectedNode == null
-              ? const Center(child: Text('Select a bin, rack, or zone on map'))
-              : _buildInspector(theme, selectedNode),
         ),
       ],
+    );
+
+    final inspectorContent = selectedNode == null
+        ? const Center(child: Text('Select a bin, rack, or zone on map'))
+        : _buildInspector(theme, selectedNode);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 820) {
+          return Column(
+            children: [
+              Expanded(flex: 3, child: canvasPane),
+              Expanded(
+                flex: 2,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: theme.dividerColor)),
+                    color: theme.colorScheme.surface,
+                  ),
+                  child: inspectorContent,
+                ),
+              ),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: canvasPane),
+            Container(
+              width: 310,
+              decoration: BoxDecoration(
+                border: Border(left: BorderSide(color: theme.dividerColor)),
+                color: theme.colorScheme.surface,
+              ),
+              child: inspectorContent,
+            ),
+          ],
+        );
+      },
     );
   }
 

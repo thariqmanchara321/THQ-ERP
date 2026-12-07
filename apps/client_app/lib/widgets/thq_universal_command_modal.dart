@@ -604,85 +604,97 @@ class _ThqUniversalCommandModalState extends State<ThqUniversalCommandModal> {
             ),
           ),
         Expanded(
-          child: Row(
-            children: [
-              if (_saved.isNotEmpty || _history.isNotEmpty)
-                Container(
-                  width: 210,
-                  decoration: BoxDecoration(
-                    border: Border(right: BorderSide(color: theme.dividerColor)),
-                  ),
-                  child: ListView(
-                    padding: const EdgeInsets.all(10),
-                    children: [
-                      if (_saved.isNotEmpty) ...[
-                        Text(
-                          'SAVED SHORTCUTS',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final showSidebar =
+                  constraints.maxWidth >= 640 &&
+                  (_saved.isNotEmpty || _history.isNotEmpty);
+              return Row(
+                children: [
+                  if (showSidebar)
+                    Container(
+                      width: 210,
+                      decoration: BoxDecoration(
+                        border: Border(
+                          right: BorderSide(color: theme.dividerColor),
                         ),
-                        const SizedBox(height: 4),
-                        for (final s in _saved.take(5))
-                          ListTile(
-                            dense: true,
-                            visualDensity: VisualDensity.compact,
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.bookmark_outline, size: 15),
-                            title: Text(
-                              s['label']?.toString() ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
+                      ),
+                      child: ListView(
+                        padding: const EdgeInsets.all(10),
+                        children: [
+                          if (_saved.isNotEmpty) ...[
+                            Text(
+                              'SAVED SHORTCUTS',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            onTap: () {
-                              _controller.text =
-                                  s['query_text']?.toString() ?? '';
-                              final m = s['mode']?.toString() ?? 'search';
-                              setState(() {
-                                _mode = m == 'ask'
-                                    ? ThqCommandMode.ask
-                                    : m == 'command'
-                                    ? ThqCommandMode.command
-                                    : ThqCommandMode.search;
-                              });
-                              _submit();
-                            },
-                          ),
-                        const Divider(height: 16),
-                      ],
-                      if (_history.isNotEmpty) ...[
-                        Text(
-                          'RECENT',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        for (final h in _history.take(6))
-                          ListTile(
-                            dense: true,
-                            visualDensity: VisualDensity.compact,
-                            contentPadding: EdgeInsets.zero,
-                            leading: const Icon(Icons.history, size: 15),
-                            title: Text(
-                              h['query_text']?.toString() ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12),
+                            const SizedBox(height: 4),
+                            for (final s in _saved.take(5))
+                              ListTile(
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(
+                                  Icons.bookmark_outline,
+                                  size: 15,
+                                ),
+                                title: Text(
+                                  s['label']?.toString() ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                onTap: () {
+                                  _controller.text =
+                                      s['query_text']?.toString() ?? '';
+                                  final m = s['mode']?.toString() ?? 'search';
+                                  setState(() {
+                                    _mode = m == 'ask'
+                                        ? ThqCommandMode.ask
+                                        : m == 'command'
+                                        ? ThqCommandMode.command
+                                        : ThqCommandMode.search;
+                                  });
+                                  _submit();
+                                },
+                              ),
+                            const Divider(height: 16),
+                          ],
+                          if (_history.isNotEmpty) ...[
+                            Text(
+                              'RECENT',
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
-                            onTap: () {
-                              _controller.text =
-                                  h['query_text']?.toString() ?? '';
-                              _submit();
-                            },
-                          ),
-                      ],
-                    ],
-                  ),
-                ),
-              Expanded(child: _buildMainBody(context)),
-            ],
+                            const SizedBox(height: 4),
+                            for (final h in _history.take(6))
+                              ListTile(
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                contentPadding: EdgeInsets.zero,
+                                leading: const Icon(Icons.history, size: 15),
+                                title: Text(
+                                  h['query_text']?.toString() ?? '',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                onTap: () {
+                                  _controller.text =
+                                      h['query_text']?.toString() ?? '';
+                                  _submit();
+                                },
+                              ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  Expanded(child: _buildMainBody(context)),
+                ],
+              );
+            },
           ),
         ),
       ],

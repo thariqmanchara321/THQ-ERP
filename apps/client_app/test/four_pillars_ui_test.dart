@@ -97,4 +97,42 @@ void main() {
     await tester.pump();
     expect(find.text('open visual_inventory'), findsOneWidget);
   });
+
+  testWidgets('ThqUniversalCommandModal renders cleanly across mobile, tablet, and desktop widths', (tester) async {
+    for (final size in const [
+      Size(390, 844),
+      Size(768, 1024),
+      Size(1280, 800),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: size.width,
+                  maxHeight: size.height,
+                ),
+                child: ThqUniversalCommandModal(
+                  session: _testSession(),
+                  contextModule: 'operations_intelligence',
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('Search'), findsOneWidget);
+      expect(find.text('Ask'), findsOneWidget);
+      expect(find.text('Command'), findsOneWidget);
+    }
+  });
 }
