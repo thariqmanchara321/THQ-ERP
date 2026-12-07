@@ -14,6 +14,8 @@ class PosSession {
   final String username;
   final bool restaurantEnabled;
   final Set<String> allowedModules;
+  final Set<String> roles;
+  final Set<String> permissions;
   final ThqMobileReleaseStatus release;
 
   const PosSession({
@@ -31,8 +33,18 @@ class PosSession {
     required this.restaurantEnabled,
     required this.release,
     this.allowedModules = const <String>{},
+    this.roles = const <String>{},
+    this.permissions = const <String>{},
   });
 
   bool hasDeviceModule(String module) =>
       allowedModules.contains(module.trim().toLowerCase());
+
+  bool hasRole(String role) => roles.contains(role.trim().toLowerCase());
+
+  bool hasPermission(String permission) => ThqPermissionEvaluator(
+    roles: roles,
+    permissions: permissions,
+    deviceAllowedModules: allowedModules,
+  ).can(permission);
 }

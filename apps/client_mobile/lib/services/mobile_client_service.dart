@@ -408,9 +408,41 @@ class MobileClientService {
     required String query,
     String? locationId,
   }) async {
-    final q = query.trim().toLowerCase();
+    final q = query.trim();
     if (q.isEmpty) return const <String, List<Map<String, dynamic>>>{};
+    try {
+      final res = await _supabase.rpc(
+        'thq_universal_search_v860',
+        params: {
+          'p_tenant_id': s.tenantId,
+          'p_query': q,
+          'p_location_id': locationId,
+          'p_limit': 40,
+        },
+      );
+      if (res is Map && res['results'] is List) {
+        final grouped = <String, List<Map<String, dynamic>>>{};
+        for (final raw in (res['results'] as List).whereType<Map>()) {
+          final m = Map<String, dynamic>.from(raw);
+          final et = (m['entity_type']?.toString() ?? 'other');
+          final label = switch (et) {
+            'sale' => 'Sales',
+            'purchase' || 'purchase_order' || 'goods_receipt' || 'purchase_invoice' => 'Purchases',
+            'product' => 'Inventory',
+            'customer' => 'Customers',
+            'supplier' => 'Suppliers',
+            'warehouse_node' => 'Warehouse Bins',
+            _ => et.toUpperCase(),
+          };
+          grouped.putIfAbsent(label, () => <Map<String, dynamic>>[]).add(m);
+        }
+        return grouped;
+      }
+    } catch (_) {
+      // Fallback for offline/older backends
+    }
 
+    final ql = q.toLowerCase();
     final groups = await Future.wait<List<Map<String, dynamic>>>([
       sales(s, locationId: locationId, limit: 150),
       purchases(s, locationId: locationId, limit: 150),
@@ -420,7 +452,7 @@ class MobileClientService {
     ]);
 
     bool contains(Map<String, dynamic> row) => row.values.any(
-      (value) => value?.toString().toLowerCase().contains(q) == true,
+      (value) => value?.toString().toLowerCase().contains(ql) == true,
     );
 
     return {
@@ -430,6 +462,23 @@ class MobileClientService {
       'Customers': groups[3].take(30).toList(),
       'Suppliers': groups[4].take(30).toList(),
     };
+  }
+
+  Future<Map<String, dynamic>> askAssistant(
+    MobileSession s, {
+    required String question,
+    String? locationId,
+  }) async {
+    final res = await _supabase.rpc(
+      'thq_ask_assistant_v860',
+      params: {
+        'p_tenant_id': s.tenantId,
+        'p_question': question.trim(),
+        'p_location_id': locationId,
+        'p_context_module': 'client_mobile',
+      },
+    );
+    return res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
   }
 
   Future<List<ThqNavigationNode>> loadNavigation(String tenantId, [String appScope = 'client_mobile']) async {

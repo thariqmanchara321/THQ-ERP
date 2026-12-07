@@ -64,6 +64,10 @@ export 'src/offline/offline_sync_result.dart';
 export 'src/offline/offline_sync_verifier.dart';
 export 'src/offline/offline_storage_adapter.dart';
 export 'src/offline/offline_sync_coordinator.dart';
+export 'src/offline/offline_operation_queue.dart';
+
+export 'src/context/thq_permission_evaluator.dart';
+export 'src/context/thq_business_context.dart';
 
 export 'src/attendance/attendance_models.dart';
 export 'src/attendance/attendance_calculation_engine.dart';

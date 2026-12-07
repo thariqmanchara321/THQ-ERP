@@ -29,6 +29,24 @@ const errorText = (error: unknown) => {
   return String(error)
 }
 
+const errorStatus = (error: unknown): number => {
+  if (error && typeof error === 'object') {
+    const e = error as Record<string, unknown>
+    const code = text(e.code).toUpperCase()
+    const msg = text(e.message).toLowerCase()
+    if (code === '42501' || msg.includes('access denied') || msg.includes('permission required') || msg.includes('not authorized')) {
+      return 403
+    }
+    if (code === 'PGRST202' || code === 'PGRST203') {
+      return 500
+    }
+    if (code === 'P0002') {
+      return 404
+    }
+  }
+  return 400
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
   if (req.method !== 'POST') return json({ success: false, error: 'POST required.' }, 405)
@@ -892,6 +910,309 @@ Deno.serve(async (req) => {
           return json({ success: false, error: 'Unsupported offline-pos action.' }, 400)
         }
         break
+      case 'effective-context':
+        rpc = 'thq_effective_context_v860'
+        params = {
+          ...params,
+          p_location_id: payload.location_id ?? null,
+          p_app_scope: payload.app_scope ?? 'client',
+        }
+        break
+      case 'outbox-health':
+        if (action === 'process') {
+          rpc = 'thq_events_process_v860'
+          params = { ...params, p_limit: payload.limit ?? 100 }
+        } else if (action === 'retry-dlq') {
+          rpc = 'thq_events_retry_dlq_v860'
+          params = { ...params, p_event_ids: payload.event_ids ?? null }
+        } else {
+          rpc = 'thq_outbox_health_v860'
+        }
+        break
+      case 'business-dna':
+        if (action === 'profile') {
+          rpc = 'dna_entity_profile_v860'
+          params = {
+            ...params,
+            p_entity_type: payload.entity_type,
+            p_entity_id: payload.entity_id,
+            p_location_id: payload.location_id ?? null,
+          }
+        } else if (action === 'graph') {
+          rpc = 'dna_relationship_graph_v860'
+          params = {
+            ...params,
+            p_entity_type: payload.entity_type,
+            p_entity_id: payload.entity_id,
+            p_location_id: payload.location_id ?? null,
+            p_depth: payload.depth ?? 2,
+          }
+        } else if (action === 'lineage') {
+          rpc = 'dna_transaction_lineage_v860'
+          params = {
+            ...params,
+            p_entity_type: payload.entity_type,
+            p_entity_id: payload.entity_id,
+            p_location_id: payload.location_id ?? null,
+          }
+        } else if (action === 'detective-scan') {
+          rpc = 'dna_data_detective_scan_v860'
+          params = { ...params, p_location_id: payload.location_id ?? null }
+        } else if (action === 'detective-list') {
+          rpc = 'dna_data_detective_list_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_status: payload.status ?? 'open',
+            p_limit: payload.limit ?? 100,
+          }
+        } else if (action === 'detective-task') {
+          rpc = 'dna_data_detective_create_task_v860'
+          params = {
+            ...params,
+            p_issue_id: payload.issue_id,
+            p_assigned_to: payload.assigned_to ?? null,
+            p_due_at: payload.due_at ?? null,
+          }
+        } else if (action === 'rebuild') {
+          rpc = 'dna_rebuild_index_v860'
+        } else {
+          return json({ success: false, error: 'Unsupported business-dna action.' }, 400)
+        }
+        break
+      case 'universal-search':
+        if (action === 'rebuild') {
+          rpc = 'search_rebuild_index_v860'
+        } else if (action === 'ask') {
+          rpc = 'thq_ask_assistant_v860'
+          params = {
+            ...params,
+            p_question: payload.question ?? payload.query ?? '',
+            p_location_id: payload.location_id ?? null,
+            p_context_module: payload.context_module ?? null,
+            p_history: payload.history ?? [],
+          }
+        } else if (action === 'command') {
+          rpc = 'thq_command_prepare_v860'
+          params = {
+            ...params,
+            p_command_text: payload.command_text ?? payload.query ?? '',
+            p_location_id: payload.location_id ?? null,
+            p_context: payload.context ?? {},
+          }
+        } else if (action === 'history') {
+          rpc = 'thq_search_history_list_v860'
+          params = {
+            ...params,
+            p_mode: payload.mode ?? null,
+            p_limit: payload.limit ?? 20,
+          }
+        } else if (action === 'saved-save') {
+          rpc = 'thq_search_saved_save_v860'
+          params = {
+            ...params,
+            p_label: payload.label ?? 'Saved Query',
+            p_query_text: payload.query_text ?? '',
+            p_mode: payload.mode ?? 'search',
+            p_filters: payload.filters ?? {},
+          }
+        } else if (action === 'saved-list') {
+          rpc = 'thq_search_saved_list_v860'
+        } else if (action === 'saved-delete') {
+          rpc = 'thq_search_saved_delete_v860'
+          params = { ...params, p_saved_id: payload.saved_id }
+        } else {
+          rpc = 'thq_universal_search_v860'
+          params = {
+            ...params,
+            p_query: payload.query ?? '',
+            p_location_id: payload.location_id ?? null,
+            p_entity_types: payload.entity_types ?? null,
+            p_from: payload.from ?? null,
+            p_to: payload.to ?? null,
+            p_limit: payload.limit ?? 40,
+          }
+        }
+        break
+      case 'business-brain-v2':
+        if (action === 'monitor-list') {
+          rpc = 'erp_monitor_rules_list_v860'
+          params = { ...params, p_location_id: payload.location_id ?? null }
+        } else if (action === 'monitor-save') {
+          rpc = 'erp_monitor_rule_save_v860'
+          params = {
+            ...params,
+            p_rule_code: payload.rule_code,
+            p_title: payload.title,
+            p_metric_key: payload.metric_key,
+            p_comparator: payload.comparator,
+            p_threshold_value: payload.threshold_value ?? 0,
+            p_severity: payload.severity ?? 'warning',
+            p_location_id: payload.location_id ?? null,
+            p_description: payload.description ?? '',
+            p_cooldown_hours: payload.cooldown_hours ?? 12,
+            p_is_enabled: payload.is_enabled ?? true,
+          }
+        } else if (action === 'monitor-run') {
+          rpc = 'erp_monitor_rules_run_v860'
+          params = { ...params, p_location_id: payload.location_id ?? null }
+        } else if (action === 'actions-list') {
+          rpc = 'erp_intelligence_actions_list_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_status: payload.status ?? null,
+            p_limit: payload.limit ?? 100,
+          }
+        } else if (action === 'action-prepare') {
+          rpc = 'erp_intelligence_action_prepare_v860'
+          params = {
+            ...params,
+            p_action_type: payload.action_type,
+            p_location_id: payload.location_id ?? null,
+            p_insight_id: payload.insight_id ?? null,
+            p_payload: payload.payload ?? {},
+            p_preview_summary: payload.preview_summary ?? '',
+          }
+        } else if (action === 'action-decide') {
+          rpc = 'erp_intelligence_action_decide_v860'
+          params = {
+            ...params,
+            p_action_id: payload.action_id,
+            p_decision: payload.decision,
+            p_note: payload.note ?? '',
+          }
+        } else if (action === 'action-execute') {
+          rpc = 'erp_intelligence_action_execute_v860'
+          params = { ...params, p_action_id: payload.action_id }
+        } else if (action === 'customer-radar') {
+          rpc = 'customer_intelligence_radar_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_days: payload.days ?? 180,
+            p_limit: payload.limit ?? 50,
+          }
+        } else if (action === 'purchase-planner') {
+          rpc = 'intelligent_purchase_planner_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_horizon_days: payload.horizon_days ?? 21,
+            p_limit: payload.limit ?? 60,
+          }
+        } else if (action === 'supplier-negotiation') {
+          rpc = 'supplier_negotiation_assistant_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_supplier_id: payload.supplier_id ?? null,
+            p_days: payload.days ?? 180,
+          }
+        } else if (action === 'material-yard') {
+          rpc = 'material_yard_intelligence_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_days: payload.days ?? 30,
+          }
+        } else if (action === 'opportunity-finder') {
+          rpc = 'opportunity_finder_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id ?? null,
+            p_days: payload.days ?? 60,
+          }
+        } else {
+          return json({ success: false, error: 'Unsupported business-brain-v2 action.' }, 400)
+        }
+        break
+      case 'visual-inventory':
+        if (action === 'node-save') {
+          rpc = 'visual_inventory_node_save_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_layout_id: payload.layout_id,
+            p_node_id: payload.node_id ?? null,
+            p_parent_node_id: payload.parent_node_id ?? null,
+            p_node_type: payload.node_type ?? 'bin',
+            p_code: payload.code ?? '',
+            p_name: payload.name ?? '',
+            p_barcode: payload.barcode ?? null,
+            p_pos_x: payload.pos_x ?? 60,
+            p_pos_y: payload.pos_y ?? 60,
+            p_width: payload.width ?? 120,
+            p_height: payload.height ?? 80,
+            p_max_capacity_qty: payload.max_capacity_qty ?? 100,
+            p_capacity_unit: payload.capacity_unit ?? 'UNITS',
+            p_color_hex: payload.color_hex ?? null,
+            p_is_fast_moving: payload.is_fast_moving ?? false,
+            p_status: payload.status ?? 'active',
+          }
+        } else if (action === 'bin-allocate') {
+          rpc = 'visual_inventory_bin_allocate_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_variant_id: payload.variant_id,
+            p_quantity: payload.quantity,
+            p_movement_type: payload.movement_type ?? 'putaway',
+            p_to_node_id: payload.to_node_id ?? null,
+            p_from_node_id: payload.from_node_id ?? null,
+            p_note: payload.note ?? '',
+            p_device_id: payload.device_id ?? null,
+            p_idempotency_key: payload.idempotency_key ?? null,
+          }
+        } else if (action === 'heatmap') {
+          rpc = 'visual_inventory_heatmap_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_metric: payload.metric ?? 'capacity_utilization',
+          }
+        } else if (action === 'pick-create') {
+          rpc = 'visual_inventory_pick_task_create_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_task_type: payload.task_type ?? 'pick',
+            p_source_doc_ref: payload.source_doc_ref ?? '',
+            p_notes: payload.notes ?? '',
+            p_lines: payload.lines ?? [],
+          }
+        } else if (action === 'pick-confirm') {
+          rpc = 'visual_inventory_pick_line_confirm_v860'
+          params = {
+            ...params,
+            p_line_id: payload.line_id,
+            p_qty: payload.qty,
+            p_device_id: payload.device_id ?? null,
+            p_idempotency_key: payload.idempotency_key ?? null,
+          }
+        } else if (action === 'stockpile-save') {
+          rpc = 'visual_inventory_stockpile_save_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_stockpile_id: payload.stockpile_id ?? null,
+            p_node_id: payload.node_id ?? null,
+            p_variant_id: payload.variant_id ?? null,
+            p_material_name: payload.material_name ?? '',
+            p_unit_code: payload.unit_code ?? 'TON',
+            p_estimated_volume_qty: payload.estimated_volume_qty ?? 0,
+            p_weighbridge_verified_qty: payload.weighbridge_verified_qty ?? null,
+            p_is_estimated: payload.is_estimated ?? true,
+            p_estimation_method: payload.estimation_method ?? 'cone_volume',
+            p_pos_x: payload.pos_x ?? 80,
+            p_pos_y: payload.pos_y ?? 520,
+            p_notes: payload.notes ?? '',
+          }
+        } else {
+          rpc = 'visual_inventory_bootstrap_v860'
+          params = { ...params, p_location_id: payload.location_id }
+        }
+        break
       default:
         return json({ success: false, error: `Unknown THQ API resource: ${resource}` }, 404)
     }
@@ -900,6 +1221,6 @@ Deno.serve(async (req) => {
     if (error) throw error
     return json({ success: true, api_version: 'v1', resource, action, data })
   } catch (error) {
-    return json({ success: false, error: errorText(error) }, 400)
+    return json({ success: false, error: errorText(error) }, errorStatus(error))
   }
 })

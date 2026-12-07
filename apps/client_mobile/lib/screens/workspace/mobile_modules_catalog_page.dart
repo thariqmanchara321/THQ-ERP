@@ -16,6 +16,7 @@ import 'mobile_staff_attendance_page.dart';
 import 'mobile_attendance_self_service_page.dart';
 import 'mobile_stock_transfers_page.dart';
 import 'mobile_tools_pages.dart';
+import 'mobile_visual_inventory_page.dart';
 import 'mobile_expense_report_page.dart';
 
 class MobileModulesCatalogPage extends StatefulWidget {
@@ -247,6 +248,16 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
             builder: (_) => MobileTraceabilityPage(
               session: widget.session,
               service: widget.service,
+              locationId: widget.locationId,
+            ),
+          ),
+        );
+        break;
+      case 'visual_inventory':
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => MobileVisualInventoryPage(
+              session: widget.session,
               locationId: widget.locationId,
             ),
           ),
