@@ -8,6 +8,7 @@ import '../../widgets/mobile_workspace_widgets.dart';
 import '../smart_inventory/mobile_smart_inventory_workspace_screen.dart';
 import 'mobile_party_payments_page.dart';
 import 'mobile_tools_pages.dart';
+import 'mobile_visual_inventory_page.dart';
 
 class MobileSalesWorkspace extends StatefulWidget {
   final MobileSession session;
@@ -340,6 +341,19 @@ class _MobileInventoryWorkspaceState extends State<MobileInventoryWorkspace> {
                         setState(() {});
                       },
                     ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    tooltip: 'Visual Inventory & Bins',
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => MobileVisualInventoryPage(
+                          session: widget.session,
+                          locationId: widget.locationId,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.grid_view_rounded),
                   ),
                   const SizedBox(width: 8),
                   IconButton.filledTonal(

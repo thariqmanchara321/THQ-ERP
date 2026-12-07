@@ -1,6 +1,7 @@
 import 'package:thq_ui/thq_ui.dart';
 import 'package:erp_core/erp_core.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/client_session.dart';
 import '../services/client_auth_service.dart';
@@ -51,6 +52,96 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       MaterialPageRoute(builder: (_) => const ClientLoginScreen()),
       (_) => false,
     );
+  }
+
+  Future<void> _openPosQuickLookup(BuildContext context) async {
+    final ctrl = TextEditingController();
+    var results = <Map<String, dynamic>>[];
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: const Text('POS Universal Search'),
+          content: SizedBox(
+            width: 480,
+            height: 360,
+            child: Column(
+              children: [
+                TextField(
+                  controller: ctrl,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    hintText: 'Search SKU, invoice, customer, bin...',
+                    suffixIcon: IconButton(
+                      icon: const Icon(Icons.search),
+                      onPressed: () async {
+                        final res = await Supabase.instance.client.rpc(
+                          'thq_universal_search_v860',
+                          params: {
+                            'p_tenant_id': widget.session.business.id,
+                            'p_query': ctrl.text.trim(),
+                            'p_location_id': widget.session.device?.locationId,
+                            'p_limit': 20,
+                          },
+                        );
+                        setS(() {
+                          results = ((res is Map ? res['results'] : null) as List? ?? const [])
+                              .whereType<Map>()
+                              .map((e) => Map<String, dynamic>.from(e))
+                              .toList(growable: false);
+                        });
+                      },
+                    ),
+                  ),
+                  onSubmitted: (_) async {
+                    final res = await Supabase.instance.client.rpc(
+                      'thq_universal_search_v860',
+                      params: {
+                        'p_tenant_id': widget.session.business.id,
+                        'p_query': ctrl.text.trim(),
+                        'p_location_id': widget.session.device?.locationId,
+                        'p_limit': 20,
+                      },
+                    );
+                    setS(() {
+                      results = ((res is Map ? res['results'] : null) as List? ?? const [])
+                          .whereType<Map>()
+                          .map((e) => Map<String, dynamic>.from(e))
+                          .toList(growable: false);
+                    });
+                  },
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: results.isEmpty
+                      ? const Center(child: Text('Type query and press Enter'))
+                      : ListView.builder(
+                          itemCount: results.length,
+                          itemBuilder: (_, i) {
+                            final r = results[i];
+                            return ListTile(
+                              dense: true,
+                              title: Text(r['title']?.toString() ?? ''),
+                              subtitle: Text(
+                                '${r['entity_type']} • ${r['subtitle'] ?? ''}',
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Close'),
+            ),
+          ],
+        ),
+      ),
+    );
+    ctrl.dispose();
   }
 
   IconData _moduleIcon(String key) {
@@ -204,6 +295,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                 ),
 
                 const Divider(height: 1),
+
+                ListTile(
+                  leading: const Icon(Icons.search_rounded),
+                  title: const Text('Universal Lookup'),
+                  onTap: () => _openPosQuickLookup(context),
+                ),
 
                 ListTile(
                   leading: const Icon(Icons.logout),

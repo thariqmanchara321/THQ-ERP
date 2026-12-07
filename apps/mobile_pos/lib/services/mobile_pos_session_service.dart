@@ -82,6 +82,27 @@ class MobilePosSessionService {
       }
     } catch (_) {}
 
+    final roles = <String>{};
+    final permissions = <String>{};
+    try {
+      final ctxRaw = await _supabase.rpc(
+        'thq_effective_context_v860',
+        params: {
+          'p_tenant_id': activation.tenantId,
+          'p_location_id': map['location_id']?.toString() ?? activation.locationId,
+          'p_app_scope': 'mobile_pos',
+        },
+      );
+      if (ctxRaw is Map) {
+        for (final r in (ctxRaw['roles'] as List? ?? const [])) {
+          roles.add(r.toString().trim().toLowerCase());
+        }
+        for (final p in (ctxRaw['permissions'] as List? ?? const [])) {
+          permissions.add(p.toString().trim().toLowerCase());
+        }
+      }
+    } catch (_) {}
+
     return PosSession(
       tenantId: activation.tenantId,
       businessName: activation.tenantName,
@@ -96,6 +117,8 @@ class MobilePosSessionService {
       username: map['username']?.toString() ?? user.email ?? 'User',
       restaurantEnabled: map['restaurant_enabled'] == true,
       allowedModules: Set<String>.unmodifiable(modules),
+      roles: Set<String>.unmodifiable(roles),
+      permissions: Set<String>.unmodifiable(permissions),
       release: release,
     );
   }

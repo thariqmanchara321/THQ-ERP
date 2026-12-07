@@ -1,0 +1,1262 @@
+import 'package:flutter/material.dart';
+import 'package:thq_ui/thq_ui.dart';
+
+import '../models/client_session.dart';
+import '../services/location_scope_service.dart';
+import '../services/visual_inventory_service.dart';
+
+class VisualInventoryScreen extends StatefulWidget {
+  final ClientSession session;
+  final String? focusNodeId;
+
+  const VisualInventoryScreen({
+    super.key,
+    required this.session,
+    this.focusNodeId,
+  });
+
+  @override
+  State<VisualInventoryScreen> createState() => _VisualInventoryScreenState();
+}
+
+class _VisualInventoryScreenState extends State<VisualInventoryScreen>
+    with SingleTickerProviderStateMixin {
+  final _service = VisualInventoryService();
+  late final TabController _tabs;
+
+  String? _locationId;
+  bool _loading = true;
+  String? _error;
+
+  Map<String, dynamic>? _layout;
+  List<Map<String, dynamic>> _nodes = const [];
+  List<Map<String, dynamic>> _balances = const [];
+  List<Map<String, dynamic>> _unassigned = const [];
+  List<Map<String, dynamic>> _stockpiles = const [];
+  List<Map<String, dynamic>> _pickTasks = const [];
+  Map<String, dynamic> _reconciliation = const {};
+
+  String? _selectedNodeId;
+  bool _designerMode = false;
+  String _heatmapMetric = 'capacity_utilization';
+  Map<String, Map<String, dynamic>> _heatmapByNode = const {};
+  bool _heatmapMasked = false;
+
+  static const _heatmapOptions = <(String, String, IconData)>[
+    ('capacity_utilization', 'Capacity %', Icons.pie_chart_outline),
+    ('stock_value', 'Stock Value', Icons.currency_rupee),
+    ('fast_slow_velocity', 'Fast/Slow Velocity', Icons.speed_outlined),
+    ('dead_stock', 'Dead Stock', Icons.hourglass_disabled_outlined),
+    ('expiry_risk', 'Expiry / Stagnation', Icons.event_busy_outlined),
+    ('low_stock_shortage', 'Low Stock Risk', Icons.warning_amber_outlined),
+    ('overstock', 'Overstock', Icons.layers_outlined),
+    ('pick_frequency', 'Pick Frequency', Icons.local_shipping_outlined),
+  ];
+
+  String get _tenantId => widget.session.business.id;
+  bool get _canManage =>
+      widget.session.hasRole('owner') ||
+      widget.session.hasPermission('inventory.manage');
+
+  @override
+  void initState() {
+    super.initState();
+    _tabs = TabController(length: 4, vsync: this);
+    final scoped = LocationScopeService.selectedLocationId.value;
+    _locationId =
+        scoped ??
+        (widget.session.locations.isNotEmpty
+            ? widget.session.locations.first.id
+            : null);
+    _selectedNodeId = widget.focusNodeId;
+    _loadAll();
+  }
+
+  @override
+  void dispose() {
+    _tabs.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadAll() async {
+    final loc = _locationId;
+    if (loc == null) {
+      setState(() {
+        _loading = false;
+        _error = 'No active branch/warehouse location available.';
+      });
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final boot = await _service.bootstrap(
+        tenantId: _tenantId,
+        locationId: loc,
+      );
+      final hm = await _service.heatmap(
+        tenantId: _tenantId,
+        locationId: loc,
+        metric: _heatmapMetric,
+      );
+      if (!mounted) return;
+      final nodes = _mapList(boot['nodes']);
+      final hmMap = <String, Map<String, dynamic>>{};
+      for (final h in _mapList(hm['nodes'])) {
+        final nid = h['node_id']?.toString();
+        if (nid != null) hmMap[nid] = h;
+      }
+      setState(() {
+        _layout = boot['layout'] is Map
+            ? Map<String, dynamic>.from(boot['layout'] as Map)
+            : null;
+        _nodes = nodes;
+        _balances = _mapList(boot['bin_balances']);
+        _unassigned = _mapList(boot['unassigned_stock']);
+        _stockpiles = _mapList(boot['stockpiles']);
+        _pickTasks = _mapList(boot['pick_tasks']);
+        _reconciliation = boot['reconciliation_summary'] is Map
+            ? Map<String, dynamic>.from(boot['reconciliation_summary'] as Map)
+            : const {};
+        _heatmapByNode = hmMap;
+        _heatmapMasked = hm['masked'] == true;
+        if (_selectedNodeId == null && nodes.isNotEmpty) {
+          final firstBin = nodes.cast<Map<String, dynamic>?>().firstWhere(
+            (n) => n?['node_type'] == 'bin',
+            orElse: () => nodes.first,
+          );
+          _selectedNodeId = firstBin?['id']?.toString();
+        }
+        _loading = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _error = e.toString();
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _switchHeatmap(String metric) async {
+    final loc = _locationId;
+    if (loc == null) return;
+    setState(() => _heatmapMetric = metric);
+    try {
+      final hm = await _service.heatmap(
+        tenantId: _tenantId,
+        locationId: loc,
+        metric: metric,
+      );
+      if (!mounted) return;
+      final hmMap = <String, Map<String, dynamic>>{};
+      for (final h in _mapList(hm['nodes'])) {
+        final nid = h['node_id']?.toString();
+        if (nid != null) hmMap[nid] = h;
+      }
+      setState(() {
+        _heatmapByNode = hmMap;
+        _heatmapMasked = hm['masked'] == true;
+      });
+    } catch (_) {}
+  }
+
+  List<Map<String, dynamic>> _mapList(dynamic raw) => (raw as List? ?? const [])
+      .whereType<Map>()
+      .map((e) => Map<String, dynamic>.from(e))
+      .toList(growable: false);
+
+  Color _heatColor(double intensity, String nodeType, ThemeData theme) {
+    if (_heatmapMasked) return theme.colorScheme.surfaceContainerHighest;
+    if (nodeType == 'zone') {
+      return theme.colorScheme.primary.withValues(alpha: 0.06);
+    }
+    if (intensity <= 0.05) return Colors.teal.withValues(alpha: 0.14);
+    if (intensity < 0.45) return Colors.blue.withValues(alpha: 0.18);
+    if (intensity < 0.78) return Colors.amber.withValues(alpha: 0.25);
+    return Colors.redAccent.withValues(alpha: 0.28);
+  }
+
+  IconData _heatIcon(double intensity, String nodeType) {
+    if (nodeType == 'weighbridge') return Icons.scale_outlined;
+    if (nodeType == 'stockpile') return Icons.landscape_outlined;
+    if (intensity >= 0.78) return Icons.priority_high_rounded;
+    if (intensity >= 0.45) return Icons.trending_up_rounded;
+    return Icons.check_circle_outline_rounded;
+  }
+
+  Future<void> _openAddNodeDialog([Map<String, dynamic>? existing]) async {
+    if (_layout == null || _locationId == null || !_canManage) return;
+    final codeCtrl = TextEditingController(
+      text: existing?['code']?.toString() ?? '',
+    );
+    final nameCtrl = TextEditingController(
+      text: existing?['name']?.toString() ?? '',
+    );
+    final barcodeCtrl = TextEditingController(
+      text: existing?['barcode']?.toString() ?? '',
+    );
+    final capCtrl = TextEditingController(
+      text: (existing?['max_capacity_qty'] ?? 100).toString(),
+    );
+    String type = existing?['node_type']?.toString() ?? 'bin';
+    String? parentId = existing?['parent_node_id']?.toString();
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: Text(existing == null ? 'Add Warehouse Node' : 'Edit Node'),
+          content: SizedBox(
+            width: 380,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  initialValue: type,
+                  decoration: const InputDecoration(
+                    labelText: 'Node Type',
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'zone', child: Text('Zone')),
+                    DropdownMenuItem(value: 'aisle', child: Text('Aisle')),
+                    DropdownMenuItem(value: 'rack', child: Text('Rack')),
+                    DropdownMenuItem(value: 'shelf', child: Text('Shelf')),
+                    DropdownMenuItem(value: 'bin', child: Text('Bin')),
+                    DropdownMenuItem(value: 'bay', child: Text('Bay')),
+                    DropdownMenuItem(
+                      value: 'stockpile',
+                      child: Text('Yard Stockpile'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'receiving',
+                      child: Text('Receiving'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'dispatch',
+                      child: Text('Dispatch'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'weighbridge',
+                      child: Text('Weighbridge'),
+                    ),
+                  ],
+                  onChanged: (v) => setS(() => type = v ?? 'bin'),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String?>(
+                  initialValue: parentId,
+                  decoration: const InputDecoration(
+                    labelText: 'Parent Zone/Rack (optional)',
+                    isDense: true,
+                  ),
+                  items: [
+                    const DropdownMenuItem(value: null, child: Text('None')),
+                    for (final n in _nodes.where(
+                      (n) =>
+                          n['id']?.toString() != existing?['id']?.toString() &&
+                          const {
+                            'zone',
+                            'aisle',
+                            'rack',
+                            'shelf',
+                          }.contains(n['node_type']),
+                    ))
+                      DropdownMenuItem(
+                        value: n['id']?.toString(),
+                        child: Text('${n['code']} · ${n['name']}'),
+                      ),
+                  ],
+                  onChanged: (v) => setS(() => parentId = v),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: codeCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Code (e.g. A2-B1)',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Name',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: barcodeCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Barcode / QR Code (unique)',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: capCtrl,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Max Capacity Qty',
+                    isDense: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true && codeCtrl.text.trim().isNotEmpty) {
+      try {
+        await _service.saveNode(
+          tenantId: _tenantId,
+          locationId: _locationId!,
+          layoutId: _layout!['id'].toString(),
+          nodeId: existing?['id']?.toString(),
+          parentNodeId: parentId,
+          nodeType: type,
+          code: codeCtrl.text.trim(),
+          name: nameCtrl.text.trim().isEmpty
+              ? codeCtrl.text.trim()
+              : nameCtrl.text.trim(),
+          barcode: barcodeCtrl.text.trim().isEmpty
+              ? null
+              : barcodeCtrl.text.trim(),
+          posX: (existing?['pos_x'] as num?)?.toDouble() ?? 100,
+          posY: (existing?['pos_y'] as num?)?.toDouble() ?? 100,
+          width: (existing?['width'] as num?)?.toDouble() ??
+              (type == 'zone' ? 320 : 110),
+          height: (existing?['height'] as num?)?.toDouble() ??
+              (type == 'zone' ? 220 : 80),
+          maxCapacityQty: double.tryParse(capCtrl.text.trim()) ?? 100,
+        );
+        await _loadAll();
+      } catch (e) {
+        if (mounted) {
+          ThqNotify.showSnackBar(
+            context,
+            SnackBar(content: Text('Save node failed: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _openPutawayDialog({
+    String? preselectedVariantId,
+    String? preselectedNodeId,
+  }) async {
+    if (_locationId == null || !_canManage) return;
+    final qtyCtrl = TextEditingController(text: '1');
+    final noteCtrl = TextEditingController();
+    String? variantId =
+        preselectedVariantId ??
+        (_unassigned.isNotEmpty
+            ? _unassigned.first['variant_id']?.toString()
+            : null);
+    final binNodes = _nodes
+        .where(
+          (n) => const {'bin', 'bay', 'shelf', 'rack', 'receiving', 'staging'}
+              .contains(n['node_type']),
+        )
+        .toList(growable: false);
+    String? toNodeId =
+        preselectedNodeId ??
+        (binNodes.isNotEmpty ? binNodes.first['id']?.toString() : null);
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: const Text('Assign / Putaway Unassigned Stock'),
+          content: SizedBox(
+            width: 390,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String?>(
+                  initialValue: variantId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Product Variant',
+                    isDense: true,
+                  ),
+                  items: [
+                    for (final u in _unassigned)
+                      DropdownMenuItem(
+                        value: u['variant_id']?.toString(),
+                        child: Text(
+                          '${u['product_name']} (${u['sku']}) — ${u['unassigned_qty']} free',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                  ],
+                  onChanged: (v) => setS(() => variantId = v),
+                ),
+                const SizedBox(height: 10),
+                DropdownButtonFormField<String?>(
+                  initialValue: toNodeId,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'Destination Bin / Bay',
+                    isDense: true,
+                  ),
+                  items: [
+                    for (final n in binNodes)
+                      DropdownMenuItem(
+                        value: n['id']?.toString(),
+                        child: Text('${n['code']} · ${n['name']}'),
+                      ),
+                  ],
+                  onChanged: (v) => setS(() => toNodeId = v),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: qtyCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Quantity',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: noteCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Note (optional)',
+                    isDense: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Putaway'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true && variantId != null && toNodeId != null) {
+      final q = double.tryParse(qtyCtrl.text.trim()) ?? 0;
+      try {
+        await _service.allocateBinStock(
+          tenantId: _tenantId,
+          locationId: _locationId!,
+          variantId: variantId!,
+          quantity: q,
+          movementType: 'putaway',
+          toNodeId: toNodeId,
+          note: noteCtrl.text.trim(),
+          idempotencyKey:
+              'PUTAWAY-${DateTime.now().millisecondsSinceEpoch}-${variantId!.substring(0, 6)}',
+        );
+        await _loadAll();
+      } catch (e) {
+        if (mounted) {
+          ThqNotify.showSnackBar(
+            context,
+            SnackBar(content: Text('Allocation rejected: $e')),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _openStockpileDialog() async {
+    if (_locationId == null || !_canManage) return;
+    final nameCtrl = TextEditingController();
+    final estCtrl = TextEditingController(text: '50');
+    final wbCtrl = TextEditingController();
+    final unitCtrl = TextEditingController(text: 'TON');
+    String method = 'cone_volume';
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setS) => AlertDialog(
+          title: const Text('Add / Survey Material Yard Stockpile'),
+          content: SizedBox(
+            width: 390,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: nameCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Material / Aggregate Name',
+                    isDense: true,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: estCtrl,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        decoration: const InputDecoration(
+                          labelText: 'Estimated Volume Qty',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    SizedBox(
+                      width: 90,
+                      child: TextField(
+                        controller: unitCtrl,
+                        decoration: const InputDecoration(
+                          labelText: 'Unit',
+                          isDense: true,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                DropdownButtonFormField<String>(
+                  initialValue: method,
+                  decoration: const InputDecoration(
+                    labelText: 'Measurement Basis',
+                    isDense: true,
+                  ),
+                  items: const [
+                    DropdownMenuItem(
+                      value: 'cone_volume',
+                      child: Text('Cone Volume Estimate (Estimated)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'truck_tally',
+                      child: Text('Truck Load Tally (Estimated)'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'weighbridge_reconciled',
+                      child: Text('Weighbridge Scale Verified'),
+                    ),
+                  ],
+                  onChanged: (v) => setS(() => method = v ?? 'cone_volume'),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: wbCtrl,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  decoration: const InputDecoration(
+                    labelText: 'Weighbridge Verified Qty (optional)',
+                    isDense: true,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Save Stockpile'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok == true && nameCtrl.text.trim().isNotEmpty) {
+      await _service.saveStockpile(
+        tenantId: _tenantId,
+        locationId: _locationId!,
+        materialName: nameCtrl.text.trim(),
+        unitCode: unitCtrl.text.trim().isEmpty ? 'TON' : unitCtrl.text.trim(),
+        estimatedVolumeQty: double.tryParse(estCtrl.text.trim()) ?? 0,
+        weighbridgeVerifiedQty: double.tryParse(wbCtrl.text.trim()),
+        isEstimated: method != 'weighbridge_reconciled',
+        estimationMethod: method,
+      );
+      await _loadAll();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final selectedNode = _nodes.cast<Map<String, dynamic>?>().firstWhere(
+      (n) => n?['id']?.toString() == _selectedNodeId,
+      orElse: () => null,
+    );
+
+    return Scaffold(
+      body: Column(
+        children: [
+          _buildTopHeader(theme),
+          TabBar(
+            controller: _tabs,
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            tabs: const [
+              Tab(
+                icon: Icon(Icons.map_outlined, size: 16),
+                text: '2D Blueprint & Heatmaps',
+              ),
+              Tab(
+                icon: Icon(Icons.inventory_2_outlined, size: 16),
+                text: 'Bin Ledger & Unassigned',
+              ),
+              Tab(
+                icon: Icon(Icons.qr_code_scanner, size: 16),
+                text: 'Guided Pick & Putaway',
+              ),
+              Tab(
+                icon: Icon(Icons.landscape_outlined, size: 16),
+                text: 'Material Yard Stockpiles',
+              ),
+            ],
+          ),
+          Expanded(
+            child: _loading
+                ? const Center(child: CircularProgressIndicator())
+                : _error != null
+                ? Center(child: Text(_error!))
+                : TabBarView(
+                    controller: _tabs,
+                    children: [
+                      _buildMapTab(theme, selectedNode),
+                      _buildLedgerTab(theme),
+                      _buildPickTab(theme),
+                      _buildStockpilesTab(theme),
+                    ],
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTopHeader(ThemeData theme) {
+    final onHand = _reconciliation['total_on_hand'] ?? 0;
+    final binned = _reconciliation['total_binned'] ?? 0;
+    final unassigned = _reconciliation['unassigned_qty'] ?? 0;
+    final ok = _reconciliation['invariant_satisfied'] != false;
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+      decoration: BoxDecoration(
+        border: Border(bottom: BorderSide(color: theme.dividerColor)),
+        color: theme.colorScheme.surface,
+      ),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.grid_view_rounded, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                'THQ Visual Inventory',
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          if (widget.session.locations.isNotEmpty)
+            SizedBox(
+              width: 210,
+              child: DropdownButtonFormField<String>(
+                initialValue: _locationId,
+                isDense: true,
+                decoration: const InputDecoration(
+                  labelText: 'Warehouse / Branch',
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                ),
+                items: [
+                  for (final loc in widget.session.locations)
+                    DropdownMenuItem(
+                      value: loc.id,
+                      child: Text('${loc.code} · ${loc.name}'),
+                    ),
+                ],
+                onChanged: (v) {
+                  if (v != null && v != _locationId) {
+                    setState(() {
+                      _locationId = v;
+                      _selectedNodeId = null;
+                    });
+                    _loadAll();
+                  }
+                },
+              ),
+            ),
+          Chip(
+            visualDensity: VisualDensity.compact,
+            label: Text('On Hand: $onHand'),
+          ),
+          Chip(
+            visualDensity: VisualDensity.compact,
+            label: Text('In Bins: $binned'),
+          ),
+          Chip(
+            visualDensity: VisualDensity.compact,
+            label: Text('Unassigned: $unassigned'),
+          ),
+          Chip(
+            visualDensity: VisualDensity.compact,
+            avatar: Icon(
+              ok ? Icons.verified_outlined : Icons.warning_amber_rounded,
+              size: 15,
+              color: ok ? Colors.green : Colors.red,
+            ),
+            label: Text(ok ? 'Reconciled <= OnHand' : 'Over-allocated'),
+          ),
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _loadAll,
+            icon: const Icon(Icons.refresh, size: 18),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMapTab(ThemeData theme, Map<String, dynamic>? selectedNode) {
+    final cw = (_layout?['canvas_width'] as num?)?.toDouble() ?? 1200;
+    final ch = (_layout?['canvas_height'] as num?)?.toDouble() ?? 760;
+
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final opt in _heatmapOptions)
+                      ChoiceChip(
+                        avatar: Icon(opt.$3, size: 14),
+                        label: Text(
+                          opt.$2,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        selected: _heatmapMetric == opt.$1,
+                        onSelected: (_) => _switchHeatmap(opt.$1),
+                      ),
+                    if (_heatmapMasked)
+                      const Chip(
+                        visualDensity: VisualDensity.compact,
+                        avatar: Icon(Icons.lock_outline, size: 14),
+                        label: Text(
+                          'Cost Metric Masked by Role',
+                          style: TextStyle(fontSize: 11),
+                        ),
+                      ),
+                    if (_canManage) ...[
+                      FilterChip(
+                        avatar: const Icon(Icons.edit_location_alt, size: 14),
+                        label: const Text('Designer Mode'),
+                        selected: _designerMode,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (v) => setState(() => _designerMode = v),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: () => _openAddNodeDialog(),
+                        icon: const Icon(Icons.add, size: 15),
+                        label: const Text('Add Node'),
+                      ),
+                      FilledButton.icon(
+                        onPressed: _unassigned.isEmpty
+                            ? null
+                            : () => _openPutawayDialog(
+                                preselectedNodeId: _selectedNodeId,
+                              ),
+                        icon: const Icon(Icons.move_to_inbox_outlined, size: 15),
+                        label: const Text('Assign Stock'),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: theme.dividerColor),
+                    borderRadius: BorderRadius.circular(12),
+                    color: theme.colorScheme.surfaceContainerLowest,
+                  ),
+                  child: InteractiveViewer(
+                    boundaryMargin: const EdgeInsets.all(60),
+                    minScale: 0.4,
+                    maxScale: 2.2,
+                    child: SizedBox(
+                      width: cw,
+                      height: ch,
+                      child: Stack(
+                        children: [
+                          for (final node in _nodes)
+                            _buildCanvasNode(theme, node),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: 310,
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: theme.dividerColor)),
+            color: theme.colorScheme.surface,
+          ),
+          child: selectedNode == null
+              ? const Center(child: Text('Select a bin, rack, or zone on map'))
+              : _buildInspector(theme, selectedNode),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCanvasNode(ThemeData theme, Map<String, dynamic> node) {
+    final nid = node['id']?.toString() ?? '';
+    final type = node['node_type']?.toString() ?? 'bin';
+    final selected = nid == _selectedNodeId;
+    final x = (node['pos_x'] as num?)?.toDouble() ?? 40;
+    final y = (node['pos_y'] as num?)?.toDouble() ?? 40;
+    final w = (node['width'] as num?)?.toDouble() ?? 100;
+    final h = (node['height'] as num?)?.toDouble() ?? 70;
+    final hm = _heatmapByNode[nid];
+    final intensity = (hm?['intensity_0_1'] as num?)?.toDouble() ?? 0.0;
+    final rawVal = hm?['raw_value'];
+
+    return Positioned(
+      left: x,
+      top: y,
+      width: w,
+      height: h,
+      child: GestureDetector(
+        onTap: () => setState(() => _selectedNodeId = nid),
+        onPanEnd: !_designerMode || !_canManage
+            ? null
+            : (d) async {
+                final newX = (x + d.velocity.pixelsPerSecond.dx * 0.04)
+                    .clamp(0.0, 1100.0);
+                final newY = (y + d.velocity.pixelsPerSecond.dy * 0.04)
+                    .clamp(0.0, 680.0);
+                await _service.saveNode(
+                  tenantId: _tenantId,
+                  locationId: _locationId!,
+                  layoutId: _layout!['id'].toString(),
+                  nodeId: nid,
+                  nodeType: type,
+                  code: node['code']?.toString() ?? '',
+                  name: node['name']?.toString() ?? '',
+                  barcode: node['barcode']?.toString(),
+                  posX: newX,
+                  posY: newY,
+                  width: w,
+                  height: h,
+                  maxCapacityQty:
+                      (node['max_capacity_qty'] as num?)?.toDouble() ?? 100,
+                );
+                await _loadAll();
+              },
+        child: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: _heatColor(intensity, type, theme),
+            borderRadius: BorderRadius.circular(type == 'stockpile' ? 28 : 8),
+            border: Border.all(
+              color: selected ? theme.colorScheme.primary : theme.dividerColor,
+              width: selected ? 2.4 : 1.1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(_heatIcon(intensity, type), size: 13),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      node['code']?.toString() ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (type != 'zone') ...[
+                Text(
+                  node['name']?.toString() ?? '',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 10),
+                ),
+                const Spacer(),
+                Text(
+                  rawVal == null
+                      ? 'Qty ${node['current_qty'] ?? 0}'
+                      : '${node['current_qty'] ?? 0} • HM: $rawVal',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInspector(ThemeData theme, Map<String, dynamic> node) {
+    final nid = node['id']?.toString() ?? '';
+    final binItems = _balances
+        .where((b) => b['node_id']?.toString() == nid)
+        .toList(growable: false);
+
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                '${node['code']} · ${node['name']}',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (_canManage)
+              IconButton(
+                tooltip: 'Edit Node',
+                onPressed: () => _openAddNodeDialog(node),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+              ),
+          ],
+        ),
+        Text(
+          'Type: ${node['node_type']} • Barcode: ${node['barcode'] ?? 'None'}',
+          style: theme.textTheme.bodySmall,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          'Capacity: ${node['current_qty'] ?? 0} / ${node['max_capacity_qty'] ?? 0} ${node['capacity_unit'] ?? ''}',
+          style: theme.textTheme.bodySmall,
+        ),
+        const Divider(height: 20),
+        Text(
+          'Stock in This Location (${binItems.length})',
+          style: theme.textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        if (binItems.isEmpty)
+          const Text('No stock currently allocated to this node.')
+        else
+          for (final item in binItems)
+            Card(
+              margin: const EdgeInsets.only(bottom: 8),
+              child: ListTile(
+                dense: true,
+                title: Text('${item['product_name']} (${item['sku']})'),
+                subtitle: Text(
+                  'Bin Qty: ${item['quantity']} • On-Hand: ${item['on_hand_qty']}'
+                  '${item['stock_value'] != null ? ' • ₹${item['stock_value']}' : ''}',
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _buildLedgerTab(ThemeData theme) {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Text(
+          'Unassigned Location Stock (${_unassigned.length})',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        if (_unassigned.isEmpty)
+          const Text('All location stock is reconciled into bins.')
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              columns: const [
+                DataColumn(label: Text('SKU')),
+                DataColumn(label: Text('Product')),
+                DataColumn(label: Text('On Hand')),
+                DataColumn(label: Text('In Bins')),
+                DataColumn(label: Text('Unassigned')),
+                DataColumn(label: Text('Action')),
+              ],
+              rows: [
+                for (final u in _unassigned)
+                  DataRow(
+                    cells: [
+                      DataCell(Text(u['sku']?.toString() ?? '')),
+                      DataCell(
+                        Text('${u['product_name']} · ${u['variant_name']}'),
+                      ),
+                      DataCell(Text('${u['on_hand_qty']}')),
+                      DataCell(Text('${u['binned_qty']}')),
+                      DataCell(Text('${u['unassigned_qty']}')),
+                      DataCell(
+                        _canManage
+                            ? TextButton(
+                                onPressed: () => _openPutawayDialog(
+                                  preselectedVariantId: u['variant_id']
+                                      ?.toString(),
+                                ),
+                                child: const Text('Assign Bin'),
+                              )
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        const Divider(height: 28),
+        Text(
+          'Allocated Bin Balances (${_balances.length})',
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 6),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columns: const [
+              DataColumn(label: Text('Bin Code')),
+              DataColumn(label: Text('SKU')),
+              DataColumn(label: Text('Product')),
+              DataColumn(label: Text('Bin Qty')),
+              DataColumn(label: Text('Location On Hand')),
+            ],
+            rows: [
+              for (final b in _balances)
+                DataRow(
+                  cells: [
+                    DataCell(Text(b['node_code']?.toString() ?? '')),
+                    DataCell(Text(b['sku']?.toString() ?? '')),
+                    DataCell(Text('${b['product_name']}')),
+                    DataCell(Text('${b['quantity']}')),
+                    DataCell(Text('${b['on_hand_qty']}')),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPickTab(ThemeData theme) {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        if (_pickTasks.isEmpty)
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('No active pick or putaway tasks in this location.'),
+            ),
+          )
+        else
+          for (final task in _pickTasks)
+            Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '${task['task_number']} (${task['task_type']}) • ${task['status']}',
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 8),
+                    for (final line in _mapList(task['lines']))
+                      ListTile(
+                        dense: true,
+                        title: Text(
+                          '${line['product_name']} (${line['sku']})',
+                        ),
+                        subtitle: Text(
+                          'From ${line['source_node_code'] ?? 'Receiving'} → ${line['target_node_code'] ?? 'Dispatch'} • ${line['completed_qty']}/${line['requested_qty']}',
+                        ),
+                        trailing: line['status'] == 'completed'
+                            ? const Chip(label: Text('Done'))
+                            : _canManage
+                            ? FilledButton(
+                                onPressed: () async {
+                                  final req =
+                                      ((line['requested_qty'] as num?) ?? 1)
+                                          .toDouble() -
+                                      ((line['completed_qty'] as num?) ?? 0)
+                                          .toDouble();
+                                  if (req <= 0) return;
+                                  await _service.confirmPickLine(
+                                    tenantId: _tenantId,
+                                    lineId: line['id'].toString(),
+                                    qty: req,
+                                    idempotencyKey:
+                                        'PICK-${line['id']}-${DateTime.now().millisecondsSinceEpoch}',
+                                  );
+                                  await _loadAll();
+                                },
+                                child: const Text('Confirm'),
+                              )
+                            : null,
+                      ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+
+  Widget _buildStockpilesTab(ThemeData theme) {
+    return ListView(
+      padding: const EdgeInsets.all(14),
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Material Yard Stockpiles — Weighbridge vs Volumetric Estimates',
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            if (_canManage)
+              FilledButton.icon(
+                onPressed: _openStockpileDialog,
+                icon: const Icon(Icons.add, size: 16),
+                label: const Text('Add Stockpile Survey'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (_stockpiles.isEmpty)
+          const Text('No yard stockpiles surveyed yet for this branch.')
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final s in _stockpiles)
+                SizedBox(
+                  width: 310,
+                  child: Card(
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              const Icon(Icons.landscape_outlined, size: 18),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(
+                                  s['material_name']?.toString() ?? '',
+                                  style: theme.textTheme.titleSmall,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 6),
+                          Chip(
+                            visualDensity: VisualDensity.compact,
+                            label: Text(
+                              s['is_estimated'] == true
+                                  ? 'VOLUMETRIC ESTIMATE (${s['estimation_method']})'
+                                  : 'WEIGHBRIDGE VERIFIED',
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Estimated Qty: ${s['estimated_volume_qty']} ${s['unit_code']}',
+                          ),
+                          if (s['weighbridge_verified_qty'] != null)
+                            Text(
+                              'Weighbridge Verified: ${s['weighbridge_verified_qty']} ${s['unit_code']}',
+                            ),
+                          if ((s['notes']?.toString() ?? '').isNotEmpty)
+                            Text(
+                              s['notes'].toString(),
+                              style: theme.textTheme.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
+}

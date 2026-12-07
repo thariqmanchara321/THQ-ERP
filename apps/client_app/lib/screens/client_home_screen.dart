@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'staff_screen.dart';
@@ -35,7 +36,7 @@ import 'dashboard_screen.dart';
 import 'error_logs_screen.dart';
 import 'expenses_screen.dart';
 import 'advanced_expense_report_screen.dart';
-import 'global_search_screen.dart';
+import '../widgets/thq_universal_command_modal.dart';
 import 'workshop_screen.dart';
 import 'industry_workspace_screen.dart';
 import 'inventory_products_screen.dart';
@@ -56,6 +57,7 @@ import 'stock_transfers_screen.dart';
 import 'tasks_screen.dart';
 import 'notifications_screen.dart';
 import 'operations_intelligence_screen.dart';
+import 'visual_inventory_screen.dart';
 import 'restaurant_screen.dart';
 import 'sales_screen.dart';
 import 'suppliers_screen.dart';
@@ -223,6 +225,22 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
               'Universal barcode scanning, product lookup, bulk scanning & scan session history',
           category: 'Inventory',
           sortOrder: 22,
+        ),
+      );
+    }
+
+    if ((_session.modules.any((m) => m.key == 'inventory') ||
+            _session.hasPermission('inventory.view') ||
+            _session.hasPermission('inventory.manage')) &&
+        !modules.any((module) => module.key == 'visual_inventory')) {
+      modules.add(
+        const ClientModule(
+          key: 'visual_inventory',
+          name: 'Visual Inventory',
+          description:
+              'Interactive 2D warehouse map, bins, heatmaps, guided picking & yard stockpiles',
+          category: 'Inventory',
+          sortOrder: 23,
         ),
       );
     }
@@ -552,11 +570,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   }
 
   void _openSearch([String query = '']) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            GlobalSearchScreen(session: _session, initialQuery: query.trim()),
-      ),
+    ThqUniversalCommandModal.show(
+      context,
+      session: _session,
+      initialQuery: query.trim(),
+      contextModule: _selectedModuleKey,
+      onNavigateInShell: _navigateToModule,
     );
   }
 
@@ -582,6 +601,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     'audit_center' => Icons.policy_outlined,
     'reports' => Icons.insights_outlined,
     'smart_inventory' => Icons.qr_code_scanner,
+    'visual_inventory' => Icons.grid_view_rounded,
     'barcode' => Icons.qr_code_scanner_outlined,
     'warranty' => Icons.verified_user_outlined,
     'vehicle_compatibility' => Icons.directions_car_outlined,
@@ -681,9 +701,18 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     );
     final sidebarBackground = profile.sidebar;
 
-    return Scaffold(
-      backgroundColor: workspaceBackground,
-      body: Row(
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+            _openSearch(),
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+            _openSearch(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: workspaceBackground,
+          body: Row(
         children: [
           AnimatedContainer(
             width: width,
@@ -827,6 +856,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
@@ -1201,6 +1232,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     'operations_intelligence' ||
     'inventory' ||
     'smart_inventory' ||
+    'visual_inventory' ||
     'inventory_reports' ||
     'warranty' ||
     'suppliers' ||
@@ -1816,11 +1848,16 @@ class _ModulePage extends StatelessWidget {
       'operations_intelligence' => OperationsIntelligenceScreen(
         session: session,
         initialTab: initialTab,
+        initialArgs: args,
       ),
       'inventory' => InventoryProductsScreen(session: session),
       'smart_inventory' => SmartInventoryWorkspaceScreen(
         session: session,
         initialTab: initialTab ?? 0,
+      ),
+      'visual_inventory' => VisualInventoryScreen(
+        session: session,
+        focusNodeId: args is Map ? args['focusNodeId']?.toString() : null,
       ),
       'inventory_reports' => ReportsCenterV500Screen(
         session: session,

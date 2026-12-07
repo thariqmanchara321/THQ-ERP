@@ -7,6 +7,8 @@ import '../models/client_session.dart';
 import '../services/client_navigation_scope.dart';
 import '../services/location_scope_service.dart';
 import '../services/operations_intelligence_service.dart';
+import '../widgets/intelligence/thq_brain_v2_panels.dart';
+import '../widgets/intelligence/thq_business_dna_explorer.dart';
 
 /// Supported intelligence demand & review period windows.
 enum IntelligencePeriod {
@@ -150,12 +152,14 @@ class _IntelligenceSectionItem {
 class OperationsIntelligenceScreen extends StatefulWidget {
   final ClientSession session;
   final int? initialTab;
+  final dynamic initialArgs;
   final OperationsIntelligenceService? service;
 
   const OperationsIntelligenceScreen({
     super.key,
     required this.session,
     this.initialTab,
+    this.initialArgs,
     this.service,
   });
 
@@ -292,8 +296,17 @@ class _OperationsIntelligenceScreenState
   @override
   void initState() {
     super.initState();
-    final tabCount = 13;
-    final initial = (widget.initialTab ?? 0).clamp(0, tabCount - 1);
+    final tabCount = 15;
+    var requested = widget.initialTab;
+    if (requested == null && widget.initialArgs is Map) {
+      final view = widget.initialArgs['initialView']?.toString();
+      if (view == 'business_dna') {
+        requested = 14;
+      } else if (view == 'brain_v2') {
+        requested = 13;
+      }
+    }
+    final initial = (requested ?? 0).clamp(0, tabCount - 1);
     _tabs = TabController(length: tabCount, vsync: this, initialIndex: initial);
     _tabs.addListener(() {
       if (mounted) setState(() {});
@@ -1203,6 +1216,18 @@ class _OperationsIntelligenceScreenState
       icon: Icons.shield_outlined,
       isLoading: () => _actionCentreState.loading || _isScanning,
     ),
+    _IntelligenceSectionItem(
+      index: 13,
+      title: 'Business Brain v2: Radar, Planner & Actions',
+      icon: Icons.psychology_outlined,
+      isLoading: () => false,
+    ),
+    _IntelligenceSectionItem(
+      index: 14,
+      title: 'Business DNA & Data Detective',
+      icon: Icons.hub_outlined,
+      isLoading: () => false,
+    ),
   ];
 
   Widget _buildSectionDropdown(BuildContext context) {
@@ -1578,6 +1603,25 @@ class _OperationsIntelligenceScreenState
               _workforceIntelligenceTab(),
               _predictiveIntelligenceTab(),
               _actionCentreTab(),
+              ThqBrainV2Panels(
+                session: widget.session,
+                service: _service,
+                locationId: _locationId,
+              ),
+              ThqBusinessDnaExplorer(
+                session: widget.session,
+                service: _service,
+                locationId: _locationId,
+                initialEntityType: widget.initialArgs is Map
+                    ? widget.initialArgs['entityType']?.toString()
+                    : null,
+                initialEntityId: widget.initialArgs is Map
+                    ? widget.initialArgs['entityId']?.toString()
+                    : null,
+                initialEntityTitle: widget.initialArgs is Map
+                    ? widget.initialArgs['entityTitle']?.toString()
+                    : null,
+              ),
             ],
           ),
         ),

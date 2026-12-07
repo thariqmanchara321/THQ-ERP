@@ -217,6 +217,35 @@ class _AdminDashboardV600State extends State<AdminDashboardV600> {
           },
         ),
         actions: [
+          IconButton(
+            tooltip: 'Quick Jump',
+            onPressed: () async {
+              final chosen = await showDialog<String>(
+                context: context,
+                builder: (ctx) => SimpleDialog(
+                  title: const Text('Quick Jump Workspace'),
+                  children: [
+                    for (final item in const [
+                      ('businesses', 'Businesses Directory'),
+                      ('modules', 'Modules Governance'),
+                      ('menu', 'Menu Builder'),
+                      ('design', 'UI Design Studio'),
+                      ('subscriptions', 'Subscription Plans'),
+                      ('transactions', 'Transaction Control'),
+                      ('settings', 'Platform Settings'),
+                      ('support', 'Platform Support'),
+                    ])
+                      SimpleDialogOption(
+                        onPressed: () => Navigator.pop(ctx, item.$1),
+                        child: Text(item.$2),
+                      ),
+                  ],
+                ),
+              );
+              if (chosen != null && mounted) _openDestination(chosen);
+            },
+            icon: const Icon(Icons.manage_search_outlined),
+          ),
           const ThqAppearanceButton(),
           const ThqMotionButton(),
           IconButton(
