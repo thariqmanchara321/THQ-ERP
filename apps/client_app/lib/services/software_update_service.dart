@@ -134,6 +134,15 @@ class SoftwareUpdateService {
     if (_initialized) return;
     _initialized = true;
 
+    if (kIsWeb) {
+      stateNotifier.value = state.copyWith(
+        status: UpdateStatus.upToDate,
+        lastCheckedAt: DateTime.now(),
+        clearError: true,
+      );
+      return;
+    }
+
     // 1. Load persisted timestamps
     DateTime? lastChecked;
     DateTime? lastSuccess;
@@ -154,7 +163,7 @@ class SoftwareUpdateService {
     );
 
     // 2. Post-update verification via WindowsUpdateCoordinator
-    if (Platform.isWindows) {
+    if (!kIsWeb && Platform.isWindows) {
       await _verifyPendingUpdateSession(tenantId: tenantId, deviceId: deviceId);
     }
 
@@ -320,6 +329,15 @@ class SoftwareUpdateService {
     String? locationId,
     bool silent = false,
   }) async {
+    if (kIsWeb) {
+      stateNotifier.value = state.copyWith(
+        status: UpdateStatus.upToDate,
+        lastCheckedAt: DateTime.now(),
+        clearError: true,
+      );
+      return null;
+    }
+
     if (state.status == UpdateStatus.downloading ||
         state.status == UpdateStatus.installing ||
         state.status == UpdateStatus.waitingForSafeShutdown) {
@@ -337,7 +355,7 @@ class SoftwareUpdateService {
     unawaited(_flushOfflineTelemetryQueue());
 
     try {
-      final platform = Platform.operatingSystem;
+      final platform = kIsWeb ? 'web' : Platform.operatingSystem;
       final currentVersion = ThqReleaseContract.appVersion;
       final currentBuild = ThqReleaseContract.buildNumber;
 
@@ -420,6 +438,14 @@ class SoftwareUpdateService {
     String? deviceId,
     String? tenantId,
   }) async {
+    if (kIsWeb) {
+      stateNotifier.value = state.copyWith(
+        status: UpdateStatus.upToDate,
+        errorMessage: 'Web browser edition updates automatically on page reload.',
+      );
+      return null;
+    }
+
     final rel = releaseToDownload ?? state.release;
     if (rel == null || rel.downloadUrl == null || rel.downloadUrl!.isEmpty) {
       stateNotifier.value = state.copyWith(
@@ -552,6 +578,8 @@ class SoftwareUpdateService {
     String? deviceId,
     String? tenantId,
   }) async {
+    if (kIsWeb) return false;
+
     final readiness = ErpUpdateReadinessService();
     if (!readiness.isSafeToUpdate) {
       stateNotifier.value = state.copyWith(
@@ -589,7 +617,7 @@ class SoftwareUpdateService {
     );
 
     try {
-      if (Platform.isWindows) {
+      if (!kIsWeb && Platform.isWindows) {
         await WindowsUpdateCoordinator.initiateUpdate(
           appKey: 'client',
           currentVersion: ThqReleaseContract.appVersion,
@@ -640,6 +668,8 @@ class SoftwareUpdateService {
     String? locationId,
   }) async {
     // 1. Check readiness
+    if (kIsWeb) return false;
+
     final readiness = ErpUpdateReadinessService();
     if (!readiness.isSafeToUpdate) {
       stateNotifier.value = state.copyWith(
@@ -749,7 +779,7 @@ class SoftwareUpdateService {
   }) async {
     final payload = <String, dynamic>{
       'p_app_key': 'client',
-      'p_platform': Platform.operatingSystem,
+      'p_platform': kIsWeb ? 'web' : Platform.operatingSystem,
       'p_device_id': deviceId,
       'p_tenant_id': tenantId,
       'p_from_version': ThqReleaseContract.appVersion,

@@ -289,4 +289,17 @@ class LocationDeviceService {
       params: {'p_tenant_id': tenantId, 'p_device_id': deviceId},
     );
   }
+
+  Future<Map<String, dynamic>> attendanceKiosks({
+    required String tenantId,
+    required String action,
+    Map<String, dynamic> data = const {},
+  }) async {
+    final result = await _supabase.rpc(
+      'platform_attendance_kiosks_v840',
+      params: {'p_tenant_id': tenantId, 'p_action': action, 'p_data': data},
+    );
+    if (result is! Map) throw Exception('Unexpected kiosk response.');
+    return Map<String, dynamic>.from(result);
+  }
 }

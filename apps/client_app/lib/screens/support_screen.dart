@@ -1,4 +1,5 @@
 import 'package:erp_core/erp_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:thq_ui/thq_ui.dart';
@@ -485,12 +486,16 @@ class _SupportScreenState extends State<SupportScreen> {
                 children: [
                   Icon(Icons.verified_rounded, size: 16, color: Colors.teal.shade700),
                   const SizedBox(width: 8),
-                  const Text(
-                    'GitHub Auto-Update Verified — New Build',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.teal,
+                  const Flexible(
+                    child: Text(
+                      kIsWeb
+                          ? 'Web Browser Edition — Updates Automatically on Reload'
+                          : 'GitHub Auto-Update Verified — New Build',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.teal,
+                      ),
                     ),
                   ),
                 ],
@@ -697,22 +702,23 @@ class _SupportScreenState extends State<SupportScreen> {
                 ],
               ),
             ],
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: isBusy
-                      ? null
-                      : () => _updateService.checkForUpdate(
-                            tenantId: widget.session.business.id,
-                            deviceId: widget.session.device?.deviceId,
-                            locationId: widget.session.device?.locationId,
-                          ),
-                  icon: const Icon(Icons.refresh_rounded, size: 16),
-                  label: const Text('Check for Updates'),
-                ),
+            if (!kIsWeb) ...[
+              const SizedBox(height: 14),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: isBusy
+                        ? null
+                        : () => _updateService.checkForUpdate(
+                              tenantId: widget.session.business.id,
+                              deviceId: widget.session.device?.deviceId,
+                              locationId: widget.session.device?.locationId,
+                            ),
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: const Text('Check for Updates'),
+                  ),
                 if (updateState.status == UpdateStatus.available && !updateState.status.canInstall)
                   FilledButton.icon(
                     onPressed: () => _updateService.downloadRelease(
@@ -757,14 +763,15 @@ class _SupportScreenState extends State<SupportScreen> {
                     icon: const Icon(Icons.bug_report_outlined, size: 16),
                     label: const Text('View Error Details'),
                   ),
-                  OutlinedButton.icon(
-                    onPressed: () => _copyDiagnosticReport(context),
-                    icon: const Icon(Icons.copy_rounded, size: 16),
-                    label: const Text('Copy Diagnostic Report'),
-                  ),
+                    OutlinedButton.icon(
+                      onPressed: () => _copyDiagnosticReport(context),
+                      icon: const Icon(Icons.copy_rounded, size: 16),
+                      label: const Text('Copy Diagnostic Report'),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
+            ],
           ],
         ),
       ),

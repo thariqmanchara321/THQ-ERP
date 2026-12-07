@@ -1,12 +1,16 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'staff_screen.dart';
+import 'attendance/attendance_screen.dart';
 import 'package:thq_ui/thq_ui.dart';
 import 'package:erp_core/erp_core.dart';
 
 import '../models/client_session.dart';
+import '../services/browser_route_helper.dart';
 import '../features/gst/gst_v520_entry_screen.dart';
 import '../features/audit_intelligence/audit_intelligence_screen.dart';
 import '../models/app_menu_node.dart';
@@ -32,7 +36,7 @@ import 'dashboard_screen.dart';
 import 'error_logs_screen.dart';
 import 'expenses_screen.dart';
 import 'advanced_expense_report_screen.dart';
-import 'global_search_screen.dart';
+import '../widgets/thq_universal_command_modal.dart';
 import 'workshop_screen.dart';
 import 'industry_workspace_screen.dart';
 import 'inventory_products_screen.dart';
@@ -53,6 +57,7 @@ import 'stock_transfers_screen.dart';
 import 'tasks_screen.dart';
 import 'notifications_screen.dart';
 import 'operations_intelligence_screen.dart';
+import 'visual_inventory_screen.dart';
 import 'restaurant_screen.dart';
 import 'sales_screen.dart';
 import 'suppliers_screen.dart';
@@ -91,6 +96,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   Timer? _syncWarmupTimer;
   Timer? _syncTimer;
   Timer? _menuSearchTimer;
+  StreamSubscription<AuthState>? _authSub;
+  bool _signingOut = false;
   bool _syncCheckBusy = false;
   ThqSyncVersions? _syncVersions;
   bool _updatesAvailable = false;
@@ -124,6 +131,9 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       _moduleArgs = args;
       _contentGeneration++;
     });
+    if (match != null) {
+      BrowserRouteHelper.syncBrowserUrl(match.key, tabIndex: tabIndex);
+    }
   }
 
   void _rebuildSessionCaches() {
@@ -219,6 +229,22 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       );
     }
 
+    if ((_session.modules.any((m) => m.key == 'inventory') ||
+            _session.hasPermission('inventory.view') ||
+            _session.hasPermission('inventory.manage')) &&
+        !modules.any((module) => module.key == 'visual_inventory')) {
+      modules.add(
+        const ClientModule(
+          key: 'visual_inventory',
+          name: 'Visual Inventory',
+          description:
+              'Interactive 2D warehouse map, bins, heatmaps, guided picking & yard stockpiles',
+          category: 'Inventory',
+          sortOrder: 23,
+        ),
+      );
+    }
+
     modules.sort((a, b) {
       final byOrder = a.sortOrder.compareTo(b.sortOrder);
       return byOrder != 0 ? byOrder : a.name.compareTo(b.name);
@@ -275,7 +301,32 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     _startSyncMonitor();
     final modules = _modules;
     if (modules.isNotEmpty) {
-      _selectedModuleKey = _preferredLandingModuleKey(modules);
+      final routeTarget = BrowserRouteHelper.consumeOrParseInitialRoute();
+      final requested = routeTarget.moduleKey;
+      final deepMatch = requested != null
+          ? modules.cast<ClientModule?>().firstWhere(
+              (m) => m?.key.toLowerCase() == requested,
+              orElse: () => null,
+            )
+          : null;
+      _selectedModuleKey = deepMatch?.key ?? _preferredLandingModuleKey(modules);
+      _moduleInitialTab = deepMatch != null ? routeTarget.tabIndex : null;
+      BrowserRouteHelper.syncBrowserUrl(
+        _selectedModuleKey!,
+        tabIndex: _moduleInitialTab,
+      );
+    }
+    try {
+      _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+        if (data.event == AuthChangeEvent.signedOut && !_signingOut && mounted) {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const ClientLoginScreen()),
+            (_) => false,
+          );
+        }
+      });
+    } catch (_) {
+      // Safe no-op in widget tests without Supabase.initialize().
     }
     try {
       ThqDeviceAppearanceStore()
@@ -491,6 +542,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _syncWarmupTimer?.cancel();
     _syncTimer?.cancel();
     _menuSearchTimer?.cancel();
@@ -508,6 +560,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   }
 
   Future<void> _logout() async {
+    _signingOut = true;
     await _authService.signOut();
     if (!mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
@@ -517,16 +570,18 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   }
 
   void _openSearch([String query = '']) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) =>
-            GlobalSearchScreen(session: _session, initialQuery: query.trim()),
-      ),
+    ThqUniversalCommandModal.show(
+      context,
+      session: _session,
+      initialQuery: query.trim(),
+      contextModule: _selectedModuleKey,
+      onNavigateInShell: _navigateToModule,
     );
   }
 
   IconData _moduleIcon(String key) => switch (key) {
     'staff' => Icons.badge_outlined,
+    'attendance' => Icons.fingerprint_rounded,
     'dashboard' => Icons.space_dashboard_outlined,
     'aggregate_yard' => Icons.landscape_outlined,
     'operations_intelligence' => Icons.monitor_heart_outlined,
@@ -546,6 +601,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     'audit_center' => Icons.policy_outlined,
     'reports' => Icons.insights_outlined,
     'smart_inventory' => Icons.qr_code_scanner,
+    'visual_inventory' => Icons.grid_view_rounded,
     'barcode' => Icons.qr_code_scanner_outlined,
     'warranty' => Icons.verified_user_outlined,
     'vehicle_compatibility' => Icons.directions_car_outlined,
@@ -645,9 +701,18 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     );
     final sidebarBackground = profile.sidebar;
 
-    return Scaffold(
-      backgroundColor: workspaceBackground,
-      body: Row(
+    return CallbackShortcuts(
+      bindings: <ShortcutActivator, VoidCallback>{
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () =>
+            _openSearch(),
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () =>
+            _openSearch(),
+      },
+      child: Focus(
+        autofocus: true,
+        child: Scaffold(
+          backgroundColor: workspaceBackground,
+          body: Row(
         children: [
           AnimatedContainer(
             width: width,
@@ -791,6 +856,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
             ),
           ),
         ],
+      ),
+        ),
       ),
     );
   }
@@ -1160,10 +1227,12 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
   bool _isRoutableClientModule(String key) => switch (key) {
     'dashboard' ||
     'staff' ||
+    'attendance' ||
     'aggregate_yard' ||
     'operations_intelligence' ||
     'inventory' ||
     'smart_inventory' ||
+    'visual_inventory' ||
     'inventory_reports' ||
     'warranty' ||
     'suppliers' ||
@@ -1779,11 +1848,16 @@ class _ModulePage extends StatelessWidget {
       'operations_intelligence' => OperationsIntelligenceScreen(
         session: session,
         initialTab: initialTab,
+        initialArgs: args,
       ),
       'inventory' => InventoryProductsScreen(session: session),
       'smart_inventory' => SmartInventoryWorkspaceScreen(
         session: session,
         initialTab: initialTab ?? 0,
+      ),
+      'visual_inventory' => VisualInventoryScreen(
+        session: session,
+        focusNodeId: args is Map ? args['focusNodeId']?.toString() : null,
       ),
       'inventory_reports' => ReportsCenterV500Screen(
         session: session,
@@ -1801,6 +1875,10 @@ class _ModulePage extends StatelessWidget {
       'customers' => CustomersScreen(session: session),
       'sales' => SalesScreen(session: session, startInCreate: true),
       'staff' => StaffScreen(session: session),
+      'attendance' => AttendanceScreen(
+        session: session,
+        initialTab: initialTab ?? 0,
+      ),
       'sales_details' => SalesScreen(
         session: session,
         historyOnly: true,

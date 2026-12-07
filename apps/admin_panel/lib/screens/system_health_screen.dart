@@ -30,7 +30,8 @@ class _SystemHealthScreenState extends State<SystemHealthScreen> {
     final summary = await _service.summary(widget.tenantId);
     final issues = await _service.scan(widget.tenantId);
     final connectivity = await _service.connectivity(widget.tenantId);
-    return _HealthData(summary, issues, connectivity);
+    final outbox = await _service.outboxHealth(widget.tenantId);
+    return _HealthData(summary, issues, connectivity, outbox);
   }
 
   void _refresh() => setState(() => _future = _load());
@@ -194,6 +195,65 @@ class _SystemHealthScreenState extends State<SystemHealthScreen> {
                   ),
                 ),
                 const SizedBox(height: 5),
+                if (data.outbox.isNotEmpty) ...[
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 9,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: scheme.surface,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: scheme.outlineVariant),
+                    ),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        const Icon(Icons.sync_alt_rounded, size: 15),
+                        Text(
+                          'Outbox: pending ${(data.outbox['counts'] is Map ? data.outbox['counts']['pending'] : 0) ?? 0} • failed ${(data.outbox['counts'] is Map ? data.outbox['counts']['failed'] : 0) ?? 0} • DLQ ${(data.outbox['counts'] is Map ? data.outbox['counts']['dead_letter'] : 0) ?? 0}',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        for (final f in ((data.outbox['freshness'] as List?) ??
+                                const [])
+                            .whereType<Map>())
+                          Chip(
+                            visualDensity: VisualDensity.compact,
+                            label: Text(
+                              '${f['model_key']}: ${f['freshness_status']}',
+                              style: const TextStyle(fontSize: 10),
+                            ),
+                          ),
+                        TextButton(
+                          onPressed: () async {
+                            await _service.processOutbox(widget.tenantId);
+                            _refresh();
+                          },
+                          child: const Text(
+                            'Process Queue',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () async {
+                            await _service.retryDeadLetter(widget.tenantId);
+                            _refresh();
+                          },
+                          child: const Text(
+                            'Retry DLQ',
+                            style: TextStyle(fontSize: 11),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 5),
+                ],
                 Expanded(
                   child: data.issues.isEmpty
                       ? Container(
@@ -343,5 +403,11 @@ class _HealthData {
   final Map<String, dynamic> summary;
   final List<Map<String, dynamic>> issues;
   final Map<String, dynamic> connectivity;
-  const _HealthData(this.summary, this.issues, this.connectivity);
+  final Map<String, dynamic> outbox;
+  const _HealthData(
+    this.summary,
+    this.issues,
+    this.connectivity,
+    this.outbox,
+  );
 }

@@ -1357,6 +1357,8 @@ class MobileGlobalSearchPage extends StatefulWidget {
 class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
   final _search = TextEditingController();
   Future<Map<String, List<Map<String, dynamic>>>>? _future;
+  Future<Map<String, dynamic>>? _askFuture;
+  bool _askMode = false;
 
   @override
   void dispose() {
@@ -1367,41 +1369,133 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
   void _run() {
     final query = _search.text.trim();
     if (query.length < 2) {
-      setState(() => _future = null);
+      setState(() {
+        _future = null;
+        _askFuture = null;
+      });
       return;
     }
     setState(() {
-      _future = widget.service.globalSearch(
-        widget.session,
-        query: query,
-        locationId: widget.locationId,
-      );
+      if (_askMode) {
+        _askFuture = widget.service.askAssistant(
+          widget.session,
+          question: query,
+          locationId: widget.locationId,
+        );
+      } else {
+        _future = widget.service.globalSearch(
+          widget.session,
+          query: query,
+          locationId: widget.locationId,
+        );
+      }
     });
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Search Business')),
+    appBar: AppBar(title: const Text('Universal Search & Ask')),
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(14, 8, 14, 6),
+          padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
+          child: SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(value: false, icon: Icon(Icons.search, size: 16), label: Text('Search')),
+              ButtonSegment(value: true, icon: Icon(Icons.auto_awesome_outlined, size: 16), label: Text('Ask Brain')),
+            ],
+            selected: {_askMode},
+            onSelectionChanged: (v) {
+              setState(() => _askMode = v.first);
+              if (_search.text.trim().length >= 2) _run();
+            },
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 4, 14, 6),
           child: ThqMobileSearchField(
             controller: _search,
-            hintText: 'Invoice, product, party, SKU…',
+            hintText: _askMode
+                ? 'Ask cash balance, low stock, sales...'
+                : 'GST/POS invoice, product, party, bin, SKU…',
             onSubmitted: (_) => _run(),
             onClear: () {
               _search.clear();
-              setState(() => _future = null);
+              setState(() {
+                _future = null;
+                _askFuture = null;
+              });
             },
           ),
         ),
         Expanded(
-          child: _future == null
+          child: _askMode
+              ? (_askFuture == null
+                  ? const ThqMobileEmptyState(
+                      title: 'Ask THQ Business Brain',
+                      message:
+                          'Ask about sales, cash balance, receivables, payables, or stock levels.',
+                      icon: Icons.auto_awesome_outlined,
+                    )
+                  : FutureBuilder<Map<String, dynamic>>(
+                      future: _askFuture,
+                      builder: (context, snap) {
+                        if (snap.connectionState != ConnectionState.done) {
+                          return const WorkspaceLoadingList();
+                        }
+                        if (snap.hasError) {
+                          return ListView(
+                            children: [
+                              WorkspaceErrorView(
+                                error: snap.error!,
+                                onRetry: _run,
+                              ),
+                            ],
+                          );
+                        }
+                        final res = snap.data ?? const <String, dynamic>{};
+                        final citations = (res['citations'] as List? ?? const [])
+                            .whereType<Map>()
+                            .map((e) => Map<String, dynamic>.from(e))
+                            .toList(growable: false);
+                        return ListView(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+                          children: [
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.all(14),
+                                child: Text(
+                                  res['answer']?.toString() ?? 'No answer.',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                              ),
+                            ),
+                            if (citations.isNotEmpty) ...[
+                              const SizedBox(height: 10),
+                              const ThqMobileSectionHeader(
+                                title: 'Cited Records',
+                                subtitle: 'Verified from ERP backend',
+                              ),
+                              const SizedBox(height: 6),
+                              for (final c in citations)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child: WorkspaceRecordCard(
+                                    title: c['title']?.toString() ?? 'Record',
+                                    subtitle: c['subtitle']?.toString() ?? '',
+                                    trailing: c['entity_ref']?.toString(),
+                                  ),
+                                ),
+                            ],
+                          ],
+                        );
+                      },
+                    ))
+              : _future == null
               ? const ThqMobileEmptyState(
                   title: 'Search across the business',
                   message:
-                      'Enter at least two characters to search sales, purchases, inventory, customers and suppliers.',
+                      'Enter at least two characters to search GST/POS invoices, inventory, bins, customers and suppliers.',
                   icon: Icons.manage_search_rounded,
                 )
               : FutureBuilder<Map<String, List<Map<String, dynamic>>>>(
@@ -1474,6 +1568,7 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
   );
 
   String _searchTitle(String group, Map<String, dynamic> row) =>
+      row['title']?.toString() ??
       switch (group) {
         'Sales' => row['sale_number']?.toString() ?? 'Sale',
         'Purchases' => row['document_number']?.toString() ?? 'Purchase',
@@ -1484,6 +1579,7 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
       };
 
   String _searchSubtitle(String group, Map<String, dynamic> row) =>
+      row['subtitle']?.toString() ??
       switch (group) {
         'Sales' => row['customer_name']?.toString() ?? '',
         'Purchases' => row['supplier_name']?.toString() ?? '',
@@ -1493,16 +1589,20 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
         _ => '',
       };
 
-  String? _searchTrailing(String group, Map<String, dynamic> row) =>
-      switch (group) {
-        'Sales' ||
-        'Purchases' => workspaceMoney(widget.session, row['grand_total']),
-        'Inventory' =>
-          '${workspaceNumber(row['available'], decimals: 2)} available',
-        'Customers' ||
-        'Suppliers' => workspaceMoney(widget.session, row['total_outstanding']),
-        _ => null,
-      };
+  String? _searchTrailing(String group, Map<String, dynamic> row) {
+    if (row.containsKey('public_id') || row.containsKey('entity_ref')) {
+      return row['public_id']?.toString() ?? row['entity_ref']?.toString();
+    }
+    return switch (group) {
+      'Sales' ||
+      'Purchases' => workspaceMoney(widget.session, row['grand_total']),
+      'Inventory' =>
+        '${workspaceNumber(row['available'], decimals: 2)} available',
+      'Customers' ||
+      'Suppliers' => workspaceMoney(widget.session, row['total_outstanding']),
+      _ => null,
+    };
+  }
 }
 
 class _ApprovalNoteDialog extends StatefulWidget {

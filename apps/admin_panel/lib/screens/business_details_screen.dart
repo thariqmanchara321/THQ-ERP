@@ -9,6 +9,7 @@ import 'business_users_screen.dart';
 import 'tenant_subscription_screen.dart';
 import 'tenant_invoice_templates_screen.dart';
 import 'business_locations_devices_screen.dart';
+import 'attendance_kiosks_admin_screen.dart';
 import 'system_health_screen.dart';
 import 'customer_accounts_screen.dart';
 
@@ -134,6 +135,17 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => BusinessLocationsDevicesScreen(
+          tenantId: widget.business.id,
+          businessName: widget.business.name,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _manageAttendanceKiosks() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AttendanceKiosksAdminScreen(
           tenantId: widget.business.id,
           businessName: widget.business.name,
         ),
@@ -576,6 +588,11 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
                       size: 14,
                     ),
                     label: const Text('Roles'),
+                  ),
+                  OutlinedButton.icon(
+                    onPressed: _manageAttendanceKiosks,
+                    icon: const Icon(Icons.tablet_android_outlined, size: 14),
+                    label: const Text('Kiosks'),
                   ),
                   FilledButton.icon(
                     onPressed: _manageUsers,
