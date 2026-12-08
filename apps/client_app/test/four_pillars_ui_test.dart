@@ -2,7 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:client_app/models/client_session.dart';
 import 'package:client_app/services/global_search_service.dart';
+import 'package:client_app/services/operations_intelligence_service.dart';
+import 'package:client_app/widgets/intelligence/thq_brain_v2_panels.dart';
 import 'package:client_app/widgets/thq_universal_command_modal.dart';
+
+class _FakeOiService extends OperationsIntelligenceService {
+  @override
+  Future<Map<String, dynamic>> customerRadar({
+    required String tenantId,
+    String? locationId,
+    int days = 90,
+    int limit = 25,
+  }) async {
+    return {
+      'customers': [
+        {
+          'customer_id': 'c1',
+          'customer_name': 'Acme Constructions',
+          'risk_band': 'watch',
+          'overdue_amount': 12500,
+          'order_count_90d': 4,
+        },
+      ],
+    };
+  }
+}
 
 ClientSession _testSession() => const ClientSession(
   business: ClientBusiness(
@@ -98,11 +122,15 @@ void main() {
     expect(find.text('open visual_inventory'), findsOneWidget);
   });
 
-  testWidgets('ThqUniversalCommandModal renders cleanly across mobile, tablet, and desktop widths', (tester) async {
+  testWidgets('ThqUniversalCommandModal & ThqBrainV2Panels render cleanly across all 6 target viewports', (tester) async {
+    final fakeOi = _FakeOiService();
     for (final size in const [
       Size(390, 844),
       Size(768, 1024),
-      Size(1280, 800),
+      Size(834, 1194),
+      Size(1366, 768),
+      Size(1440, 900),
+      Size(1920, 1080),
     ]) {
       tester.view.physicalSize = size;
       tester.view.devicePixelRatio = 1.0;
@@ -128,11 +156,27 @@ void main() {
         ),
       );
       await tester.pump();
-
       expect(tester.takeException(), isNull);
       expect(find.text('Search'), findsOneWidget);
-      expect(find.text('Ask'), findsOneWidget);
-      expect(find.text('Command'), findsOneWidget);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ThqBrainV2Panels(
+              session: _testSession(),
+              service: fakeOi,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('Acme Constructions'), findsOneWidget);
+      if (size.width < 920) {
+        expect(find.text('Intelligence Panel'), findsOneWidget);
+      } else {
+        expect(find.text('Customer Radar'), findsOneWidget);
+      }
     }
   });
 }

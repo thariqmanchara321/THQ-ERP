@@ -27,6 +27,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
   String? _locationId;
   bool _loading = true;
   String? _error;
+  String? _submittingPickLineId;
 
   Map<String, dynamic>? _layout;
   List<Map<String, dynamic>> _nodes = const [];
@@ -644,7 +645,42 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _error != null
-                ? Center(child: Text(_error!))
+                ? Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: Card(
+                        color: theme.colorScheme.errorContainer,
+                        margin: const EdgeInsets.all(16),
+                        child: Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.error_outline,
+                                color: theme.colorScheme.error,
+                                size: 28,
+                              ),
+                              const SizedBox(height: 8),
+                              Text(
+                                _error!,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: theme.colorScheme.onErrorContainer,
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              FilledButton.icon(
+                                onPressed: _loadAll,
+                                icon: const Icon(Icons.refresh, size: 16),
+                                label: const Text('Retry'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
                 : TabBarView(
                     controller: _tabs,
                     children: [
@@ -1058,43 +1094,74 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
         if (_unassigned.isEmpty)
           const Text('All location stock is reconciled into bins.')
         else
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: DataTable(
-              columns: const [
-                DataColumn(label: Text('SKU')),
-                DataColumn(label: Text('Product')),
-                DataColumn(label: Text('On Hand')),
-                DataColumn(label: Text('In Bins')),
-                DataColumn(label: Text('Unassigned')),
-                DataColumn(label: Text('Action')),
-              ],
-              rows: [
-                for (final u in _unassigned)
-                  DataRow(
-                    cells: [
-                      DataCell(Text(u['sku']?.toString() ?? '')),
-                      DataCell(
-                        Text('${u['product_name']} · ${u['variant_name']}'),
-                      ),
-                      DataCell(Text('${u['on_hand_qty']}')),
-                      DataCell(Text('${u['binned_qty']}')),
-                      DataCell(Text('${u['unassigned_qty']}')),
-                      DataCell(
-                        _canManage
-                            ? TextButton(
-                                onPressed: () => _openPutawayDialog(
-                                  preselectedVariantId: u['variant_id']
-                                      ?.toString(),
-                                ),
-                                child: const Text('Assign Bin'),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ),
-              ],
-            ),
+          ThqResponsiveTable(
+            emptyMessage: 'All location stock is reconciled into bins.',
+            columns: const [
+              ThqResponsiveColumn(title: 'SKU', flex: 2),
+              ThqResponsiveColumn(title: 'Product', flex: 4),
+              ThqResponsiveColumn(
+                title: 'On Hand',
+                flex: 2,
+                alignment: Alignment.centerRight,
+                isNumeric: true,
+              ),
+              ThqResponsiveColumn(
+                title: 'In Bins',
+                flex: 2,
+                alignment: Alignment.centerRight,
+                isNumeric: true,
+              ),
+              ThqResponsiveColumn(
+                title: 'Unassigned',
+                flex: 2,
+                alignment: Alignment.centerRight,
+                isNumeric: true,
+              ),
+              ThqResponsiveColumn(
+                title: 'Action',
+                flex: 2,
+                alignment: Alignment.centerRight,
+              ),
+            ],
+            rows: [
+              for (final u in _unassigned)
+                ThqResponsiveRow(
+                  cardTitle: Text('${u['product_name']} · ${u['variant_name']}'),
+                  cardBadge: Text('SKU ${u['sku'] ?? ''}'),
+                  cardFields: [
+                    ('On Hand', '${u['on_hand_qty']}'),
+                    ('In Bins', '${u['binned_qty']}'),
+                    ('Unassigned', '${u['unassigned_qty']}'),
+                  ],
+                  onViewDetails: _canManage
+                      ? () => _openPutawayDialog(
+                          preselectedVariantId: u['variant_id']?.toString(),
+                        )
+                      : null,
+                  cells: [
+                    Text(
+                      u['sku']?.toString() ?? '',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      '${u['product_name']} · ${u['variant_name']}',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text('${u['on_hand_qty']}'),
+                    Text('${u['binned_qty']}'),
+                    Text('${u['unassigned_qty']}'),
+                    if (_canManage)
+                      TextButton(
+                        onPressed: () => _openPutawayDialog(
+                          preselectedVariantId: u['variant_id']?.toString(),
+                        ),
+                        child: const Text('Assign Bin'),
+                      )
+                    else
+                      const SizedBox.shrink(),
+                  ],
+                ),
+            ],
           ),
         const Divider(height: 28),
         Text(
@@ -1104,29 +1171,52 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
           ),
         ),
         const SizedBox(height: 6),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: const [
-              DataColumn(label: Text('Bin Code')),
-              DataColumn(label: Text('SKU')),
-              DataColumn(label: Text('Product')),
-              DataColumn(label: Text('Bin Qty')),
-              DataColumn(label: Text('Location On Hand')),
-            ],
-            rows: [
-              for (final b in _balances)
-                DataRow(
-                  cells: [
-                    DataCell(Text(b['node_code']?.toString() ?? '')),
-                    DataCell(Text(b['sku']?.toString() ?? '')),
-                    DataCell(Text('${b['product_name']}')),
-                    DataCell(Text('${b['quantity']}')),
-                    DataCell(Text('${b['on_hand_qty']}')),
-                  ],
-                ),
-            ],
-          ),
+        ThqResponsiveTable(
+          emptyMessage: 'No bin balances recorded for this location yet.',
+          columns: const [
+            ThqResponsiveColumn(title: 'Bin Code', flex: 2),
+            ThqResponsiveColumn(title: 'SKU', flex: 2),
+            ThqResponsiveColumn(title: 'Product', flex: 4),
+            ThqResponsiveColumn(
+              title: 'Bin Qty',
+              flex: 2,
+              alignment: Alignment.centerRight,
+              isNumeric: true,
+            ),
+            ThqResponsiveColumn(
+              title: 'Location On Hand',
+              flex: 2,
+              alignment: Alignment.centerRight,
+              isNumeric: true,
+            ),
+          ],
+          rows: [
+            for (final b in _balances)
+              ThqResponsiveRow(
+                cardTitle: Text('${b['node_code'] ?? ''} · ${b['product_name']}'),
+                cardBadge: Text('SKU ${b['sku'] ?? ''}'),
+                cardFields: [
+                  ('Bin Qty', '${b['quantity']}'),
+                  ('Location On Hand', '${b['on_hand_qty']}'),
+                ],
+                cells: [
+                  Text(
+                    b['node_code']?.toString() ?? '',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    b['sku']?.toString() ?? '',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    '${b['product_name']}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text('${b['quantity']}'),
+                  Text('${b['on_hand_qty']}'),
+                ],
+              ),
+          ],
         ),
       ],
     );
@@ -1170,23 +1260,45 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                             ? const Chip(label: Text('Done'))
                             : _canManage
                             ? FilledButton(
-                                onPressed: () async {
-                                  final req =
-                                      ((line['requested_qty'] as num?) ?? 1)
-                                          .toDouble() -
-                                      ((line['completed_qty'] as num?) ?? 0)
-                                          .toDouble();
-                                  if (req <= 0) return;
-                                  await _service.confirmPickLine(
-                                    tenantId: _tenantId,
-                                    lineId: line['id'].toString(),
-                                    qty: req,
-                                    idempotencyKey:
-                                        'PICK-${line['id']}-${DateTime.now().millisecondsSinceEpoch}',
-                                  );
-                                  await _loadAll();
-                                },
-                                child: const Text('Confirm'),
+                                onPressed: _submittingPickLineId == line['id']?.toString()
+                                    ? null
+                                    : () async {
+                                        final lid = line['id']?.toString() ?? '';
+                                        final req =
+                                            ((line['requested_qty'] as num?) ?? 1)
+                                                .toDouble() -
+                                            ((line['completed_qty'] as num?) ?? 0)
+                                                .toDouble();
+                                        if (req <= 0 || lid.isEmpty) return;
+                                        setState(() => _submittingPickLineId = lid);
+                                        try {
+                                          await _service.confirmPickLine(
+                                            tenantId: _tenantId,
+                                            lineId: lid,
+                                            qty: req,
+                                            idempotencyKey:
+                                                'PICK-$lid-${DateTime.now().millisecondsSinceEpoch}',
+                                          );
+                                          await _loadAll();
+                                        } catch (e) {
+                                          if (mounted) {
+                                            ThqNotify.showSnackBar(
+                                              context,
+                                              SnackBar(content: Text('Pick confirmation failed: $e')),
+                                            );
+                                          }
+                                        } finally {
+                                          if (mounted) {
+                                            setState(() => _submittingPickLineId = null);
+                                          }
+                                        }
+                                      },
+                                child: _submittingPickLineId == line['id']?.toString()
+                                    ? const SizedBox.square(
+                                        dimension: 14,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Text('Confirm'),
                               )
                             : null,
                       ),
@@ -1224,14 +1336,19 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
         if (_stockpiles.isEmpty)
           const Text('No yard stockpiles surveyed yet for this branch.')
         else
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final s in _stockpiles)
-                SizedBox(
-                  width: 310,
-                  child: Card(
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final cardWidth = constraints.maxWidth < 360
+                  ? constraints.maxWidth
+                  : 310.0;
+              return Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                children: [
+                  for (final s in _stockpiles)
+                    SizedBox(
+                      width: cardWidth,
+                      child: Card(
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -1277,8 +1394,10 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                     ),
                   ),
                 ),
-            ],
-          ),
+              ],
+            );
+          },
+        ),
       ],
     );
   }

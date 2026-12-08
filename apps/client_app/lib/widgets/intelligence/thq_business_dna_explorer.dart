@@ -196,56 +196,64 @@ class _ThqBusinessDnaExplorerState extends State<ThqBusinessDnaExplorer> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(
-                  value: 'graph',
-                  icon: Icon(Icons.hub_outlined, size: 16),
-                  label: Text('Entity DNA & Graph'),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final searchWidth = constraints.maxWidth < 520
+                ? constraints.maxWidth
+                : 340.0;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SegmentedButton<String>(
+                  segments: const [
+                    ButtonSegment(
+                      value: 'graph',
+                      icon: Icon(Icons.hub_outlined, size: 16),
+                      label: Text('Entity DNA & Graph'),
+                    ),
+                    ButtonSegment(
+                      value: 'detective',
+                      icon: Icon(Icons.manage_search_outlined, size: 16),
+                      label: Text('Data Quality Detective'),
+                    ),
+                  ],
+                  selected: {_subView},
+                  onSelectionChanged: (s) => setState(() => _subView = s.first),
                 ),
-                ButtonSegment(
-                  value: 'detective',
-                  icon: Icon(Icons.manage_search_outlined, size: 16),
-                  label: Text('Data Quality Detective'),
+                SizedBox(
+                  width: searchWidth,
+                  child: TextField(
+                    controller: _searchCtrl,
+                    onSubmitted: _searchEntities,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      hintText:
+                          'Pick any Customer, Product, Supplier, Invoice, SKU, Staff...',
+                      prefixIcon: const Icon(Icons.search, size: 17),
+                      suffixIcon: IconButton(
+                        tooltip: 'Search Entities',
+                        icon: const Icon(Icons.arrow_forward, size: 16),
+                        onPressed: () => _searchEntities(_searchCtrl.text),
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
                 ),
+                if (_subView == 'detective')
+                  FilledButton.icon(
+                    onPressed: _loadingDetective
+                        ? null
+                        : () => _loadDetective(scanFirst: true),
+                    icon: const Icon(Icons.radar, size: 16),
+                    label: const Text('Run Detective Scan'),
+                  ),
               ],
-              selected: {_subView},
-              onSelectionChanged: (s) => setState(() => _subView = s.first),
-            ),
-            SizedBox(
-              width: 340,
-              child: TextField(
-                controller: _searchCtrl,
-                onSubmitted: _searchEntities,
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText:
-                      'Pick any Customer, Product, Supplier, Invoice, SKU, Staff...',
-                  prefixIcon: const Icon(Icons.search, size: 17),
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.arrow_forward, size: 16),
-                    onPressed: () => _searchEntities(_searchCtrl.text),
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-              ),
-            ),
-            if (_subView == 'detective')
-              FilledButton.icon(
-                onPressed: _loadingDetective
-                    ? null
-                    : () => _loadDetective(scanFirst: true),
-                icon: const Icon(Icons.radar, size: 16),
-                label: const Text('Run Detective Scan'),
-              ),
-          ],
+            );
+          },
         ),
         if (_pickerResults.isNotEmpty) ...[
           const SizedBox(height: 8),
@@ -274,7 +282,25 @@ class _ThqBusinessDnaExplorerState extends State<ThqBusinessDnaExplorer> {
             color: theme.colorScheme.errorContainer,
             child: Padding(
               padding: const EdgeInsets.all(10),
-              child: Text(_error!),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: theme.colorScheme.error),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: theme.colorScheme.onErrorContainer),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _subView == 'detective'
+                        ? _loadDetective(scanFirst: false)
+                        : _searchEntities(_searchCtrl.text),
+                    icon: const Icon(Icons.refresh, size: 16),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
           ),
         ],

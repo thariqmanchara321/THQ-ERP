@@ -228,8 +228,8 @@ void main() {
       final dropdownFinder = find.byKey(const Key('operations_intelligence_section_dropdown'));
       expect(dropdownFinder, findsOneWidget);
 
-      // Verify active section counter shows "Section 1 of 13"
-      expect(find.text('Section 1 of 13'), findsOneWidget);
+      // Verify active section counter shows "Section 1 of 15"
+      expect(find.text('Section 1 of 15'), findsOneWidget);
 
       // Verify step navigation buttons
       final prevBtn = find.byKey(const Key('operations_intelligence_prev_btn'));
@@ -273,8 +273,8 @@ void main() {
       await tester.tap(find.byKey(const Key('intelligence_section_item_1')));
       await tester.pumpAndSettle();
 
-      // Counter should now be "Section 2 of 13"
-      expect(find.text('Section 2 of 13'), findsOneWidget);
+      // Counter should now be "Section 2 of 15"
+      expect(find.text('Section 2 of 15'), findsOneWidget);
 
       // Previous button should now be enabled
       final prevWidget = tester.widget<IconButton>(find.byKey(const Key('operations_intelligence_prev_btn')));
@@ -299,25 +299,25 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Section 1 of 13'), findsOneWidget);
+      expect(find.text('Section 1 of 15'), findsOneWidget);
 
-      // Tap Next button -> Section 2 of 13 (Sales Intelligence)
+      // Tap Next button -> Section 2 of 15 (Sales Intelligence)
       await tester.tap(find.byKey(const Key('operations_intelligence_next_btn')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Section 2 of 13'), findsOneWidget);
+      expect(find.text('Section 2 of 15'), findsOneWidget);
 
-      // Tap Next button again -> Section 3 of 13 (Stock Intelligence)
+      // Tap Next button again -> Section 3 of 15 (Stock Intelligence)
       await tester.tap(find.byKey(const Key('operations_intelligence_next_btn')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Section 3 of 13'), findsOneWidget);
+      expect(find.text('Section 3 of 15'), findsOneWidget);
 
-      // Tap Previous button -> back to Section 2 of 13
+      // Tap Previous button -> back to Section 2 of 15
       await tester.tap(find.byKey(const Key('operations_intelligence_prev_btn')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Section 2 of 13'), findsOneWidget);
+      expect(find.text('Section 2 of 15'), findsOneWidget);
     });
 
     testWidgets('Deep navigation with initialTab renders target section and updates dropdown', (tester) async {
@@ -340,8 +340,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Verify counter reflects Section 12 of 13
-      expect(find.text('Section 12 of 13'), findsOneWidget);
+      // Verify counter reflects Section 12 of 15
+      expect(find.text('Section 12 of 15'), findsOneWidget);
 
       // Verify Predictive Intelligence content is displayed
       expect(find.text('Predictive Intelligence & Business Simulations'), findsOneWidget);
@@ -366,7 +366,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('operations_intelligence_section_dropdown')), findsOneWidget);
-      expect(find.text('Section 1 of 13'), findsOneWidget);
+      expect(find.text('Section 1 of 15'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -389,7 +389,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('operations_intelligence_section_dropdown')), findsOneWidget);
-      expect(find.text('Section 1 of 13'), findsOneWidget);
+      expect(find.text('Section 1 of 15'), findsOneWidget);
       expect(find.byKey(const Key('operations_intelligence_prev_btn_compact')), findsOneWidget);
       expect(find.byKey(const Key('operations_intelligence_next_btn_compact')), findsOneWidget);
       expect(tester.takeException(), isNull);

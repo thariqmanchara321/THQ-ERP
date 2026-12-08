@@ -26,6 +26,7 @@ class _MobileVisualInventoryPageState extends State<MobileVisualInventoryPage> {
   final _barcodeCtrl = TextEditingController();
   bool _loading = true;
   bool _syncing = false;
+  bool _queuing = false;
   String? _error;
 
   List<Map<String, dynamic>> _nodes = const [];
@@ -118,35 +119,40 @@ class _MobileVisualInventoryPageState extends State<MobileVisualInventoryPage> {
   }
 
   Future<void> _queueQuickPutaway() async {
-    if (_unassigned.isEmpty || _nodes.isEmpty) return;
+    if (_queuing || _unassigned.isEmpty || _nodes.isEmpty) return;
     final bins = _nodes
         .where((n) => const {'bin', 'bay', 'shelf', 'rack'}.contains(n['node_type']))
         .toList(growable: false);
     if (bins.isEmpty) return;
 
-    final sku = _unassigned.first;
-    final bin = bins.first;
-    await _service.queueOfflineBinOperation(
-      tenantId: widget.session.tenantId,
-      locationId: _locId,
-      operationType: 'putaway',
-      payload: {
-        'variant_id': sku['variant_id'],
-        'to_node_id': bin['id'],
-        'quantity': 1.0,
-        'movement_type': 'putaway',
-        'note': 'Mobile field putaway ${sku['sku']} -> ${bin['code']}',
-      },
-    );
-    await _load();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Queued putaway: 1 x ${sku['sku']} -> ${bin['code']}. Tap Sync to push.',
-          ),
-        ),
+    setState(() => _queuing = true);
+    try {
+      final sku = _unassigned.first;
+      final bin = bins.first;
+      await _service.queueOfflineBinOperation(
+        tenantId: widget.session.tenantId,
+        locationId: _locId,
+        operationType: 'putaway',
+        payload: {
+          'variant_id': sku['variant_id'],
+          'to_node_id': bin['id'],
+          'quantity': 1.0,
+          'movement_type': 'putaway',
+          'note': 'Mobile field putaway ${sku['sku']} -> ${bin['code']}',
+        },
       );
+      await _load();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Queued putaway: 1 x ${sku['sku']} -> ${bin['code']}. Tap Sync to push.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _queuing = false);
     }
   }
 
@@ -195,7 +201,28 @@ class _MobileVisualInventoryPageState extends State<MobileVisualInventoryPage> {
                     color: Theme.of(context).colorScheme.errorContainer,
                     child: Padding(
                       padding: const EdgeInsets.all(10),
-                      child: Text(_error!),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.error_outline,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _error!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.onErrorContainer,
+                              ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            onPressed: _load,
+                            icon: const Icon(Icons.refresh, size: 16),
+                            label: const Text('Retry'),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 TextField(
@@ -213,7 +240,7 @@ class _MobileVisualInventoryPageState extends State<MobileVisualInventoryPage> {
                 const SizedBox(height: 10),
                 if (_unassigned.isNotEmpty)
                   FilledButton.icon(
-                    onPressed: _queueQuickPutaway,
+                    onPressed: _queuing ? null : _queueQuickPutaway,
                     icon: const Icon(Icons.add_box_outlined),
                     label: Text(
                       'Queue Putaway (${_unassigned.first['sku']} → Bin)',
@@ -225,6 +252,15 @@ class _MobileVisualInventoryPageState extends State<MobileVisualInventoryPage> {
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 const SizedBox(height: 6),
+                if (filteredNodes.isEmpty)
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text(
+                        'No warehouse bins or nodes match this filter in the current branch.',
+                      ),
+                    ),
+                  ),
                 for (final n in filteredNodes)
                   Card(
                     child: ListTile(

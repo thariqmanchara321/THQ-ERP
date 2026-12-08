@@ -121,37 +121,78 @@ class _ThqBrainV2PanelsState extends State<ThqBrainV2Panels> {
     return ListView(
       padding: const EdgeInsets.all(14),
       children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'radar', label: Text('Customer Radar')),
-                ButtonSegment(
-                  value: 'planner',
-                  label: Text('Purchase & Supplier'),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            const items = <(String, String)>[
+              ('radar', 'Customer Radar'),
+              ('planner', 'Purchase & Supplier'),
+              ('yard', 'Yard & Opportunities'),
+              ('monitors', 'Monitors'),
+              ('actions', 'Action Inbox'),
+            ];
+            if (constraints.maxWidth < 920) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: DropdownButtonFormField<String>(
+                      initialValue: _panel,
+                      isDense: true,
+                      isExpanded: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Intelligence Panel',
+                        border: OutlineInputBorder(),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
+                      ),
+                      items: [
+                        for (final item in items)
+                          DropdownMenuItem(
+                            value: item.$1,
+                            child: Text(item.$2),
+                          ),
+                      ],
+                      onChanged: (val) {
+                        if (val == null || val == _panel) return;
+                        setState(() => _panel = val);
+                        _loadPanel();
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    tooltip: 'Refresh',
+                    onPressed: _loadPanel,
+                    icon: const Icon(Icons.refresh, size: 18),
+                  ),
+                ],
+              );
+            }
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SegmentedButton<String>(
+                  segments: [
+                    for (final item in items)
+                      ButtonSegment(value: item.$1, label: Text(item.$2)),
+                  ],
+                  selected: {_panel},
+                  onSelectionChanged: (s) {
+                    setState(() => _panel = s.first);
+                    _loadPanel();
+                  },
                 ),
-                ButtonSegment(
-                  value: 'yard',
-                  label: Text('Yard & Opportunities'),
+                IconButton(
+                  tooltip: 'Refresh',
+                  onPressed: _loadPanel,
+                  icon: const Icon(Icons.refresh, size: 18),
                 ),
-                ButtonSegment(value: 'monitors', label: Text('Monitors')),
-                ButtonSegment(value: 'actions', label: Text('Action Inbox')),
               ],
-              selected: {_panel},
-              onSelectionChanged: (s) {
-                setState(() => _panel = s.first);
-                _loadPanel();
-              },
-            ),
-            IconButton(
-              tooltip: 'Refresh',
-              onPressed: _loadPanel,
-              icon: const Icon(Icons.refresh, size: 18),
-            ),
-          ],
+            );
+          },
         ),
         const SizedBox(height: 12),
         if (_loading)
@@ -166,7 +207,23 @@ class _ThqBrainV2PanelsState extends State<ThqBrainV2Panels> {
             color: theme.colorScheme.errorContainer,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Text(_error!),
+              child: Row(
+                children: [
+                  Icon(Icons.error_outline, color: theme.colorScheme.error),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _error!,
+                      style: TextStyle(color: theme.colorScheme.onErrorContainer),
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: _loadPanel,
+                    icon: const Icon(Icons.refresh, size: 16),
+                    label: const Text('Retry'),
+                  ),
+                ],
+              ),
             ),
           )
         else

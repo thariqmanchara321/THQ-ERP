@@ -434,51 +434,50 @@ class _ThqUniversalCommandModalState extends State<ThqUniversalCommandModal> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          SegmentedButton<ThqCommandMode>(
-                            segments: const [
-                              ButtonSegment(
-                                value: ThqCommandMode.search,
-                                icon: Icon(Icons.search, size: 16),
-                                label: Text('Search'),
-                              ),
-                              ButtonSegment(
-                                value: ThqCommandMode.ask,
-                                icon: Icon(Icons.auto_awesome_outlined, size: 16),
-                                label: Text('Ask'),
-                              ),
-                              ButtonSegment(
-                                value: ThqCommandMode.command,
-                                icon: Icon(Icons.terminal_outlined, size: 16),
-                                label: Text('Command'),
-                              ),
-                            ],
-                            selected: {_mode},
-                            onSelectionChanged: (s) {
-                              setState(() {
-                                _mode = s.first;
-                                _error = null;
-                              });
-                            },
-                          ),
-                          if (widget.contextModule != null) ...[
-                            const SizedBox(width: 8),
-                            Chip(
-                              visualDensity: VisualDensity.compact,
-                              avatar: const Icon(Icons.layers_outlined, size: 14),
-                              label: Text(
-                                widget.contextModule!,
-                                style: const TextStyle(fontSize: 11),
-                              ),
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SegmentedButton<ThqCommandMode>(
+                          segments: const [
+                            ButtonSegment(
+                              value: ThqCommandMode.search,
+                              icon: Icon(Icons.search, size: 16),
+                              label: Text('Search'),
+                            ),
+                            ButtonSegment(
+                              value: ThqCommandMode.ask,
+                              icon: Icon(Icons.auto_awesome_outlined, size: 16),
+                              label: Text('Ask'),
+                            ),
+                            ButtonSegment(
+                              value: ThqCommandMode.command,
+                              icon: Icon(Icons.terminal_outlined, size: 16),
+                              label: Text('Command'),
                             ),
                           ],
-                        ],
-                      ),
+                          selected: {_mode},
+                          onSelectionChanged: (s) {
+                            setState(() {
+                              _mode = s.first;
+                              _error = null;
+                            });
+                          },
+                        ),
+                        if (widget.contextModule != null)
+                          Chip(
+                            visualDensity: VisualDensity.compact,
+                            avatar: const Icon(Icons.layers_outlined, size: 14),
+                            label: Text(
+                              widget.contextModule!,
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 6),
@@ -552,42 +551,38 @@ class _ThqUniversalCommandModalState extends State<ThqUniversalCommandModal> {
               ),
               if (_mode == ThqCommandMode.search) ...[
                 const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      for (final opt in const [
-                        (null, 'All'),
-                        ('sale', 'Sales & GST'),
-                        ('product', 'Products'),
-                        ('customer', 'Customers'),
-                        ('supplier', 'Suppliers'),
-                        ('purchase', 'Purchases'),
-                        ('account', 'Accounts'),
-                        ('warehouse_node', 'Warehouse Bins'),
-                        ('staff', 'Staff'),
-                        ('screen', 'Screens'),
-                        ('report', 'Reports'),
-                      ])
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            label: Text(
-                              opt.$2,
-                              style: const TextStyle(fontSize: 11),
-                            ),
-                            selected: _typeFilter == opt.$1,
-                            visualDensity: VisualDensity.compact,
-                            onSelected: (_) {
-                              setState(() => _typeFilter = opt.$1);
-                              if (_controller.text.trim().isNotEmpty) {
-                                _runSearch();
-                              }
-                            },
-                          ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (final opt in const [
+                      (null, 'All'),
+                      ('sale', 'Sales & GST'),
+                      ('product', 'Products'),
+                      ('customer', 'Customers'),
+                      ('supplier', 'Suppliers'),
+                      ('purchase', 'Purchases'),
+                      ('account', 'Accounts'),
+                      ('warehouse_node', 'Warehouse Bins'),
+                      ('staff', 'Staff'),
+                      ('screen', 'Screens'),
+                      ('report', 'Reports'),
+                    ])
+                      ChoiceChip(
+                        label: Text(
+                          opt.$2,
+                          style: const TextStyle(fontSize: 11),
                         ),
-                    ],
-                  ),
+                        selected: _typeFilter == opt.$1,
+                        visualDensity: VisualDensity.compact,
+                        onSelected: (_) {
+                          setState(() => _typeFilter = opt.$1);
+                          if (_controller.text.trim().isNotEmpty) {
+                            _runSearch();
+                          }
+                        },
+                      ),
+                  ],
                 ),
               ],
             ],
@@ -596,11 +591,23 @@ class _ThqUniversalCommandModalState extends State<ThqUniversalCommandModal> {
         if (_error != null)
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             color: scheme.errorContainer,
-            child: Text(
-              _error!,
-              style: TextStyle(color: scheme.onErrorContainer, fontSize: 12),
+            child: Row(
+              children: [
+                Icon(Icons.error_outline, size: 16, color: scheme.error),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _error!,
+                    style: TextStyle(color: scheme.onErrorContainer, fontSize: 12),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _submit,
+                  child: const Text('Retry', style: TextStyle(fontSize: 12)),
+                ),
+              ],
             ),
           ),
         Expanded(
