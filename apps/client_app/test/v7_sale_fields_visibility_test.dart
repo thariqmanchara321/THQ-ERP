@@ -120,6 +120,10 @@ void main() {
       'flexi.device_secret': 'fixture',
       'flexi.tenant_id': 'fixture-fields',
       'flexi.location_id': 'fixture-fields',
+      'development.flexi.device_id': 'fixture',
+      'development.flexi.device_secret': 'fixture',
+      'development.flexi.tenant_id': 'fixture-fields',
+      'development.flexi.location_id': 'fixture-fields',
     });
     await Supabase.initialize(
       url: 'https://thq-fields.invalid',

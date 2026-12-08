@@ -59,6 +59,10 @@ void main() {
       'flexi.device_secret': 'fixture',
       'flexi.tenant_id': 'fixture',
       'flexi.location_id': 'fixture',
+      'development.flexi.device_id': 'fixture',
+      'development.flexi.device_secret': 'fixture',
+      'development.flexi.tenant_id': 'fixture',
+      'development.flexi.location_id': 'fixture',
     });
     await Supabase.initialize(
       url: 'https://thq-layout.invalid',

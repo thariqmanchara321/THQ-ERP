@@ -8,10 +8,20 @@
 
 ## 1. Backup & Recovery Prerequisite (Blocker Status)
 
-- `supabase backups list --project-ref yguzrxcdvyimjrfvtcvp` returned `walg_enabled: true`, `pitr_enabled: false`, `backups: []`, `physical_backup_data: {}`.
+- **Observed Production Configuration (`yguzrxcdvyimjrfvtcvp`, Org `lbosoxukfmgcxcqbhiqh`):**
+  - Postgres settings: `archive_mode = on`, `wal_level = logical`, `max_wal_senders = 5`.
+  - `supabase backups list --project-ref yguzrxcdvyimjrfvtcvp`: `walg_enabled: true`, `pitr_enabled: false`, `backups: []`, `physical_backup_data: {}` (no scheduled cloud physical backups or PITR add-on active on current project plan).
+  - Workstation CLI check: `pg_dump` and `docker` are not installed locally, so CLI `supabase db dump --linked` cannot produce an offline dump from this machine without PostgreSQL client tools.
 - **Required Action Before Future Production Migrations:**
-  1. Enable automated daily backups and/or Point-in-Time Recovery (PITR) on `yguzrxcdvyimjrfvtcvp` (or upgrade the Supabase plan Tier that provides PITR).
-  2. Capture an encrypted pre-change logical snapshot via `npx supabase db dump --linked -f <secure-offrepo-path>.sql` prior to applying any new migration.
+  1. Enable Pro-tier automated daily backups and Point-in-Time Recovery (PITR) on `yguzrxcdvyimjrfvtcvp` via Supabase Dashboard Billing/Add-ons (or install PostgreSQL 17 `pg_dump` to capture verified off-repo encrypted logical snapshots before schema edits).
+  2. Re-run `npx supabase backups list --project-ref yguzrxcdvyimjrfvtcvp` and verify a non-empty recoverable backup timestamp before any DB-mutating migration.
+
+## 1A. Staged Production Deployment Plan (Gated)
+
+1. **Gate 1 — Backup & PR Approval:** Confirm recoverable backup/PITR on `yguzrxcdvyimjrfvtcvp` and merge PR `release/thq-erp-production` -> `main` (`gh auth login` or GitHub web UI).
+2. **Gate 2 — Security Follow-Up Migration (`#745`):** Apply additive `REVOKE ALL ON FUNCTION ... FROM PUBLIC, anon;` across the 25 `_v860` `SECURITY DEFINER` RPCs (keep existing `grant execute ... to authenticated, service_role`), preserving all `thq_context_assert_v860` checks.
+3. **Gate 3 — Edge Gateway:** Re-verify `thq-api` (`verify_jwt = true`) and all 13 active Edge Functions (`kiosk-activate`, `kiosk-sync`, etc.).
+4. **Gate 4 — Signed Client Rollout:** Host `apps/client_app/build/web` and `apps/admin_panel/build/web`; distribute `thq_business.exe`, `thq_pos.exe`, `client_mobile` APK, and `mobile_pos` APK; provision `apps/attendance_kiosk/android/key.properties` before building/distributing signed kiosk APK.
 
 ## 2. Database Recovery & Rollback Procedure
 
