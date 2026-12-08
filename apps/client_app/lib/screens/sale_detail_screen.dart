@@ -926,6 +926,7 @@ class _SalePaymentDialogState extends State<_SalePaymentDialog> {
             ],
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _method,
               decoration: const InputDecoration(
                 labelText: 'Payment Method',

@@ -200,11 +200,14 @@ class _DestinationTile extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(ThqTokens.radiusSmall),
         onTap: onTap,
-        child: SizedBox(
-          height: ThqTokens.controlStandard,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: ThqTokens.controlStandard,
+          ),
           child: Padding(
             padding: EdgeInsets.symmetric(
               horizontal: collapsed ? 0 : ThqTokens.space10,
+              vertical: ThqTokens.space4,
             ),
             child: Row(
               mainAxisAlignment: collapsed
@@ -296,7 +299,9 @@ class _SidebarAction extends StatelessWidget {
         dense: true,
         minTileHeight: ThqTokens.controlStandard,
         leading: Icon(icon, size: ThqTokens.iconMedium),
-        title: collapsed ? null : Text(label),
+        title: collapsed
+            ? null
+            : Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         onTap: onTap,
       ),
     );

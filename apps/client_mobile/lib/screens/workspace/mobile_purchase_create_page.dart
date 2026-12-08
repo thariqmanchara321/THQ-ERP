@@ -80,13 +80,19 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingDependencies = false);
-      ThqNotify.error(context, 'Error', message: 'Failed to load suppliers/products: $e');
+      ThqNotify.error(
+        context,
+        'Error',
+        message: 'Failed to load suppliers/products: $e',
+      );
     }
   }
 
-  double get _subtotal => _items.fold(0.0, (acc, item) => acc + item.taxableAmount);
+  double get _subtotal =>
+      _items.fold(0.0, (acc, item) => acc + item.taxableAmount);
   double get _taxTotal => _items.fold(0.0, (acc, item) => acc + item.taxAmount);
-  double get _grandTotal => _items.fold(0.0, (acc, item) => acc + item.totalAmount);
+  double get _grandTotal =>
+      _items.fold(0.0, (acc, item) => acc + item.totalAmount);
 
   void _addItem() async {
     final added = await showModalBottomSheet<_PurchaseItemEntry>(
@@ -119,11 +125,19 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
 
   Future<void> _submit() async {
     if (_selectedSupplierId == null) {
-      ThqNotify.error(context, 'Validation', message: 'Please select a supplier.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Please select a supplier.',
+      );
       return;
     }
     if (_items.isEmpty) {
-      ThqNotify.error(context, 'Validation', message: 'Please add at least one line item.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Please add at least one line item.',
+      );
       return;
     }
 
@@ -144,7 +158,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
-            Text('Payment: ${widget.session.currency} ${_initialPayment.toStringAsFixed(2)} ($_paymentMethod)'),
+            Text(
+              'Payment: ${widget.session.currency} ${_initialPayment.toStringAsFixed(2)} ($_paymentMethod)',
+            ),
           ],
         ),
         actions: [
@@ -184,8 +200,13 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
       if (!mounted) return;
       setState(() => _submitting = false);
 
-      final purchaseNum = result['purchase_number'] ?? result['document_number'] ?? 'Recorded';
-      ThqNotify.success(context, 'Purchase Created', message: 'Purchase $purchaseNum posted successfully.');
+      final purchaseNum =
+          result['purchase_number'] ?? result['document_number'] ?? 'Recorded';
+      ThqNotify.success(
+        context,
+        'Purchase Created',
+        message: 'Purchase $purchaseNum posted successfully.',
+      );
       Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
@@ -217,11 +238,15 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                 // Supplier Selection Card
                 Card(
                   elevation: 0,
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),
                   child: Padding(
@@ -231,13 +256,16 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.business_rounded, size: 20, color: Theme.of(context).colorScheme.primary),
+                            Icon(
+                              Icons.business_rounded,
+                              size: 20,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
                             const SizedBox(width: 8),
                             Text(
                               'Supplier & Document Details',
-                              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.bold,
-                              ),
+                              style: Theme.of(context).textTheme.titleSmall
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                           ],
                         ),
@@ -246,12 +274,19 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                           onTap: _pickSupplier,
                           borderRadius: BorderRadius.circular(10),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
                               border: Border.all(
                                 color: _selectedSupplierId == null
-                                    ? Theme.of(context).colorScheme.error.withValues(alpha: 0.5)
-                                    : Theme.of(context).colorScheme.outlineVariant,
+                                    ? Theme.of(
+                                        context,
+                                      ).colorScheme.error.withValues(alpha: 0.5)
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.outlineVariant,
                               ),
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -259,20 +294,31 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                               children: [
                                 Icon(
                                   Icons.store_mall_directory_outlined,
-                                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        _selectedSupplierName ?? 'Select Supplier *',
+                                        _selectedSupplierName ??
+                                            'Select Supplier *',
                                         style: TextStyle(
-                                          fontWeight: _selectedSupplierName != null ? FontWeight.w600 : FontWeight.normal,
+                                          fontWeight:
+                                              _selectedSupplierName != null
+                                              ? FontWeight.w600
+                                              : FontWeight.normal,
                                           color: _selectedSupplierName != null
-                                              ? Theme.of(context).colorScheme.onSurface
-                                              : Theme.of(context).colorScheme.onSurfaceVariant,
+                                              ? Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurface
+                                              : Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -293,9 +339,17 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                                 child: InputDecorator(
                                   decoration: InputDecoration(
                                     labelText: 'Bill Date',
-                                    prefixIcon: const Icon(Icons.calendar_today_rounded, size: 18),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                    prefixIcon: const Icon(
+                                      Icons.calendar_today_rounded,
+                                      size: 18,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 8,
+                                    ),
                                   ),
                                   child: Text(
                                     '${_purchaseDate.year}-${_purchaseDate.month.toString().padLeft(2, '0')}-${_purchaseDate.day.toString().padLeft(2, '0')}',
@@ -310,9 +364,17 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                                 decoration: InputDecoration(
                                   labelText: 'Supplier Inv #',
                                   hintText: 'e.g. INV-9021',
-                                  prefixIcon: const Icon(Icons.tag_rounded, size: 18),
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  prefixIcon: const Icon(
+                                    Icons.tag_rounded,
+                                    size: 18,
+                                  ),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
                                 ),
                               ),
                             ),
@@ -330,7 +392,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                   children: [
                     Text(
                       'Line Items (${_items.length})',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     FilledButton.tonalIcon(
                       onPressed: _addItem,
@@ -350,7 +414,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                     padding: const EdgeInsets.all(28),
                     decoration: BoxDecoration(
                       border: Border.all(
-                        color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.4),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.4),
                         style: BorderStyle.solid,
                       ),
                       borderRadius: BorderRadius.circular(14),
@@ -373,9 +439,12 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                           Text(
                             'Tap "Add Item" to add products from inventory or direct entry',
                             textAlign: TextAlign.center,
-                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
                           ),
                         ],
                       ),
@@ -391,7 +460,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                         side: BorderSide(
-                          color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                         ),
                       ),
                       child: Padding(
@@ -401,13 +472,17 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                           children: [
                             CircleAvatar(
                               radius: 16,
-                              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primaryContainer,
                               child: Text(
                                 '${idx + 1}',
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
                                 ),
                               ),
                             ),
@@ -418,15 +493,20 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                                 children: [
                                   Text(
                                     item.name,
-                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
                                     '${item.quantity} ${item.unitCode} @ $currency ${item.unitPrice.toStringAsFixed(2)}'
                                     '${item.taxRate > 0 ? " • GST ${item.taxRate.toStringAsFixed(0)}%" : ""}',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
                                   ),
                                 ],
                               ),
@@ -436,7 +516,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                               children: [
                                 Text(
                                   '$currency ${item.totalAmount.toStringAsFixed(2)}',
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 InkWell(
@@ -463,7 +545,9 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                     ),
                   ),
                   child: Padding(
@@ -473,24 +557,43 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                       children: [
                         Text(
                           'Settlement & Payment',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+                          style: Theme.of(context).textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 10),
                         Row(
                           children: [
                             Expanded(
                               child: DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _paymentMethod,
                                 decoration: InputDecoration(
                                   labelText: 'Method',
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
                                 ),
                                 items: const [
-                                  DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                                  DropdownMenuItem(value: 'bank_transfer', child: Text('Bank Transfer')),
-                                  DropdownMenuItem(value: 'upi', child: Text('UPI / QR')),
-                                  DropdownMenuItem(value: 'credit', child: Text('Credit / Later')),
+                                  DropdownMenuItem(
+                                    value: 'cash',
+                                    child: Text('Cash'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'bank_transfer',
+                                    child: Text('Bank Transfer'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'upi',
+                                    child: Text('UPI / QR'),
+                                  ),
+                                  DropdownMenuItem(
+                                    value: 'credit',
+                                    child: Text('Credit / Later'),
+                                  ),
                                 ],
                                 onChanged: (val) {
                                   if (val != null) {
@@ -507,13 +610,23 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: TextFormField(
-                                initialValue: _initialPayment.toStringAsFixed(2),
-                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                initialValue: _initialPayment.toStringAsFixed(
+                                  2,
+                                ),
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
                                 decoration: InputDecoration(
                                   labelText: 'Initial Paid',
                                   prefixText: '$currency ',
-                                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                  contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 8,
+                                  ),
                                 ),
                                 onChanged: (val) {
                                   final num = double.tryParse(val) ?? 0.0;
@@ -524,19 +637,29 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        Row(
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
                           children: [
                             TextButton.icon(
                               onPressed: _grandTotal > 0
-                                  ? () => setState(() => _initialPayment = _grandTotal)
+                                  ? () => setState(
+                                      () => _initialPayment = _grandTotal,
+                                    )
                                   : null,
-                              icon: const Icon(Icons.check_circle_outline_rounded, size: 16),
+                              icon: const Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 16,
+                              ),
                               label: const Text('Pay In Full'),
                             ),
-                            const SizedBox(width: 8),
                             TextButton.icon(
-                              onPressed: () => setState(() => _initialPayment = 0.0),
-                              icon: const Icon(Icons.hourglass_empty_rounded, size: 16),
+                              onPressed: () =>
+                                  setState(() => _initialPayment = 0.0),
+                              icon: const Icon(
+                                Icons.hourglass_empty_rounded,
+                                size: 16,
+                              ),
                               label: const Text('Pay Later (Full Credit)'),
                             ),
                           ],
@@ -547,8 +670,13 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                           decoration: InputDecoration(
                             labelText: 'Notes / Remarks',
                             hintText: 'Internal note or reference...',
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 8,
+                            ),
                           ),
                         ),
                       ],
@@ -561,14 +689,22 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.25),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.primaryContainer.withValues(alpha: 0.25),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Column(
                     children: [
-                      _SummaryRow(label: 'Taxable Subtotal', value: '$currency ${_subtotal.toStringAsFixed(2)}'),
+                      _SummaryRow(
+                        label: 'Taxable Subtotal',
+                        value: '$currency ${_subtotal.toStringAsFixed(2)}',
+                      ),
                       const SizedBox(height: 4),
-                      _SummaryRow(label: 'Total GST / Tax', value: '$currency ${_taxTotal.toStringAsFixed(2)}'),
+                      _SummaryRow(
+                        label: 'Total GST / Tax',
+                        value: '$currency ${_taxTotal.toStringAsFixed(2)}',
+                      ),
                       const Divider(height: 14),
                       _SummaryRow(
                         label: 'Grand Total',
@@ -579,14 +715,18 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                       const SizedBox(height: 4),
                       _SummaryRow(
                         label: 'Initial Payment',
-                        value: '$currency ${_initialPayment.toStringAsFixed(2)}',
+                        value:
+                            '$currency ${_initialPayment.toStringAsFixed(2)}',
                       ),
                       const SizedBox(height: 4),
                       _SummaryRow(
                         label: 'Balance Payable',
-                        value: '$currency ${(_grandTotal - _initialPayment).clamp(0.0, double.infinity).toStringAsFixed(2)}',
+                        value:
+                            '$currency ${(_grandTotal - _initialPayment).clamp(0.0, double.infinity).toStringAsFixed(2)}',
                         isBold: true,
-                        color: (_grandTotal - _initialPayment) > 0 ? Theme.of(context).colorScheme.error : null,
+                        color: (_grandTotal - _initialPayment) > 0
+                            ? Theme.of(context).colorScheme.error
+                            : null,
                       ),
                     ],
                   ),
@@ -612,13 +752,22 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
                   )
                 : const Icon(Icons.check_rounded),
-            label: Text(_submitting ? 'Recording Purchase...' : 'Confirm & Post Purchase ($currency ${_grandTotal.toStringAsFixed(2)})'),
+            label: Text(
+              _submitting
+                  ? 'Recording Purchase...'
+                  : 'Confirm & Post Purchase ($currency ${_grandTotal.toStringAsFixed(2)})',
+            ),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),
@@ -635,8 +784,14 @@ class _MobilePurchaseCreatePageState extends State<MobilePurchaseCreatePage> {
     );
     if (selected != null && mounted) {
       setState(() {
-        _selectedSupplierId = (selected['party_id'] ?? selected['supplier_id'] ?? selected['id']).toString();
-        _selectedSupplierName = (selected['party_name'] ?? selected['supplier_name'] ?? selected['name']).toString();
+        _selectedSupplierId =
+            (selected['party_id'] ?? selected['supplier_id'] ?? selected['id'])
+                .toString();
+        _selectedSupplierName =
+            (selected['party_name'] ??
+                    selected['supplier_name'] ??
+                    selected['name'])
+                .toString();
       });
     }
   }
@@ -679,18 +834,18 @@ class _PurchaseItemEntry {
   double get totalAmount => taxableAmount + taxAmount;
 
   Map<String, dynamic> toMap() => {
-        if (variantId != null) 'variant_id': variantId,
-        if (variantId != null) 'product_id': variantId,
-        'item_name': name,
-        'unit_code': unitCode,
-        'quantity': quantity,
-        'unit_price': unitPrice,
-        'tax_rate': taxRate,
-        'discount_amount': discountAmount,
-        'taxable_amount': taxableAmount,
-        'tax_amount': taxAmount,
-        'line_total': totalAmount,
-      };
+    if (variantId != null) 'variant_id': variantId,
+    if (variantId != null) 'product_id': variantId,
+    'item_name': name,
+    'unit_code': unitCode,
+    'quantity': quantity,
+    'unit_price': unitPrice,
+    'tax_rate': taxRate,
+    'discount_amount': discountAmount,
+    'taxable_amount': taxableAmount,
+    'tax_amount': taxAmount,
+    'line_total': totalAmount,
+  };
 }
 
 class _SummaryRow extends StatelessWidget {
@@ -758,7 +913,9 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
     final q = _filter.trim().toLowerCase();
     final filtered = widget.suppliers.where((s) {
       if (q.isEmpty) return true;
-      final name = (s['party_name'] ?? s['supplier_name'] ?? s['name'] ?? '').toString().toLowerCase();
+      final name = (s['party_name'] ?? s['supplier_name'] ?? s['name'] ?? '')
+          .toString()
+          .toLowerCase();
       final phone = (s['phone'] ?? '').toString().toLowerCase();
       return name.contains(q) || phone.contains(q);
     }).toList();
@@ -796,8 +953,13 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
                   decoration: InputDecoration(
                     hintText: 'Search by supplier name or phone...',
                     prefixIcon: const Icon(Icons.search_rounded),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                   ),
                   onChanged: (val) => setState(() => _filter = val),
                 ),
@@ -810,17 +972,29 @@ class _SupplierPickerSheetState extends State<_SupplierPickerSheet> {
                 : ListView.separated(
                     controller: scroll,
                     itemCount: filtered.length,
-                    separatorBuilder: (context, index) => const Divider(height: 1),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final item = filtered[i];
-                      final name = (item['party_name'] ?? item['supplier_name'] ?? item['name'] ?? 'Supplier').toString();
+                      final name =
+                          (item['party_name'] ??
+                                  item['supplier_name'] ??
+                                  item['name'] ??
+                                  'Supplier')
+                              .toString();
                       final phone = (item['phone'] ?? '').toString();
-                      final due = item['outstanding'] ?? item['total_outstanding'];
+                      final due =
+                          item['outstanding'] ?? item['total_outstanding'];
                       return ListTile(
                         leading: CircleAvatar(
-                          child: Text(name.isNotEmpty ? name[0].toUpperCase() : 'S'),
+                          child: Text(
+                            name.isNotEmpty ? name[0].toUpperCase() : 'S',
+                          ),
                         ),
-                        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         subtitle: phone.isNotEmpty ? Text(phone) : null,
                         trailing: due != null
                             ? Text(
@@ -846,10 +1020,7 @@ class _AddItemSheet extends StatefulWidget {
   final List<Map<String, dynamic>> inventoryItems;
   final String currency;
 
-  const _AddItemSheet({
-    required this.inventoryItems,
-    required this.currency,
-  });
+  const _AddItemSheet({required this.inventoryItems, required this.currency});
 
   @override
   State<_AddItemSheet> createState() => _AddItemSheetState();
@@ -879,7 +1050,10 @@ class _AddItemSheetState extends State<_AddItemSheet> {
   void _onProductSelected(Map<String, dynamic> product) {
     setState(() {
       _selectedProduct = product;
-      final cost = product['cost_price'] ?? product['unit_price'] ?? product['purchase_rate'];
+      final cost =
+          product['cost_price'] ??
+          product['unit_price'] ??
+          product['purchase_rate'];
       if (cost != null) {
         _rateCtrl.text = cost.toString();
       }
@@ -897,27 +1071,43 @@ class _AddItemSheetState extends State<_AddItemSheet> {
   void _done() {
     final name = _customMode
         ? _customNameCtrl.text.trim()
-        : (_selectedProduct?['product_name'] ?? _selectedProduct?['name'] ?? '').toString();
+        : (_selectedProduct?['product_name'] ?? _selectedProduct?['name'] ?? '')
+              .toString();
 
     if (name.isEmpty) {
-      ThqNotify.error(context, 'Validation', message: 'Please specify an item name.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Please specify an item name.',
+      );
       return;
     }
 
     final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0.0;
     if (qty <= 0) {
-      ThqNotify.error(context, 'Validation', message: 'Quantity must be greater than zero.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Quantity must be greater than zero.',
+      );
       return;
     }
 
     final rate = double.tryParse(_rateCtrl.text.trim()) ?? 0.0;
     if (rate <= 0) {
-      ThqNotify.error(context, 'Validation', message: 'Purchase rate must be greater than zero.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Purchase rate must be greater than zero.',
+      );
       return;
     }
 
     final entry = _PurchaseItemEntry(
-      variantId: _customMode ? null : (_selectedProduct?['variant_id'] ?? _selectedProduct?['id'])?.toString(),
+      variantId: _customMode
+          ? null
+          : (_selectedProduct?['variant_id'] ?? _selectedProduct?['id'])
+                ?.toString(),
       name: name,
       unitCode: _unitCtrl.text.trim().isEmpty ? 'pcs' : _unitCtrl.text.trim(),
       quantity: qty,
@@ -944,15 +1134,21 @@ class _AddItemSheetState extends State<_AddItemSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
-                  'Add Line Item',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                const Expanded(
+                  child: Text(
+                    'Add Line Item',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
                 ),
+                const SizedBox(width: 8),
                 TextButton(
                   onPressed: () => setState(() => _customMode = !_customMode),
-                  child: Text(_customMode ? 'Pick from Products' : 'Custom Item Entry'),
+                  child: Text(
+                    _customMode ? 'Pick from Products' : 'Custom Item Entry',
+                  ),
                 ),
               ],
             ),
@@ -964,8 +1160,13 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                   decoration: InputDecoration(
                     hintText: 'Search product in inventory...',
                     prefixIcon: const Icon(Icons.search_rounded),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -974,16 +1175,24 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                   child: ListView.separated(
                     shrinkWrap: true,
                     itemCount: _filteredInventory.length.clamp(0, 50),
-                    separatorBuilder: (context, index) => const Divider(height: 1),
+                    separatorBuilder: (context, index) =>
+                        const Divider(height: 1),
                     itemBuilder: (_, i) {
                       final item = _filteredInventory[i];
-                      final name = (item['product_name'] ?? item['name'] ?? 'Product').toString();
+                      final name =
+                          (item['product_name'] ?? item['name'] ?? 'Product')
+                              .toString();
                       final stock = item['quantity'] ?? item['stock'];
                       final unit = item['unit_code'] ?? 'pcs';
                       return ListTile(
                         dense: true,
-                        title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: stock != null ? Text('Stock: $stock $unit') : null,
+                        title: Text(
+                          name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: stock != null
+                            ? Text('Stock: $stock $unit')
+                            : null,
                         onTap: () => _onProductSelected(item),
                       );
                     },
@@ -993,7 +1202,9 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                    (_selectedProduct!['product_name'] ?? _selectedProduct!['name']).toString(),
+                    (_selectedProduct!['product_name'] ??
+                            _selectedProduct!['name'])
+                        .toString(),
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
                   subtitle: const Text('Selected product'),
@@ -1009,7 +1220,9 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                 decoration: InputDecoration(
                   labelText: 'Item Name *',
                   hintText: 'e.g. Bulk Cement 50kg',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ],
@@ -1020,11 +1233,18 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                   flex: 2,
                   child: TextField(
                     controller: _qtyCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: 'Quantity *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
@@ -1035,8 +1255,13 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                     controller: _unitCtrl,
                     decoration: InputDecoration(
                       labelText: 'Unit',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
@@ -1045,12 +1270,19 @@ class _AddItemSheetState extends State<_AddItemSheet> {
                   flex: 2,
                   child: TextField(
                     controller: _rateCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: 'Rate *',
                       prefixText: '${widget.currency} ',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                   ),
                 ),
@@ -1058,14 +1290,23 @@ class _AddItemSheetState extends State<_AddItemSheet> {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<double>(
+              isExpanded: true,
               initialValue: _taxRate,
               decoration: InputDecoration(
                 labelText: 'GST Tax Rate',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
               ),
               items: const [
-                DropdownMenuItem(value: 0.0, child: Text('0% (Exempt / Non-GST)')),
+                DropdownMenuItem(
+                  value: 0.0,
+                  child: Text('0% (Exempt / Non-GST)'),
+                ),
                 DropdownMenuItem(value: 5.0, child: Text('5% GST')),
                 DropdownMenuItem(value: 12.0, child: Text('12% GST')),
                 DropdownMenuItem(value: 18.0, child: Text('18% GST')),
@@ -1082,7 +1323,9 @@ class _AddItemSheetState extends State<_AddItemSheet> {
               label: const Text('Add to Bill'),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(46),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
             ),
           ],
@@ -1095,7 +1338,9 @@ class _AddItemSheetState extends State<_AddItemSheet> {
     final q = _searchCtrl.text.trim().toLowerCase();
     if (q.isEmpty) return widget.inventoryItems;
     return widget.inventoryItems.where((item) {
-      final name = (item['product_name'] ?? item['name'] ?? '').toString().toLowerCase();
+      final name = (item['product_name'] ?? item['name'] ?? '')
+          .toString()
+          .toLowerCase();
       final sku = (item['sku'] ?? '').toString().toLowerCase();
       return name.contains(q) || sku.contains(q);
     }).toList();

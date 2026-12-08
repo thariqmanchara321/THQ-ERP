@@ -641,6 +641,7 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
                     });
                   }
                   return DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _cat,
                     decoration: const InputDecoration(
                       labelText: 'Category',
@@ -751,6 +752,7 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _method,
                 decoration: const InputDecoration(
                   labelText: 'Payment Method',

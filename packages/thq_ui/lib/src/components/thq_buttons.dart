@@ -132,13 +132,17 @@ class _ThqButtonContent extends StatelessWidget {
         : icon == null
         ? null
         : Icon(icon, size: ThqTokens.iconSmall);
-    if (leading == null) return Text(label);
+    if (leading == null) {
+      return Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         leading,
         const SizedBox(width: ThqTokens.space8),
-        Text(label),
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ],
     );
   }

@@ -125,7 +125,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
       return invStatus == 'posted';
     }
     final invNum = row['invoice_number']?.toString();
-    return invNum != null && invNum.isNotEmpty && invStatus != 'void' && invStatus != 'cancelled';
+    return invNum != null &&
+        invNum.isNotEmpty &&
+        invStatus != 'void' &&
+        invStatus != 'cancelled';
   }
 
   String _derivedWorkflowStatus(Map<String, dynamic> row) {
@@ -177,16 +180,35 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
       _rows = switch (_status) {
         'needs_action' => rawRows.where(_isNeedsAction).toList(growable: false),
-        'draft' => rawRows.where((r) => _derivedWorkflowStatus(r) == 'draft').toList(growable: false),
-        'unbilled' => rawRows.where((r) => r['status'] == 'completed' && !_isBilled(r)).toList(growable: false),
-        'rate_pending' => rawRows.where((r) => !_isBilled(r) && r['status'] != 'cancelled' && _isRatePending(r)).toList(growable: false),
+        'draft' =>
+          rawRows
+              .where((r) => _derivedWorkflowStatus(r) == 'draft')
+              .toList(growable: false),
+        'unbilled' =>
+          rawRows
+              .where((r) => r['status'] == 'completed' && !_isBilled(r))
+              .toList(growable: false),
+        'rate_pending' =>
+          rawRows
+              .where(
+                (r) =>
+                    !_isBilled(r) &&
+                    r['status'] != 'cancelled' &&
+                    _isRatePending(r),
+              )
+              .toList(growable: false),
         'billed' => rawRows.where(_isBilled).toList(growable: false),
-        'cancelled' => rawRows.where((r) => r['status'] == 'cancelled').toList(growable: false),
+        'cancelled' =>
+          rawRows
+              .where((r) => r['status'] == 'cancelled')
+              .toList(growable: false),
         _ => rawRows,
       };
 
       if (_direction != null && _direction!.isNotEmpty && _direction != 'all') {
-        _rows = _rows.where((row) => row['direction'] == _direction).toList(growable: false);
+        _rows = _rows
+            .where((row) => row['direction'] == _direction)
+            .toList(growable: false);
       }
     } catch (error) {
       _error = error.toString();
@@ -255,7 +277,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
       );
       if (p != null) {
         final rawRate = dir == 'inbound' ? p['cost_price'] : p['selling_price'];
-        final numRate = rawRate is num ? rawRate.toDouble() : double.tryParse(rawRate?.toString() ?? '') ?? 0.0;
+        final numRate = rawRate is num
+            ? rawRate.toDouble()
+            : double.tryParse(rawRate?.toString() ?? '') ?? 0.0;
         // Suggested price from Daily Rate Board; manual rates take priority
         if (numRate > 0 && rateCtrl.text.isEmpty) {
           rateCtrl.text = numRate.toStringAsFixed(2);
@@ -272,8 +296,13 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
             final scheme = Theme.of(context).colorScheme;
 
             return Dialog(
-              insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              insetPadding: const EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: 24,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   maxWidth: 820,
@@ -284,11 +313,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   children: [
                     // DIALOG HEADER
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.surface,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(12),
+                        ),
+                        border: Border(
+                          bottom: BorderSide(color: scheme.outlineVariant),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -307,13 +343,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               direction == 'inbound'
                                   ? 'New Inward / Purchase Load Entry'
                                   : 'New Outward / Sales Dispatch Load',
-                              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
                           ),
                           IconButton(
                             visualDensity: VisualDensity.compact,
                             icon: const Icon(Icons.close, size: 20),
-                            onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                            onPressed: saving
+                                ? null
+                                : () => Navigator.of(dialogContext).pop(false),
                           ),
                         ],
                       ),
@@ -322,7 +363,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                     // DIALOG SCROLLABLE BODY (GROUPS 1, 2, 3)
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -330,13 +374,15 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             _FormSectionTitle(
                               number: '1',
                               title: 'Material & Measurement',
-                              subtitle: 'Select material, store, and enter physical or weighment dimensions',
+                              subtitle:
+                                  'Select material, store, and enter physical or weighment dimensions',
                             ),
                             const SizedBox(height: 8),
                             Row(
                               children: [
                                 Expanded(
                                   child: DropdownButtonFormField<String>(
+                                    isExpanded: true,
                                     initialValue: direction,
                                     decoration: const InputDecoration(
                                       labelText: 'Direction',
@@ -349,7 +395,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       ),
                                       DropdownMenuItem(
                                         value: 'outbound',
-                                        child: Text('Outbound | Yard → Customer'),
+                                        child: Text(
+                                          'Outbound | Yard → Customer',
+                                        ),
                                       ),
                                     ],
                                     onChanged: (value) => setLocalState(() {
@@ -370,7 +418,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     items: locations
                                         .map(
                                           (row) => DropdownMenuItem<String>(
-                                            value: row['location_id']?.toString(),
+                                            value: row['location_id']
+                                                ?.toString(),
                                             child: Text(
                                               '${row['code'] ?? ''} | ${row['name'] ?? ''}',
                                               overflow: TextOverflow.ellipsis,
@@ -424,7 +473,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             _FormSectionTitle(
                               number: '2',
                               title: 'Party & Transport Logistics',
-                              subtitle: 'Assign truck, driver, quarry source or customer destination',
+                              subtitle:
+                                  'Assign truck, driver, quarry source or customer destination',
                             ),
                             const SizedBox(height: 8),
                             Row(
@@ -442,11 +492,14 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     },
                                     onVehicleSelected: (veh) {
                                       setLocalState(() {
-                                        vehicleId = veh?['vehicle_id']?.toString() ?? veh?['id']?.toString();
+                                        vehicleId =
+                                            veh?['vehicle_id']?.toString() ??
+                                            veh?['id']?.toString();
                                         if (veh != null &&
                                             veh['default_driver_id'] != null &&
                                             driverId == null) {
-                                          driverId = veh['default_driver_id']?.toString();
+                                          driverId = veh['default_driver_id']
+                                              ?.toString();
                                         }
                                       });
                                     },
@@ -459,7 +512,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     initialDriverId: driverId,
                                     onDriverSelected: (drv) {
                                       setLocalState(() {
-                                        driverId = drv?['driver_id']?.toString() ?? drv?['id']?.toString();
+                                        driverId =
+                                            drv?['driver_id']?.toString() ??
+                                            drv?['id']?.toString();
                                       });
                                     },
                                   ),
@@ -467,7 +522,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               ],
                             ),
                             const SizedBox(height: 10),
-                            if (direction == 'inbound' || direction == 'direct_delivery')
+                            if (direction == 'inbound' ||
+                                direction == 'direct_delivery')
                               DropdownButtonFormField<String>(
                                 initialValue: supplierId,
                                 isExpanded: true,
@@ -489,8 +545,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 onChanged: (value) =>
                                     setLocalState(() => supplierId = value),
                               ),
-                            if (direction == 'outbound' || direction == 'direct_delivery') ...[
-                              if (direction == 'direct_delivery') const SizedBox(height: 10),
+                            if (direction == 'outbound' ||
+                                direction == 'direct_delivery') ...[
+                              if (direction == 'direct_delivery')
+                                const SizedBox(height: 10),
                               DropdownButtonFormField<String>(
                                 initialValue: customerId,
                                 isExpanded: true,
@@ -541,7 +599,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             TextField(
                               controller: reference,
                               decoration: const InputDecoration(
-                                labelText: 'Quarry Slip / Source Invoice Reference',
+                                labelText:
+                                    'Quarry Slip / Source Invoice Reference',
                                 isDense: true,
                               ),
                             ),
@@ -552,7 +611,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             _FormSectionTitle(
                               number: '3',
                               title: 'Rates, Freight & Overrides',
-                              subtitle: 'Per-load pricing, expenses, freight allowances, and truck capacity overrides',
+                              subtitle:
+                                  'Per-load pricing, expenses, freight allowances, and truck capacity overrides',
                             ),
                             const SizedBox(height: 8),
                             Row(
@@ -560,12 +620,16 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 Expanded(
                                   child: TextField(
                                     controller: rateCtrl,
-                                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                    keyboardType:
+                                        const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
                                     decoration: InputDecoration(
                                       labelText: direction == 'inbound'
                                           ? 'Material Buy Rate / ${measurementData.unitCode} (Optional)'
                                           : 'Material Sell Rate / ${measurementData.unitCode} (Optional)',
-                                      helperText: 'Optional. Final rate is confirmed on the invoice.',
+                                      helperText:
+                                          'Optional. Final rate is confirmed on the invoice.',
                                       prefixText: '₹ ',
                                       isDense: true,
                                     ),
@@ -575,18 +639,30 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 const SizedBox(width: 10),
                                 Expanded(
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 7,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                      color: scheme.surfaceContainerHighest
+                                          .withValues(alpha: 0.5),
                                       borderRadius: BorderRadius.circular(6),
-                                      border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                                      border: Border.all(
+                                        color: scheme.outlineVariant.withValues(
+                                          alpha: 0.5,
+                                        ),
+                                      ),
                                     ),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Text(
                                           'Estimated Load Value',
-                                          style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            color: scheme.onSurfaceVariant,
+                                          ),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
@@ -596,7 +672,12 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                           style: TextStyle(
                                             fontSize: 13,
                                             fontWeight: FontWeight.w700,
-                                            color: (_double(rateCtrl.text) ?? 0.0) > 0 ? null : const Color(0xFFC06200),
+                                            color:
+                                                (_double(rateCtrl.text) ??
+                                                        0.0) >
+                                                    0
+                                                ? null
+                                                : const Color(0xFFC06200),
                                           ),
                                         ),
                                       ],
@@ -607,22 +688,33 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             ),
                             const SizedBox(height: 10),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
-                                color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                                color: scheme.surfaceContainerHighest
+                                    .withValues(alpha: 0.35),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: SwitchListTile.adaptive(
                                 contentPadding: EdgeInsets.zero,
                                 dense: true,
                                 value: capacityOverride,
-                                title: const Text('Allow Truck Capacity Override', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                title: const Text(
+                                  'Allow Truck Capacity Override',
+                                  style: TextStyle(
+                                    fontSize: 12.5,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                                 subtitle: const Text(
                                   'Requires supervisor reason if load volume exceeds vehicle registration tare/capacity.',
                                   style: TextStyle(fontSize: 11),
                                 ),
-                                onChanged: (value) =>
-                                    setLocalState(() => capacityOverride = value),
+                                onChanged: (value) => setLocalState(
+                                  () => capacityOverride = value,
+                                ),
                               ),
                             ),
                             if (capacityOverride) ...[
@@ -636,7 +728,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               ),
                             ],
                             const SizedBox(height: 10),
-                            if (_context['can_manage_costs'] == true && locationId != null)
+                            if (_context['can_manage_costs'] == true &&
+                                locationId != null)
                               LoadCostEditor(
                                 session: widget.session,
                                 locationId: locationId!,
@@ -644,7 +737,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 driverId: driverId,
                                 contextData: _context,
                                 costs: costs,
-                                onChanged: (v) => setLocalState(() => costs = v),
+                                onChanged: (v) =>
+                                    setLocalState(() => costs = v),
                               ),
                             const SizedBox(height: 10),
                             OutlinedButton.icon(
@@ -659,7 +753,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                         setLocalState(() => delivery = details);
                                       }
                                     },
-                              icon: const Icon(Icons.local_shipping_outlined, size: 16),
+                              icon: const Icon(
+                                Icons.local_shipping_outlined,
+                                size: 16,
+                              ),
                               label: Text(
                                 delivery.isEmpty
                                     ? 'Optional Delivery & Trip Details'
@@ -683,11 +780,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
                     // STICKY BOTTOM SUMMARY BAR (GROUP 4: REVIEW & CONFIRM)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 10,
+                      ),
                       decoration: BoxDecoration(
                         color: scheme.surface,
-                        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-                        border: Border(top: BorderSide(color: scheme.outlineVariant)),
+                        borderRadius: const BorderRadius.vertical(
+                          bottom: Radius.circular(12),
+                        ),
+                        border: Border(
+                          top: BorderSide(color: scheme.outlineVariant),
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -697,9 +801,14 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               runSpacing: 4,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: scheme.primary.withValues(alpha: 0.10),
+                                    color: scheme.primary.withValues(
+                                      alpha: 0.10,
+                                    ),
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   child: Text(
@@ -712,9 +821,14 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   ),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF00875A).withValues(alpha: 0.10),
+                                    color: const Color(
+                                      0xFF00875A,
+                                    ).withValues(alpha: 0.10),
                                     borderRadius: BorderRadius.circular(5),
                                   ),
                                   child: Text(
@@ -728,7 +842,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 ),
                                 if (measurementData.calculatedCft > 0)
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: scheme.surfaceContainerHighest,
                                       borderRadius: BorderRadius.circular(5),
@@ -743,7 +860,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     ),
                                   ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
                                   decoration: BoxDecoration(
                                     color: scheme.surfaceContainerHighest,
                                     borderRadius: BorderRadius.circular(5),
@@ -755,7 +875,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.w700,
-                                      color: (_double(rateCtrl.text) ?? 0.0) > 0 ? null : const Color(0xFFC06200),
+                                      color: (_double(rateCtrl.text) ?? 0.0) > 0
+                                          ? null
+                                          : const Color(0xFFC06200),
                                     ),
                                   ),
                                 ),
@@ -763,21 +885,29 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             ),
                           ),
                           TextButton(
-                            onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                            onPressed: saving
+                                ? null
+                                : () => Navigator.of(dialogContext).pop(false),
                             child: const Text('Cancel'),
                           ),
                           const SizedBox(width: 8),
                           FilledButton.icon(
                             icon: Icon(
-                              direction == 'inbound' ? Icons.south_west_rounded : Icons.north_east_rounded,
+                              direction == 'inbound'
+                                  ? Icons.south_west_rounded
+                                  : Icons.north_east_rounded,
                               size: 15,
                             ),
-                            label: Text(saving ? 'Saving…' : 'Create Draft Load'),
+                            label: Text(
+                              saving ? 'Saving…' : 'Create Draft Load',
+                            ),
                             onPressed: saving
                                 ? null
                                 : () async {
                                     if (locationId == null) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         const SnackBar(
                                           content: Text(
                                             'Please select an explicit store. Transactions cannot be posted to Merged / All Stores scope.',
@@ -788,18 +918,25 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       return;
                                     }
                                     if (productId == null) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         const SnackBar(
                                           content: Text('Select a material.'),
                                         ),
                                       );
                                       return;
                                     }
-                                    final quantity = measurementData.physicalQty;
+                                    final quantity =
+                                        measurementData.physicalQty;
                                     if (quantity <= 0) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
                                         const SnackBar(
-                                          content: Text('Enter a positive quantity.'),
+                                          content: Text(
+                                            'Enter a positive quantity.',
+                                          ),
                                         ),
                                       );
                                       return;
@@ -807,25 +944,45 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
                                     // Vehicle Capacity Validation
                                     if (vehicleId != null) {
-                                      final veh = vehicles.cast<Map<String, dynamic>?>().firstWhere(
-                                        (v) => v?['vehicle_id']?.toString() == vehicleId || v?['id']?.toString() == vehicleId,
-                                        orElse: () => null,
-                                      );
-                                      final nomCap = veh?['nominal_capacity_cft'] is num
-                                          ? (veh!['nominal_capacity_cft'] as num).toDouble()
-                                          : double.tryParse(veh?['nominal_capacity_cft']?.toString() ?? '');
+                                      final veh = vehicles
+                                          .cast<Map<String, dynamic>?>()
+                                          .firstWhere(
+                                            (v) =>
+                                                v?['vehicle_id']?.toString() ==
+                                                    vehicleId ||
+                                                v?['id']?.toString() ==
+                                                    vehicleId,
+                                            orElse: () => null,
+                                          );
+                                      final nomCap =
+                                          veh?['nominal_capacity_cft'] is num
+                                          ? (veh!['nominal_capacity_cft']
+                                                    as num)
+                                                .toDouble()
+                                          : double.tryParse(
+                                              veh?['nominal_capacity_cft']
+                                                      ?.toString() ??
+                                                  '',
+                                            );
                                       if (nomCap != null && nomCap > 0) {
-                                        final qtyCft = measurementData.calculatedCft > 0
+                                        final qtyCft =
+                                            measurementData.calculatedCft > 0
                                             ? measurementData.calculatedCft
-                                            : (measurementData.unitCode == 'CFT' ? measurementData.physicalQty : 0.0);
-                                        final capError = MaterialMeasurementEngine.validateTruckCapacity(
-                                          loadQtyCft: qtyCft,
-                                          nominalCapacityCft: nomCap,
-                                          allowOverride: capacityOverride,
-                                          overrideReason: overrideReason.text,
-                                        );
+                                            : (measurementData.unitCode == 'CFT'
+                                                  ? measurementData.physicalQty
+                                                  : 0.0);
+                                        final capError =
+                                            MaterialMeasurementEngine.validateTruckCapacity(
+                                              loadQtyCft: qtyCft,
+                                              nominalCapacityCft: nomCap,
+                                              allowOverride: capacityOverride,
+                                              overrideReason:
+                                                  overrideReason.text,
+                                            );
                                         if (capError != null) {
-                                          ScaffoldMessenger.of(context).showSnackBar(
+                                          ScaffoldMessenger.of(
+                                            context,
+                                          ).showSnackBar(
                                             SnackBar(
                                               content: Text(capError),
                                               backgroundColor: Colors.red,
@@ -838,63 +995,89 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
                                     setLocalState(() => saving = true);
                                     try {
-                                        final enteredRate = _double(rateCtrl.text) ?? 0.0;
-                                        final effectiveDelivery = Map<String, dynamic>.from(delivery);
-                                        if (enteredRate > 0) {
-                                          final effectiveQty = measurementData.approvedBillableQty > 0
-                                              ? measurementData.approvedBillableQty
-                                              : measurementData.physicalQty;
-                                          if (direction == 'inbound') {
-                                            effectiveDelivery['purchasing_price'] = enteredRate;
-                                            effectiveDelivery['purchasing_total'] = enteredRate * effectiveQty;
-                                          } else {
-                                            effectiveDelivery['selling_price'] = enteredRate;
-                                            effectiveDelivery['selling_total'] = enteredRate * effectiveQty;
-                                          }
+                                      final enteredRate =
+                                          _double(rateCtrl.text) ?? 0.0;
+                                      final effectiveDelivery =
+                                          Map<String, dynamic>.from(delivery);
+                                      if (enteredRate > 0) {
+                                        final effectiveQty =
+                                            measurementData
+                                                    .approvedBillableQty >
+                                                0
+                                            ? measurementData
+                                                  .approvedBillableQty
+                                            : measurementData.physicalQty;
+                                        if (direction == 'inbound') {
+                                          effectiveDelivery['purchasing_price'] =
+                                              enteredRate;
+                                          effectiveDelivery['purchasing_total'] =
+                                              enteredRate * effectiveQty;
+                                        } else {
+                                          effectiveDelivery['selling_price'] =
+                                              enteredRate;
+                                          effectiveDelivery['selling_total'] =
+                                              enteredRate * effectiveQty;
                                         }
+                                      }
 
-                                        await _service.createLoad(
-                                          tenantId: widget.session.business.id,
-                                          direction: direction,
-                                          locationId: locationId,
-                                          variantId: productId!,
-                                          quantity: quantity,
-                                          unitCode: measurementData.unitCode,
-                                          measurementMethod: measurementData.method,
-                                          bodyLengthFt: measurementData.length,
-                                          bodyWidthFt: measurementData.width,
-                                          bodyHeightFt: measurementData.height,
-                                          rawDimensions: measurementData.toRawDimensionsMap(),
-                                          dimensionUnit: measurementData.dimensionUnit,
-                                          calculatedCft: measurementData.calculatedCft,
-                                          heapAdjustmentCft: measurementData.heapAdjustmentCft,
-                                          approvedBillableQty: measurementData.approvedBillableQty,
-                                          approvedBy: widget.session.userId.isNotEmpty ? widget.session.userId : null,
-                                          measurementNotes: measurementData.varianceReason,
-                                          vehicleId: vehicleId,
-                                          driverId: driverId,
-                                          supplierId: supplierId,
-                                          customerId: customerId,
-                                          sourceName: source.text,
-                                          destinationName: destination.text,
-                                          sourceReference: reference.text,
-                                          freightMode: freightMode,
-                                          freightAmount: _double(freight.text) ?? 0,
-                                          capacityOverride: capacityOverride,
-                                          capacityOverrideReason: overrideReason.text,
-                                          notes: notes.text,
-                                          costs: costs,
-                                          delivery: effectiveDelivery,
-                                          requestId: requestId,
-                                        );
+                                      await _service.createLoad(
+                                        tenantId: widget.session.business.id,
+                                        direction: direction,
+                                        locationId: locationId,
+                                        variantId: productId!,
+                                        quantity: quantity,
+                                        unitCode: measurementData.unitCode,
+                                        measurementMethod:
+                                            measurementData.method,
+                                        bodyLengthFt: measurementData.length,
+                                        bodyWidthFt: measurementData.width,
+                                        bodyHeightFt: measurementData.height,
+                                        rawDimensions: measurementData
+                                            .toRawDimensionsMap(),
+                                        dimensionUnit:
+                                            measurementData.dimensionUnit,
+                                        calculatedCft:
+                                            measurementData.calculatedCft,
+                                        heapAdjustmentCft:
+                                            measurementData.heapAdjustmentCft,
+                                        approvedBillableQty:
+                                            measurementData.approvedBillableQty,
+                                        approvedBy:
+                                            widget.session.userId.isNotEmpty
+                                            ? widget.session.userId
+                                            : null,
+                                        measurementNotes:
+                                            measurementData.varianceReason,
+                                        vehicleId: vehicleId,
+                                        driverId: driverId,
+                                        supplierId: supplierId,
+                                        customerId: customerId,
+                                        sourceName: source.text,
+                                        destinationName: destination.text,
+                                        sourceReference: reference.text,
+                                        freightMode: freightMode,
+                                        freightAmount:
+                                            _double(freight.text) ?? 0,
+                                        capacityOverride: capacityOverride,
+                                        capacityOverrideReason:
+                                            overrideReason.text,
+                                        notes: notes.text,
+                                        costs: costs,
+                                        delivery: effectiveDelivery,
+                                        requestId: requestId,
+                                      );
                                       if (dialogContext.mounted) {
                                         Navigator.of(dialogContext).pop(true);
                                       }
                                     } catch (error) {
                                       if (!context.mounted) return;
                                       setLocalState(() => saving = false);
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        SnackBar(content: Text(error.toString())),
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(error.toString()),
+                                        ),
                                       );
                                     }
                                   },
@@ -1087,7 +1270,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
         final unitPrice = delRate is num
             ? delRate.toDouble()
             : double.tryParse(delRate?.toString() ?? '');
-        final loadUpdatedAt = DateTime.tryParse('${load['updated_at'] ?? load['created_at']}');
+        final loadUpdatedAt = DateTime.tryParse(
+          '${load['updated_at'] ?? load['created_at']}',
+        );
 
         final completed = await Navigator.of(context).push<bool>(
           MaterialPageRoute(
@@ -1353,10 +1538,13 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
         length: _double(detail['body_length_ft']?.toString() ?? ''),
         width: _double(detail['body_width_ft']?.toString() ?? ''),
         height: _double(detail['body_height_ft']?.toString() ?? ''),
-        calculatedCft: _double(detail['calculated_cft']?.toString() ?? '') ?? 0.0,
-        heapAdjustmentCft: _double(detail['heap_adjustment_cft']?.toString() ?? '') ?? 0.0,
+        calculatedCft:
+            _double(detail['calculated_cft']?.toString() ?? '') ?? 0.0,
+        heapAdjustmentCft:
+            _double(detail['heap_adjustment_cft']?.toString() ?? '') ?? 0.0,
         physicalQty: _double(detail['quantity']?.toString() ?? '') ?? 0.0,
-        approvedBillableQty: _double(detail['approved_billable_qty']?.toString() ?? '') ??
+        approvedBillableQty:
+            _double(detail['approved_billable_qty']?.toString() ?? '') ??
             (_double(detail['quantity']?.toString() ?? '') ?? 0.0),
         varianceReason: detail['measurement_notes']?.toString(),
       );
@@ -1393,7 +1581,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
             ? initialDelRate.toString()
             : '',
       );
-      DateTime loadDate = DateTime.tryParse('${detail['load_date']}') ?? DateTime.now();
+      DateTime loadDate =
+          DateTime.tryParse('${detail['load_date']}') ?? DateTime.now();
       var saving = false;
 
       try {
@@ -1405,8 +1594,13 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               final scheme = Theme.of(context).colorScheme;
 
               return Dialog(
-                insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                insetPadding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 24,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: 820,
@@ -1417,11 +1611,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                     children: [
                       // HEADER
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         decoration: BoxDecoration(
                           color: scheme.surface,
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-                          border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(12),
+                          ),
+                          border: Border(
+                            bottom: BorderSide(color: scheme.outlineVariant),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -1430,13 +1631,19 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                             Expanded(
                               child: Text(
                                 'Edit ${detail['load_number']} (${direction.toUpperCase()})',
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                ),
                               ),
                             ),
                             IconButton(
                               visualDensity: VisualDensity.compact,
                               icon: const Icon(Icons.close, size: 20),
-                              onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                              onPressed: saving
+                                  ? null
+                                  : () =>
+                                        Navigator.of(dialogContext).pop(false),
                             ),
                           ],
                         ),
@@ -1445,20 +1652,25 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                       // SCROLLABLE BODY
                       Expanded(
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _FormSectionTitle(
                                 number: '1',
                                 title: 'Material & Measurement',
-                                subtitle: 'Update material variant, location, and dimensions',
+                                subtitle:
+                                    'Update material variant, location, and dimensions',
                               ),
                               const SizedBox(height: 8),
                               Row(
                                 children: [
                                   Expanded(
                                     child: DropdownButtonFormField<String>(
+                                      isExpanded: true,
                                       initialValue: direction,
                                       decoration: const InputDecoration(
                                         labelText: 'Direction',
@@ -1467,11 +1679,15 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       items: const [
                                         DropdownMenuItem(
                                           value: 'inbound',
-                                          child: Text('Inbound | Quarry → Yard'),
+                                          child: Text(
+                                            'Inbound | Quarry → Yard',
+                                          ),
                                         ),
                                         DropdownMenuItem(
                                           value: 'outbound',
-                                          child: Text('Outbound | Yard → Customer'),
+                                          child: Text(
+                                            'Outbound | Yard → Customer',
+                                          ),
                                         ),
                                       ],
                                       onChanged: (value) => setLocalState(() {
@@ -1496,7 +1712,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       items: locations
                                           .map(
                                             (entry) => DropdownMenuItem<String>(
-                                              value: entry['location_id']?.toString(),
+                                              value: entry['location_id']
+                                                  ?.toString(),
                                               child: Text(
                                                 '${entry['code'] ?? ''} | ${entry['name'] ?? ''}',
                                                 overflow: TextOverflow.ellipsis,
@@ -1504,8 +1721,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                             ),
                                           )
                                           .toList(),
-                                      onChanged: (value) =>
-                                          setLocalState(() => locationId = value),
+                                      onChanged: (value) => setLocalState(
+                                        () => locationId = value,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -1549,25 +1767,36 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       onPressed: saving
                                           ? null
                                           : () async {
-                                              final picked = await showDatePicker(
-                                                context: context,
-                                                initialDate: loadDate,
-                                                firstDate: DateTime(2020),
-                                                lastDate: DateTime(2100),
-                                              );
+                                              final picked =
+                                                  await showDatePicker(
+                                                    context: context,
+                                                    initialDate: loadDate,
+                                                    firstDate: DateTime(2020),
+                                                    lastDate: DateTime(2100),
+                                                  );
                                               if (picked != null) {
-                                                setLocalState(() => loadDate = picked);
+                                                setLocalState(
+                                                  () => loadDate = picked,
+                                                );
                                               }
                                             },
-                                      icon: const Icon(Icons.calendar_today, size: 16),
-                                      label: Text('Loading Date: ${StaffLoadService.date(loadDate)}'),
+                                      icon: const Icon(
+                                        Icons.calendar_today,
+                                        size: 16,
+                                      ),
+                                      label: Text(
+                                        'Loading Date: ${StaffLoadService.date(loadDate)}',
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 10),
                                   Expanded(
                                     child: TextField(
                                       controller: rateCtrl,
-                                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                      keyboardType:
+                                          const TextInputType.numberWithOptions(
+                                            decimal: true,
+                                          ),
                                       decoration: InputDecoration(
                                         labelText: direction == 'outbound'
                                             ? 'Selling Rate / Unit (₹)'
@@ -1583,7 +1812,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               _FormSectionTitle(
                                 number: '2',
                                 title: 'Party & Transport Logistics',
-                                subtitle: 'Vehicle, driver, quarry and destination site',
+                                subtitle:
+                                    'Vehicle, driver, quarry and destination site',
                               ),
                               const SizedBox(height: 8),
                               Row(
@@ -1601,11 +1831,15 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       },
                                       onVehicleSelected: (veh) {
                                         setLocalState(() {
-                                          vehicleId = veh?['vehicle_id']?.toString() ?? veh?['id']?.toString();
+                                          vehicleId =
+                                              veh?['vehicle_id']?.toString() ??
+                                              veh?['id']?.toString();
                                           if (veh != null &&
-                                              veh['default_driver_id'] != null &&
+                                              veh['default_driver_id'] !=
+                                                  null &&
                                               driverId == null) {
-                                            driverId = veh['default_driver_id']?.toString();
+                                            driverId = veh['default_driver_id']
+                                                ?.toString();
                                           }
                                         });
                                       },
@@ -1618,7 +1852,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       initialDriverId: driverId,
                                       onDriverSelected: (drv) {
                                         setLocalState(() {
-                                          driverId = drv?['driver_id']?.toString() ?? drv?['id']?.toString();
+                                          driverId =
+                                              drv?['driver_id']?.toString() ??
+                                              drv?['id']?.toString();
                                         });
                                       },
                                     ),
@@ -1637,7 +1873,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   items: suppliers
                                       .map(
                                         (entry) => DropdownMenuItem<String>(
-                                          value: entry['supplier_id']?.toString(),
+                                          value: entry['supplier_id']
+                                              ?.toString(),
                                           child: Text(
                                             '${entry['name'] ?? ''}',
                                             overflow: TextOverflow.ellipsis,
@@ -1659,7 +1896,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   items: customers
                                       .map(
                                         (entry) => DropdownMenuItem<String>(
-                                          value: entry['customer_id']?.toString(),
+                                          value: entry['customer_id']
+                                              ?.toString(),
                                           child: Text(
                                             '${entry['name'] ?? ''}',
                                             overflow: TextOverflow.ellipsis,
@@ -1698,7 +1936,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               TextField(
                                 controller: reference,
                                 decoration: const InputDecoration(
-                                  labelText: 'Quarry Slip / Source Invoice Reference',
+                                  labelText:
+                                      'Quarry Slip / Source Invoice Reference',
                                   isDense: true,
                                 ),
                               ),
@@ -1707,26 +1946,38 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               _FormSectionTitle(
                                 number: '3',
                                 title: 'Rates, Freight & Overrides',
-                                subtitle: 'Per-load expenses and operational parameters',
+                                subtitle:
+                                    'Per-load expenses and operational parameters',
                               ),
                               const SizedBox(height: 8),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                                  color: scheme.surfaceContainerHighest
+                                      .withValues(alpha: 0.35),
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: SwitchListTile.adaptive(
                                   contentPadding: EdgeInsets.zero,
                                   dense: true,
                                   value: capacityOverride,
-                                  title: const Text('Allow Truck Capacity Override', style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+                                  title: const Text(
+                                    'Allow Truck Capacity Override',
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
                                   subtitle: const Text(
                                     'Requires supervisor reason if load volume exceeds vehicle registration tare/capacity.',
                                     style: TextStyle(fontSize: 11),
                                   ),
-                                  onChanged: (value) =>
-                                      setLocalState(() => capacityOverride = value),
+                                  onChanged: (value) => setLocalState(
+                                    () => capacityOverride = value,
+                                  ),
                                 ),
                               ),
                               if (capacityOverride) ...[
@@ -1740,7 +1991,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 ),
                               ],
                               const SizedBox(height: 10),
-                              if (_context['can_manage_costs'] == true && locationId != null)
+                              if (_context['can_manage_costs'] == true &&
+                                  locationId != null)
                                 LoadCostEditor(
                                   session: widget.session,
                                   locationId: locationId!,
@@ -1748,7 +2000,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   driverId: driverId,
                                   contextData: _context,
                                   costs: costs,
-                                  onChanged: (v) => setLocalState(() => costs = v),
+                                  onChanged: (v) =>
+                                      setLocalState(() => costs = v),
                                 ),
                               const SizedBox(height: 10),
                               OutlinedButton.icon(
@@ -1759,11 +2012,17 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                           context,
                                           initial: delivery,
                                         );
-                                        if (details != null && context.mounted) {
-                                          setLocalState(() => delivery = details);
+                                        if (details != null &&
+                                            context.mounted) {
+                                          setLocalState(
+                                            () => delivery = details,
+                                          );
                                         }
                                       },
-                                icon: const Icon(Icons.local_shipping_outlined, size: 16),
+                                icon: const Icon(
+                                  Icons.local_shipping_outlined,
+                                  size: 16,
+                                ),
                                 label: Text(
                                   delivery.isEmpty
                                       ? 'Optional Delivery & Trip Details'
@@ -1787,11 +2046,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
                       // STICKY FOOTER
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
                         decoration: BoxDecoration(
                           color: scheme.surface,
-                          borderRadius: const BorderRadius.vertical(bottom: Radius.circular(12)),
-                          border: Border(top: BorderSide(color: scheme.outlineVariant)),
+                          borderRadius: const BorderRadius.vertical(
+                            bottom: Radius.circular(12),
+                          ),
+                          border: Border(
+                            top: BorderSide(color: scheme.outlineVariant),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -1801,9 +2067,14 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                 runSpacing: 4,
                                 children: [
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: scheme.primary.withValues(alpha: 0.10),
+                                      color: scheme.primary.withValues(
+                                        alpha: 0.10,
+                                      ),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Text(
@@ -1816,9 +2087,14 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                     ),
                                   ),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 8,
+                                      vertical: 3,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFF00875A).withValues(alpha: 0.10),
+                                      color: const Color(
+                                        0xFF00875A,
+                                      ).withValues(alpha: 0.10),
                                       borderRadius: BorderRadius.circular(5),
                                     ),
                                     child: Text(
@@ -1832,7 +2108,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   ),
                                   if (measurementData.calculatedCft > 0)
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: scheme.surfaceContainerHighest,
                                         borderRadius: BorderRadius.circular(5),
@@ -1850,7 +2129,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               ),
                             ),
                             TextButton(
-                              onPressed: saving ? null : () => Navigator.of(dialogContext).pop(false),
+                              onPressed: saving
+                                  ? null
+                                  : () =>
+                                        Navigator.of(dialogContext).pop(false),
                               child: const Text('Cancel'),
                             ),
                             const SizedBox(width: 8),
@@ -1859,27 +2141,47 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                   ? null
                                   : () async {
                                       if (productId == null) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Select a material.')),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text('Select a material.'),
+                                          ),
                                         );
                                         return;
                                       }
-                                      final editedQuantity = measurementData.physicalQty;
+                                      final editedQuantity =
+                                          measurementData.physicalQty;
                                       if (editedQuantity <= 0) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          const SnackBar(content: Text('Enter a positive quantity.')),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          const SnackBar(
+                                            content: Text(
+                                              'Enter a positive quantity.',
+                                            ),
+                                          ),
                                         );
                                         return;
                                       }
 
-                                      final enteredRate = _double(rateCtrl.text) ?? 0.0;
+                                      final enteredRate =
+                                          _double(rateCtrl.text) ?? 0.0;
                                       if (enteredRate > 0) {
                                         if (direction == 'outbound') {
-                                          delivery['selling_price'] = enteredRate;
-                                          delivery['selling_total'] = enteredRate * measurementData.approvedBillableQty;
+                                          delivery['selling_price'] =
+                                              enteredRate;
+                                          delivery['selling_total'] =
+                                              enteredRate *
+                                              measurementData
+                                                  .approvedBillableQty;
                                         } else {
-                                          delivery['purchasing_price'] = enteredRate;
-                                          delivery['purchasing_total'] = enteredRate * measurementData.approvedBillableQty;
+                                          delivery['purchasing_price'] =
+                                              enteredRate;
+                                          delivery['purchasing_total'] =
+                                              enteredRate *
+                                              measurementData
+                                                  .approvedBillableQty;
                                         }
                                       }
 
@@ -1894,28 +2196,44 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                           loadDate: loadDate,
                                           quantity: editedQuantity,
                                           unitCode: measurementData.unitCode,
-                                          measurementMethod: measurementData.method,
+                                          measurementMethod:
+                                              measurementData.method,
                                           bodyLengthFt: measurementData.length,
                                           bodyWidthFt: measurementData.width,
                                           bodyHeightFt: measurementData.height,
-                                          rawDimensions: measurementData.toRawDimensionsMap(),
-                                          dimensionUnit: measurementData.dimensionUnit,
-                                          calculatedCft: measurementData.calculatedCft,
-                                          heapAdjustmentCft: measurementData.heapAdjustmentCft,
-                                          approvedBillableQty: measurementData.approvedBillableQty,
-                                          approvedBy: widget.session.userId.isNotEmpty ? widget.session.userId : null,
-                                          measurementNotes: measurementData.varianceReason,
+                                          rawDimensions: measurementData
+                                              .toRawDimensionsMap(),
+                                          dimensionUnit:
+                                              measurementData.dimensionUnit,
+                                          calculatedCft:
+                                              measurementData.calculatedCft,
+                                          heapAdjustmentCft:
+                                              measurementData.heapAdjustmentCft,
+                                          approvedBillableQty: measurementData
+                                              .approvedBillableQty,
+                                          approvedBy:
+                                              widget.session.userId.isNotEmpty
+                                              ? widget.session.userId
+                                              : null,
+                                          measurementNotes:
+                                              measurementData.varianceReason,
                                           vehicleId: vehicleId,
                                           driverId: driverId,
-                                          supplierId: direction == 'inbound' ? supplierId : null,
-                                          customerId: direction == 'outbound' ? customerId : null,
+                                          supplierId: direction == 'inbound'
+                                              ? supplierId
+                                              : null,
+                                          customerId: direction == 'outbound'
+                                              ? customerId
+                                              : null,
                                           sourceName: source.text,
                                           destinationName: destination.text,
                                           sourceReference: reference.text,
                                           freightMode: freightMode,
-                                          freightAmount: _double(freight.text) ?? 0,
+                                          freightAmount:
+                                              _double(freight.text) ?? 0,
                                           capacityOverride: capacityOverride,
-                                          capacityOverrideReason: overrideReason.text,
+                                          capacityOverrideReason:
+                                              overrideReason.text,
                                           notes: notes.text,
                                           costs: costs,
                                           delivery: delivery,
@@ -1926,8 +2244,12 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                                       } catch (error) {
                                         if (!context.mounted) return;
                                         setLocalState(() => saving = false);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text(error.toString())),
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(error.toString()),
+                                          ),
                                         );
                                       }
                                     },
@@ -1990,7 +2312,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             ),
             onPressed: () => _confirmLoad(row),
-            child: const Text('Confirm Load', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Confirm Load',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            ),
           ),
         if (derived == 'rate_pending' && canEdit)
           FilledButton.tonal(
@@ -2001,7 +2326,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             ),
             onPressed: () => _editLoad(row),
-            child: const Text('Set Rate / Edit', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+            child: const Text(
+              'Set Rate / Edit',
+              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+            ),
           )
         else if (canBill)
           FilledButton.tonal(
@@ -2070,13 +2398,19 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
     final rawDate = row['load_date'] ?? row['created_at'];
     if (rawDate == null) return '';
     try {
-      return DateFormat('dd MMM yyyy').format(DateTime.parse(rawDate.toString()));
+      return DateFormat(
+        'dd MMM yyyy',
+      ).format(DateTime.parse(rawDate.toString()));
     } catch (_) {
       return rawDate.toString();
     }
   }
 
-  Widget _buildLoadAmount(Map<String, dynamic> row, ColorScheme scheme, {bool isLarge = false}) {
+  Widget _buildLoadAmount(
+    Map<String, dynamic> row,
+    ColorScheme scheme, {
+    bool isLarge = false,
+  }) {
     final isBilled = _isBilled(row);
     final isRatePending = _isRatePending(row);
     final invGrandTotal = row['invoice_grand_total'] is num
@@ -2104,7 +2438,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFFFF8B00).withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: const Color(0xFFFF8B00).withValues(alpha: 0.4), width: 0.8),
+          border: Border.all(
+            color: const Color(0xFFFF8B00).withValues(alpha: 0.4),
+            width: 0.8,
+          ),
         ),
         child: const Text(
           'Amount Pending',
@@ -2119,7 +2456,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
     final qty = row['approved_billable_qty'] is num
         ? (row['approved_billable_qty'] as num).toDouble()
-        : (row['quantity'] is num ? (row['quantity'] as num).toDouble() : double.tryParse(row['quantity']?.toString() ?? '') ?? 0.0);
+        : (row['quantity'] is num
+              ? (row['quantity'] as num).toDouble()
+              : double.tryParse(row['quantity']?.toString() ?? '') ?? 0.0);
     final invRate = row['invoice_rate'] is num
         ? (row['invoice_rate'] as num).toDouble()
         : double.tryParse(row['invoice_rate']?.toString() ?? '');
@@ -2128,8 +2467,12 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
     if (effectiveRate == null || effectiveRate <= 0) {
       final isInbound = row['direction'] == 'inbound';
       final del = row['delivery'] is Map ? row['delivery'] as Map : null;
-      final delRate = del != null ? (isInbound ? del['purchasing_price'] : del['selling_price']) : null;
-      effectiveRate = delRate is num ? delRate.toDouble() : double.tryParse(delRate?.toString() ?? '');
+      final delRate = del != null
+          ? (isInbound ? del['purchasing_price'] : del['selling_price'])
+          : null;
+      effectiveRate = delRate is num
+          ? delRate.toDouble()
+          : double.tryParse(delRate?.toString() ?? '');
     }
 
     if (effectiveRate != null && effectiveRate > 0 && qty > 0) {
@@ -2147,7 +2490,11 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
     return const SizedBox.shrink();
   }
 
-  Widget _buildWorkflowBadge(Map<String, dynamic> row, ColorScheme scheme, {bool isTable = false}) {
+  Widget _buildWorkflowBadge(
+    Map<String, dynamic> row,
+    ColorScheme scheme, {
+    bool isTable = false,
+  }) {
     final derived = _derivedWorkflowStatus(row);
     final invNum = row['invoice_number']?.toString();
     final isInbound = row['direction'] == 'inbound';
@@ -2162,7 +2509,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF00875A).withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFF00875A).withValues(alpha: 0.3), width: 0.8),
+            border: Border.all(
+              color: const Color(0xFF00875A).withValues(alpha: 0.3),
+              width: 0.8,
+            ),
           ),
           child: Text(
             label,
@@ -2180,7 +2530,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFFFF8B00).withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFFFF8B00).withValues(alpha: 0.5), width: 0.8),
+            border: Border.all(
+              color: const Color(0xFFFF8B00).withValues(alpha: 0.5),
+              width: 0.8,
+            ),
           ),
           child: const Text(
             'RATE PENDING',
@@ -2198,7 +2551,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
           decoration: BoxDecoration(
             color: const Color(0xFF0052CC).withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: const Color(0xFF0052CC).withValues(alpha: 0.4), width: 0.8),
+            border: Border.all(
+              color: const Color(0xFF0052CC).withValues(alpha: 0.4),
+              width: 0.8,
+            ),
           ),
           child: const Text(
             'UNBILLED',
@@ -2249,7 +2605,12 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
     }
   }
 
-  Widget _buildWorkflowFilterChip(String value, String label, int count, ColorScheme scheme) {
+  Widget _buildWorkflowFilterChip(
+    String value,
+    String label,
+    int count,
+    ColorScheme scheme,
+  ) {
     final isSelected = (_status ?? 'needs_action') == value;
     final isNeedsAction = value == 'needs_action';
     final isRatePending = value == 'rate_pending';
@@ -2288,7 +2649,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               decoration: BoxDecoration(
                 color: isSelected
                     ? Colors.white.withValues(alpha: 0.25)
-                    : (count > 0 ? activeColor.withValues(alpha: 0.12) : scheme.surfaceContainerHighest),
+                    : (count > 0
+                          ? activeColor.withValues(alpha: 0.12)
+                          : scheme.surfaceContainerHighest),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(
@@ -2296,7 +2659,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                 style: TextStyle(
                   fontSize: 9.5,
                   fontWeight: FontWeight.w700,
-                  color: isSelected ? scheme.onPrimary : (count > 0 ? activeColor : scheme.outline),
+                  color: isSelected
+                      ? scheme.onPrimary
+                      : (count > 0 ? activeColor : scheme.outline),
                 ),
               ),
             ),
@@ -2322,7 +2687,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
         decoration: BoxDecoration(
           color: scheme.surface,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+          border: Border.all(
+            color: scheme.outlineVariant.withValues(alpha: 0.6),
+          ),
         ),
         child: Table(
           columnWidths: const {
@@ -2339,38 +2706,64 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
             TableRow(
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
-                border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+                border: Border(
+                  bottom: BorderSide(color: scheme.outlineVariant),
+                ),
               ),
               children: const [
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  child: Text('Load # & Date', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Load # & Date',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text('Material & Party', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Material & Party',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text('Quantity', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Quantity',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text('Amount / Rate', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Amount / Rate',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text('Truck & Route', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Truck & Route',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                  child: Text('Workflow State', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  child: Text(
+                    'Workflow State',
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                 ),
                 Padding(
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   child: Align(
                     alignment: Alignment.centerRight,
-                    child: Text('Actions', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    child: Text(
+                      'Actions',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -2381,8 +2774,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               final statusColor = simpleStat == 'confirmed'
                   ? const Color(0xFF00875A)
                   : simpleStat == 'cancelled'
-                      ? scheme.error
-                      : scheme.primary;
+                  ? scheme.error
+                  : scheme.primary;
               final dateText = _formatLoadDate(row);
 
               // Rate text
@@ -2393,13 +2786,23 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               String? matRateText;
               bool isRatePending = false;
               if (invRate != null && invRate > 0) {
-                matRateText = '₹ ${NumberFormat('#,##0.00').format(invRate)} / ${row['unit_code'] ?? 'CFT'}';
+                matRateText =
+                    '₹ ${NumberFormat('#,##0.00').format(invRate)} / ${row['unit_code'] ?? 'CFT'}';
               } else {
-                final del = row['delivery'] is Map ? row['delivery'] as Map : null;
-                final delRate = del != null ? (isInbound ? del['purchasing_price'] : del['selling_price']) : null;
-                final numDelRate = delRate is num ? delRate.toDouble() : double.tryParse(delRate?.toString() ?? '');
+                final del = row['delivery'] is Map
+                    ? row['delivery'] as Map
+                    : null;
+                final delRate = del != null
+                    ? (isInbound
+                          ? del['purchasing_price']
+                          : del['selling_price'])
+                    : null;
+                final numDelRate = delRate is num
+                    ? delRate.toDouble()
+                    : double.tryParse(delRate?.toString() ?? '');
                 if (numDelRate != null && numDelRate > 0) {
-                  matRateText = '₹ ${NumberFormat('#,##0.00').format(numDelRate)} (Est)';
+                  matRateText =
+                      '₹ ${NumberFormat('#,##0.00').format(numDelRate)} (Est)';
                 } else {
                   isRatePending = true;
                   matRateText = 'Rate pending';
@@ -2407,28 +2810,43 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               }
 
               final partyName = isInbound
-                  ? (row['supplier_name'] ?? row['source_name'] ?? 'Quarry / Supplier')
-                  : (row['customer_name'] ?? row['destination_name'] ?? 'Customer / Site');
+                  ? (row['supplier_name'] ??
+                        row['source_name'] ??
+                        'Quarry / Supplier')
+                  : (row['customer_name'] ??
+                        row['destination_name'] ??
+                        'Customer / Site');
 
               return TableRow(
                 decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.3))),
+                  border: Border(
+                    bottom: BorderSide(
+                      color: scheme.outlineVariant.withValues(alpha: 0.3),
+                    ),
+                  ),
                 ),
                 children: [
                   // 0. Load # & Date
                   InkWell(
                     onTap: () => _showLoad(row),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
+                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
                             children: [
                               Icon(
-                                isInbound ? Icons.south_west_rounded : Icons.north_east_rounded,
+                                isInbound
+                                    ? Icons.south_west_rounded
+                                    : Icons.north_east_rounded,
                                 size: 13,
-                                color: isInbound ? const Color(0xFF00875A) : const Color(0xFF635BFF),
+                                color: isInbound
+                                    ? const Color(0xFF00875A)
+                                    : const Color(0xFF635BFF),
                               ),
                               const SizedBox(width: 4),
                               Expanded(
@@ -2450,7 +2868,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                               padding: const EdgeInsets.only(left: 17, top: 1),
                               child: Text(
                                 dateText,
-                                style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  color: scheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                         ],
@@ -2459,7 +2880,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   ),
                   // 1. Material & Party (Primary)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2467,39 +2891,60 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                           '${row['product_name'] ?? ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         Text(
                           partyName,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   // 2. Quantity
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          MaterialMeasurementEngine.formatQuantity(row['quantity'], row['unit_code'] ?? 'CFT'),
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                          MaterialMeasurementEngine.formatQuantity(
+                            row['quantity'],
+                            row['unit_code'] ?? 'CFT',
+                          ),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         if (row['approved_billable_qty'] != null &&
                             row['approved_billable_qty'] != row['quantity'])
                           Text(
                             'Billable: ${MaterialMeasurementEngine.formatQuantity(row['approved_billable_qty'], row['unit_code'] ?? 'CFT')}',
-                            style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+                            style: TextStyle(
+                              fontSize: 9.5,
+                              color: scheme.onSurfaceVariant,
+                            ),
                           ),
                       ],
                     ),
                   ),
                   // 3. Total Amount & Rate (Primary/Secondary)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2508,8 +2953,12 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                           matRateText,
                           style: TextStyle(
                             fontSize: 9.5,
-                            fontWeight: isRatePending ? FontWeight.w600 : FontWeight.normal,
-                            color: isRatePending ? const Color(0xFFC06200) : scheme.onSurfaceVariant,
+                            fontWeight: isRatePending
+                                ? FontWeight.w600
+                                : FontWeight.normal,
+                            color: isRatePending
+                                ? const Color(0xFFC06200)
+                                : scheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -2517,7 +2966,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   ),
                   // 4. Truck & Route (Secondary)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -2525,26 +2977,38 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                           '${row['vehicle_registration'] ?? 'No truck'}${row['driver_name'] != null ? ' • ${row['driver_name']}' : ''}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500),
+                          style: const TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                         Text(
                           '${row['source_name'] ?? 'Quarry'} → ${row['destination_name'] ?? 'Site'}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   // 5. Workflow State (Badge)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 6,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 5,
+                            vertical: 1.5,
+                          ),
                           decoration: BoxDecoration(
                             color: statusColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(4),
@@ -2566,7 +3030,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   ),
                   // 6. Actions
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 4,
+                    ),
                     child: _loadActions(row, isCompact: true),
                   ),
                 ],
@@ -2597,7 +3064,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               mainAxisExtent: 84,
             ),
             itemCount: count,
-            itemBuilder: (context, index) => _buildLoadCard(_rows[index], scheme),
+            itemBuilder: (context, index) =>
+                _buildLoadCard(_rows[index], scheme),
           );
         }
 
@@ -2605,10 +3073,8 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
           padding: const EdgeInsets.fromLTRB(12, 6, 12, 90),
           itemCount: count,
           separatorBuilder: (_, _) => const SizedBox(height: 5),
-          itemBuilder: (context, index) => SizedBox(
-            height: 84,
-            child: _buildLoadCard(_rows[index], scheme),
-          ),
+          itemBuilder: (context, index) =>
+              SizedBox(height: 84, child: _buildLoadCard(_rows[index], scheme)),
         );
       },
     );
@@ -2627,11 +3093,16 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
     String matRateText;
     if (invRate != null && invRate > 0) {
-      matRateText = '₹ ${NumberFormat('#,##0.00').format(invRate)} / ${row['unit_code'] ?? 'CFT'}';
+      matRateText =
+          '₹ ${NumberFormat('#,##0.00').format(invRate)} / ${row['unit_code'] ?? 'CFT'}';
     } else {
       final del = row['delivery'] is Map ? row['delivery'] as Map : null;
-      final delRate = del != null ? (isInbound ? del['purchasing_price'] : del['selling_price']) : null;
-      final numDelRate = delRate is num ? delRate.toDouble() : double.tryParse(delRate?.toString() ?? '');
+      final delRate = del != null
+          ? (isInbound ? del['purchasing_price'] : del['selling_price'])
+          : null;
+      final numDelRate = delRate is num
+          ? delRate.toDouble()
+          : double.tryParse(delRate?.toString() ?? '');
       if (numDelRate != null && numDelRate > 0) {
         matRateText = '₹ ${NumberFormat('#,##0.00').format(numDelRate)} (Est)';
       } else {
@@ -2641,7 +3112,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
 
     final partyName = isInbound
         ? (row['supplier_name'] ?? row['source_name'] ?? 'Quarry / Supplier')
-        : (row['customer_name'] ?? row['destination_name'] ?? 'Customer / Site');
+        : (row['customer_name'] ??
+              row['destination_name'] ??
+              'Customer / Site');
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -2665,9 +3138,13 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   borderRadius: BorderRadius.circular(3),
                 ),
                 child: Icon(
-                  isInbound ? Icons.south_west_rounded : Icons.north_east_rounded,
+                  isInbound
+                      ? Icons.south_west_rounded
+                      : Icons.north_east_rounded,
                   size: 11,
-                  color: isInbound ? const Color(0xFF00875A) : const Color(0xFF635BFF),
+                  color: isInbound
+                      ? const Color(0xFF00875A)
+                      : const Color(0xFF635BFF),
                 ),
               ),
               const SizedBox(width: 5),
@@ -2676,7 +3153,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   '${row['product_name'] ?? ''} • $partyName',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
@@ -2731,7 +3211,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Ref: $slipRef',
-                        style: TextStyle(fontSize: 9.5, color: scheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 9.5,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ],
@@ -2756,11 +3239,18 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 46,
-        title: const Text('Load Register', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+        title: const Text(
+          'Load Register',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
         actions: [
           IconButton(
-            tooltip: _isTableView ? 'Switch to Compact Cards View' : 'Switch to Data Table View',
-            icon: Icon(_isTableView ? Icons.grid_view_rounded : Icons.table_rows_rounded),
+            tooltip: _isTableView
+                ? 'Switch to Compact Cards View'
+                : 'Switch to Data Table View',
+            icon: Icon(
+              _isTableView ? Icons.grid_view_rounded : Icons.table_rows_rounded,
+            ),
             onPressed: () => setState(() => _isTableView = !_isTableView),
           ),
           IconButton(
@@ -2795,7 +3285,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                         ? null
                         : () => _createLoad(initialDirection: 'inbound'),
                     icon: const Icon(Icons.south_west_rounded, size: 16),
-                    label: const Text('Inward / Purchase Load', style: TextStyle(fontSize: 12)),
+                    label: const Text(
+                      'Inward / Purchase Load',
+                      style: TextStyle(fontSize: 12),
+                    ),
                     backgroundColor: scheme.primaryContainer,
                     foregroundColor: scheme.onPrimaryContainer,
                   ),
@@ -2807,7 +3300,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                         ? null
                         : () => _createLoad(initialDirection: 'outbound'),
                     icon: const Icon(Icons.north_east_rounded, size: 16),
-                    label: const Text('Outward / Sales Load', style: TextStyle(fontSize: 12)),
+                    label: const Text(
+                      'Outward / Sales Load',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
               ],
             ),
@@ -2863,13 +3359,48 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
               child: ListView(
                 scrollDirection: Axis.horizontal,
                 children: [
-                  _buildWorkflowFilterChip('needs_action', 'Needs Action', _counts['needs_action'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('unbilled', 'Unbilled', _counts['unbilled'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('rate_pending', 'Rate Pending', _counts['rate_pending'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('billed', 'Billed', _counts['billed'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('draft', 'Draft', _counts['draft'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('cancelled', 'Cancelled', _counts['cancelled'] ?? 0, scheme),
-                  _buildWorkflowFilterChip('all', 'All Loads', _counts['all'] ?? 0, scheme),
+                  _buildWorkflowFilterChip(
+                    'needs_action',
+                    'Needs Action',
+                    _counts['needs_action'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'unbilled',
+                    'Unbilled',
+                    _counts['unbilled'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'rate_pending',
+                    'Rate Pending',
+                    _counts['rate_pending'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'billed',
+                    'Billed',
+                    _counts['billed'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'draft',
+                    'Draft',
+                    _counts['draft'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'cancelled',
+                    'Cancelled',
+                    _counts['cancelled'] ?? 0,
+                    scheme,
+                  ),
+                  _buildWorkflowFilterChip(
+                    'all',
+                    'All Loads',
+                    _counts['all'] ?? 0,
+                    scheme,
+                  ),
                 ],
               ),
             ),
@@ -2888,7 +3419,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                       style: const TextStyle(fontSize: 12),
                       decoration: const InputDecoration(
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 8,
+                        ),
                         prefixIcon: Icon(Icons.search_rounded, size: 16),
                         hintText:
                             'Search load #, material, truck, driver, supplier or customer…',
@@ -2904,11 +3438,15 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                   width: 175,
                   height: 34,
                   child: DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     initialValue: _status,
                     isDense: true,
                     style: TextStyle(fontSize: 11.5, color: scheme.onSurface),
                     decoration: const InputDecoration(
-                      contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 6,
+                      ),
                       labelText: 'Status Queue',
                       labelStyle: TextStyle(fontSize: 11),
                       border: OutlineInputBorder(),
@@ -2916,7 +3454,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                     items: [
                       DropdownMenuItem<String?>(
                         value: 'needs_action',
-                        child: Text('Needs Action (${_counts['needs_action'] ?? 0})'),
+                        child: Text(
+                          'Needs Action (${_counts['needs_action'] ?? 0})',
+                        ),
                       ),
                       DropdownMenuItem<String?>(
                         value: 'unbilled',
@@ -2924,7 +3464,9 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                       ),
                       DropdownMenuItem<String?>(
                         value: 'rate_pending',
-                        child: Text('Rate Pending (${_counts['rate_pending'] ?? 0})'),
+                        child: Text(
+                          'Rate Pending (${_counts['rate_pending'] ?? 0})',
+                        ),
                       ),
                       DropdownMenuItem<String?>(
                         value: 'billed',
@@ -2962,7 +3504,10 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
                 color: scheme.errorContainer,
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Text(_error!, style: TextStyle(fontSize: 11, color: scheme.onErrorContainer)),
+              child: Text(
+                _error!,
+                style: TextStyle(fontSize: 11, color: scheme.onErrorContainer),
+              ),
             ),
 
           // 3. MAIN LOADS CONTENT
@@ -2970,31 +3515,31 @@ class _AggregateLoadsScreenState extends State<AggregateLoadsScreen> {
             child: _loading
                 ? const Center(child: CircularProgressIndicator())
                 : _rows.isEmpty
-                    ? Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.inbox_outlined,
-                              size: 40,
-                              color: scheme.outline,
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              _direction == 'inbound'
-                                  ? 'No purchase/inward loads recorded yet.'
-                                  : _direction == 'outbound'
-                                      ? 'No sales/outward loads recorded yet.'
-                                      : 'No load tickets found for selected filters.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 12, color: scheme.outline),
-                            ),
-                          ],
+                ? Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.inbox_outlined,
+                          size: 40,
+                          color: scheme.outline,
                         ),
-                      )
-                    : _isTableView
-                        ? _buildLoadsTable(context, scheme)
-                        : _buildLoadsCards(context, scheme),
+                        const SizedBox(height: 6),
+                        Text(
+                          _direction == 'inbound'
+                              ? 'No purchase/inward loads recorded yet.'
+                              : _direction == 'outbound'
+                              ? 'No sales/outward loads recorded yet.'
+                              : 'No load tickets found for selected filters.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(fontSize: 12, color: scheme.outline),
+                        ),
+                      ],
+                    ),
+                  )
+                : _isTableView
+                ? _buildLoadsTable(context, scheme)
+                : _buildLoadsCards(context, scheme),
           ),
         ],
       ),
@@ -3046,7 +3591,10 @@ class _FormSectionTitle extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               Text(
                 subtitle,

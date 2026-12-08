@@ -276,9 +276,14 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
               ),
             ],
           ),
-          content: SizedBox(
-            width: 340,
-            height: 320,
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: (MediaQuery.sizeOf(ctx).width - 48).clamp(240.0, 340.0),
+              maxHeight: (MediaQuery.sizeOf(ctx).height - 140).clamp(
+                200.0,
+                320.0,
+              ),
+            ),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(12),
               child: MobileScanner(

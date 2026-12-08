@@ -164,6 +164,7 @@ class _LogisticsOperationsWorkspaceState
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: purpose,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Purpose',
                       border: OutlineInputBorder(),
@@ -171,18 +172,33 @@ class _LogisticsOperationsWorkspaceState
                     items: const [
                       DropdownMenuItem(
                         value: 'delivery',
-                        child: Text('Delivery'),
+                        child: Text(
+                          'Delivery',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'collection',
-                        child: Text('Collection'),
+                        child: Text(
+                          'Collection',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'mixed', child: Text('Mixed')),
+                      DropdownMenuItem(
+                        value: 'mixed',
+                        child: Text('Mixed', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'transfer',
-                        child: Text('Stock transfer'),
+                        child: Text(
+                          'Stock transfer',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'other', child: Text('Other')),
+                      DropdownMenuItem(
+                        value: 'other',
+                        child: Text('Other', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (value) =>
                         setLocal(() => purpose = value ?? 'delivery'),
@@ -500,23 +516,36 @@ class _LogisticsOperationsWorkspaceState
               );
               final statusFilter = DropdownButtonFormField<String>(
                 initialValue: status,
+                isExpanded: true,
                 isDense: true,
                 decoration: const InputDecoration(
                   labelText: 'Status',
                   border: OutlineInputBorder(),
                 ),
                 items: const [
-                  DropdownMenuItem(value: 'all', child: Text('All')),
-                  DropdownMenuItem(value: 'planned', child: Text('Planned')),
-                  DropdownMenuItem(value: 'active', child: Text('Active')),
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text('All', overflow: TextOverflow.ellipsis),
+                  ),
+                  DropdownMenuItem(
+                    value: 'planned',
+                    child: Text('Planned', overflow: TextOverflow.ellipsis),
+                  ),
+                  DropdownMenuItem(
+                    value: 'active',
+                    child: Text('Active', overflow: TextOverflow.ellipsis),
+                  ),
                   DropdownMenuItem(
                     value: 'completed',
-                    child: Text('Completed'),
+                    child: Text('Completed', overflow: TextOverflow.ellipsis),
                   ),
-                  DropdownMenuItem(value: 'closed', child: Text('Closed')),
+                  DropdownMenuItem(
+                    value: 'closed',
+                    child: Text('Closed', overflow: TextOverflow.ellipsis),
+                  ),
                   DropdownMenuItem(
                     value: 'cancelled',
-                    child: Text('Cancelled'),
+                    child: Text('Cancelled', overflow: TextOverflow.ellipsis),
                   ),
                 ],
                 onChanged: (value) {
@@ -728,6 +757,8 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                               value: v['id']?.toString(),
                               child: Text(
                                 '${v['registration_number'] ?? '-'} | ${v['make_model'] ?? v['vehicle_type'] ?? ''}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ),
@@ -754,6 +785,8 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                               value: d['id']?.toString(),
                               child: Text(
                                 '${d['name'] ?? '-'} | ${d['phone'] ?? ''}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ),
@@ -892,24 +925,40 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: action,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Action',
                       border: OutlineInputBorder(),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'pickup', child: Text('Pickup')),
+                      DropdownMenuItem(
+                        value: 'pickup',
+                        child: Text('Pickup', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'delivery',
-                        child: Text('Delivery'),
+                        child: Text(
+                          'Delivery',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'pickup_delivery',
-                        child: Text('Pickup + Delivery'),
+                        child: Text(
+                          'Pickup + Delivery',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'return', child: Text('Return')),
+                      DropdownMenuItem(
+                        value: 'return',
+                        child: Text('Return', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'waypoint',
-                        child: Text('Waypoint'),
+                        child: Text(
+                          'Waypoint',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                     onChanged: (value) =>
@@ -935,6 +984,8 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                               value: d['id']?.toString(),
                               child: Text(
                                 '${d['name'] ?? '-'} | ${d['destination_type'] ?? ''}',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ),
@@ -1221,6 +1272,7 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String?>(
                     initialValue: varianceReason,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Variance reason',
                       border: OutlineInputBorder(),
@@ -1228,26 +1280,47 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                     items: const [
                       DropdownMenuItem<String?>(
                         value: null,
-                        child: Text('No variance'),
+                        child: Text(
+                          'No variance',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'mortality',
-                        child: Text('Mortality'),
+                        child: Text(
+                          'Mortality',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'shortage',
-                        child: Text('Shortage'),
+                        child: Text(
+                          'Shortage',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'damage', child: Text('Damage')),
+                      DropdownMenuItem(
+                        value: 'damage',
+                        child: Text('Damage', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'weight_variance',
-                        child: Text('Weight variance'),
+                        child: Text(
+                          'Weight variance',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'rejected',
-                        child: Text('Rejected'),
+                        child: Text(
+                          'Rejected',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'other', child: Text('Other')),
+                      DropdownMenuItem(
+                        value: 'other',
+                        child: Text('Other', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (value) =>
                         setLocal(() => varianceReason = value),
@@ -1337,12 +1410,20 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
       reason = await showDialog<String>(
         context: context,
         builder: (dialogContext) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: const Text('Cancel Operation'),
-          content: TextField(
-            controller: c,
-            decoration: const InputDecoration(
-              labelText: 'Cancellation reason *',
-              border: OutlineInputBorder(),
+          content: _responsiveLogisticsBox(
+            dialogContext,
+            maxWidth: 420,
+            child: TextField(
+              controller: c,
+              decoration: const InputDecoration(
+                labelText: 'Cancellation reason *',
+                border: OutlineInputBorder(),
+              ),
             ),
           ),
           actions: [
@@ -1575,6 +1656,8 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
                       child: Column(
                         children: [
                           const TabBar(
+                            isScrollable: true,
+                            tabAlignment: TabAlignment.start,
                             tabs: [
                               Tab(text: 'Vehicle Runs'),
                               Tab(text: 'Timeline'),
@@ -1954,32 +2037,60 @@ class _LogisticsMastersPageState extends State<LogisticsMastersPage> {
                 children: [
                   DropdownButtonFormField<String>(
                     initialValue: type,
+                    isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Type',
                       border: OutlineInputBorder(),
                     ),
                     items: const [
-                      DropdownMenuItem(value: 'farm', child: Text('Farm')),
-                      DropdownMenuItem(value: 'shop', child: Text('Shop')),
+                      DropdownMenuItem(
+                        value: 'farm',
+                        child: Text('Farm', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'shop',
+                        child: Text('Shop', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'customer',
-                        child: Text('Customer'),
+                        child: Text(
+                          'Customer',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'supplier',
-                        child: Text('Supplier'),
+                        child: Text(
+                          'Supplier',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'store', child: Text('Store')),
+                      DropdownMenuItem(
+                        value: 'store',
+                        child: Text('Store', overflow: TextOverflow.ellipsis),
+                      ),
                       DropdownMenuItem(
                         value: 'warehouse',
-                        child: Text('Warehouse'),
+                        child: Text(
+                          'Warehouse',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'processing',
-                        child: Text('Processing unit'),
+                        child: Text(
+                          'Processing unit',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                      DropdownMenuItem(value: 'market', child: Text('Market')),
-                      DropdownMenuItem(value: 'other', child: Text('Other')),
+                      DropdownMenuItem(
+                        value: 'market',
+                        child: Text('Market', overflow: TextOverflow.ellipsis),
+                      ),
+                      DropdownMenuItem(
+                        value: 'other',
+                        child: Text('Other', overflow: TextOverflow.ellipsis),
+                      ),
                     ],
                     onChanged: (v) => setLocal(() => type = v ?? 'farm'),
                   ),

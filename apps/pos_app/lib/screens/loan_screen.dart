@@ -551,6 +551,7 @@ class _LoanScreenState extends State<LoanScreen> {
       SizedBox(
         width: 150,
         child: DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _direction,
           isDense: true,
           decoration: const InputDecoration(
@@ -573,6 +574,7 @@ class _LoanScreenState extends State<LoanScreen> {
       SizedBox(
         width: 160,
         child: DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: _status,
           isDense: true,
           decoration: const InputDecoration(
@@ -1026,6 +1028,7 @@ class _LoanScreenState extends State<LoanScreen> {
                 children: [
                   _formRow([
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: direction,
                       decoration: const InputDecoration(
                         labelText: 'Loan Direction *',
@@ -1052,6 +1055,7 @@ class _LoanScreenState extends State<LoanScreen> {
                       },
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: counterpartyType,
                       decoration: const InputDecoration(
                         labelText: 'Counterparty Type *',
@@ -1143,6 +1147,7 @@ class _LoanScreenState extends State<LoanScreen> {
                       ),
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: rateType,
                       decoration: const InputDecoration(
                         labelText: 'Interest Type *',
@@ -1187,6 +1192,7 @@ class _LoanScreenState extends State<LoanScreen> {
                         ),
                       ),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: resetFrequency,
                         decoration: const InputDecoration(
                           labelText: 'Reset Frequency',
@@ -1229,6 +1235,7 @@ class _LoanScreenState extends State<LoanScreen> {
                   const SizedBox(height: 12),
                   _formRow([
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: amortization,
                       decoration: const InputDecoration(
                         labelText: 'Amortization',
@@ -1247,6 +1254,7 @@ class _LoanScreenState extends State<LoanScreen> {
                           : setLocal(() => amortization = value),
                     ),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: frequency,
                       decoration: const InputDecoration(
                         labelText: 'Repayment Frequency *',
@@ -1625,6 +1633,7 @@ class _LoanScreenState extends State<LoanScreen> {
                 Text('Principal: ${_money(loan['principal_amount'])}'),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: method,
                   decoration: InputDecoration(
                     labelText: given ? 'Funding Method' : 'Receiving Method',
@@ -1788,6 +1797,7 @@ class _LoanScreenState extends State<LoanScreen> {
                 ),
                 const SizedBox(height: 10),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: method,
                   decoration: const InputDecoration(
                     labelText: 'Payment Method',

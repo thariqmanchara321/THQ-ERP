@@ -165,6 +165,7 @@ class _ProductIdentifiersScreenState extends State<ProductIdentifiersScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: type,
                   decoration: const InputDecoration(
                     labelText: 'Identifier Type',
@@ -423,6 +424,7 @@ class _ProductIdentifiersScreenState extends State<ProductIdentifiersScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: _templateId,
                               decoration: const InputDecoration(
                                 labelText: 'Label Template',
@@ -445,6 +447,7 @@ class _ProductIdentifiersScreenState extends State<ProductIdentifiersScreen> {
                           SizedBox(
                             width: 120,
                             child: DropdownButtonFormField<int>(
+                              isExpanded: true,
                               initialValue: _copies,
                               decoration: const InputDecoration(
                                 labelText: 'Copies',

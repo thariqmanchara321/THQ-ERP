@@ -839,6 +839,7 @@ class _TransactionEditDialogState extends State<_TransactionEditDialog> {
                               ),
                               const SizedBox(height: 8),
                               DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _expensePayment,
                                 decoration: const InputDecoration(
                                   labelText: 'Payment method',
@@ -1051,6 +1052,7 @@ class _TransactionEditDialogState extends State<_TransactionEditDialog> {
           ),
           Expanded(
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: payment.method,
               decoration: const InputDecoration(
                 labelText: 'Method',

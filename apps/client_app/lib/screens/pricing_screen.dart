@@ -334,6 +334,7 @@ class _PricingScreenState extends State<PricingScreen>
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: units.any((e) => e.unitId == unitId)
                         ? unitId
                         : null,
@@ -685,6 +686,7 @@ class _PricingScreenState extends State<PricingScreen>
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<String?>(
+                            isExpanded: true,
                             initialValue: customer?.priceListId,
                             decoration: const InputDecoration(
                               labelText: 'Assigned Price List',

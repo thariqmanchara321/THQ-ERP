@@ -1311,6 +1311,7 @@ class _GstComplianceV520ScreenState extends State<GstComplianceV520Screen> {
           SizedBox(
             width: 190,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               key: ValueKey(
                 sourceTypes.contains(_transactionSourceType)
                     ? _transactionSourceType
@@ -1342,6 +1343,7 @@ class _GstComplianceV520ScreenState extends State<GstComplianceV520Screen> {
           SizedBox(
             width: 190,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               key: ValueKey(_transactionEvidence),
               initialValue: _transactionEvidence,
               decoration: const InputDecoration(
@@ -2428,6 +2430,7 @@ class _RegistrationDialogState extends State<_RegistrationDialog> {
                 SizedBox(
                   width: 320,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _type,
                     decoration: const InputDecoration(
                       labelText: 'Registration type',
@@ -2917,6 +2920,7 @@ class _ProductGstDialogState extends State<_ProductGstDialog> {
                 SizedBox(
                   width: 210,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _supplyKind,
                     decoration: const InputDecoration(
                       labelText: 'Supply kind',
@@ -2940,6 +2944,7 @@ class _ProductGstDialogState extends State<_ProductGstDialog> {
                 SizedBox(
                   width: 210,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _taxability,
                     decoration: const InputDecoration(
                       labelText: 'Taxability',
@@ -3350,6 +3355,7 @@ class _PartyGstDialogState extends State<_PartyGstDialog> {
                 SizedBox(
                   width: 240,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _registrationType,
                     decoration: const InputDecoration(
                       labelText: 'Registration type',

@@ -907,6 +907,7 @@ class _SalePaymentDialogState extends State<_SalePaymentDialog> {
             ],
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _method,
               decoration: const InputDecoration(
                 labelText: 'Payment Method',
@@ -1141,6 +1142,7 @@ class _EditSaleDialogState extends State<_EditSaleDialog> {
           ),
           const SizedBox(height: 14),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _customerId,
             items: widget.customers
                 .where((c) => c.isActive)

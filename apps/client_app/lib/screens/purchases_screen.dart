@@ -191,8 +191,8 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       child: Column(
         children: [
-          SizedBox(
-            height: 48,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               children: [
                 Container(
@@ -236,11 +236,17 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                   onPressed: _refresh,
                   icon: const Icon(Icons.refresh_rounded, size: 19),
                 ),
-                if (_canManage && !widget.historyOnly && _showStandaloneNew) ...[
+                if (_canManage &&
+                    !widget.historyOnly &&
+                    _showStandaloneNew) ...[
                   const SizedBox(width: 4),
                   OutlinedButton.icon(
                     onPressed: () async {
-                      if (!ClientNavigationScope.navigate(context, 'smart_inventory', tabIndex: 8)) {
+                      if (!ClientNavigationScope.navigate(
+                        context,
+                        'smart_inventory',
+                        tabIndex: 8,
+                      )) {
                         await Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (_) => SmartInventoryWorkspaceScreen(
@@ -310,20 +316,27 @@ class _PurchasesScreenState extends State<PurchasesScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (_canManage && !widget.historyOnly && _showStandaloneNew) ...[
+                        if (_canManage &&
+                            !widget.historyOnly &&
+                            _showStandaloneNew) ...[
                           const SizedBox(height: 10),
                           Wrap(
                             spacing: 8,
                             children: [
                               OutlinedButton.icon(
                                 onPressed: () async {
-                                  if (!ClientNavigationScope.navigate(context, 'smart_inventory', tabIndex: 8)) {
+                                  if (!ClientNavigationScope.navigate(
+                                    context,
+                                    'smart_inventory',
+                                    tabIndex: 8,
+                                  )) {
                                     await Navigator.of(context).push(
                                       MaterialPageRoute(
-                                        builder: (_) => SmartInventoryWorkspaceScreen(
-                                          session: widget.session,
-                                          initialTab: 8,
-                                        ),
+                                        builder: (_) =>
+                                            SmartInventoryWorkspaceScreen(
+                                              session: widget.session,
+                                              initialTab: 8,
+                                            ),
                                       ),
                                     );
                                     _refresh();
@@ -630,9 +643,13 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
 
   final _notesController = TextEditingController();
   final ScrollController _invoiceScroll = ScrollController();
-  final GlobalKey _detailsSectionKey = GlobalKey(debugLabel: 'purchase-details');
+  final GlobalKey _detailsSectionKey = GlobalKey(
+    debugLabel: 'purchase-details',
+  );
   final GlobalKey _itemsSectionKey = GlobalKey(debugLabel: 'purchase-items');
-  final GlobalKey _paymentSectionKey = GlobalKey(debugLabel: 'purchase-payment');
+  final GlobalKey _paymentSectionKey = GlobalKey(
+    debugLabel: 'purchase-payment',
+  );
 
   bool _loading = true;
   bool _saving = false;
@@ -834,7 +851,8 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
           product: product,
           unit: unit,
           quantity: quantity,
-          unitCost: widget.initialUnitPrice != null && widget.initialUnitPrice! > 0
+          unitCost:
+              widget.initialUnitPrice != null && widget.initialUnitPrice! > 0
               ? widget.initialUnitPrice!
               : (unit?.purchaseCostFor(product.costPrice) ?? product.costPrice),
           discount: 0,
@@ -981,10 +999,8 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     final updated = await showThqDialog<_PurchaseLine>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _AddPurchaseItemDialog(
-        products: _products,
-        initialLine: lineToEdit,
-      ),
+      builder: (_) =>
+          _AddPurchaseItemDialog(products: _products, initialLine: lineToEdit),
     );
     if (updated != null && mounted) {
       setState(() {
@@ -1238,7 +1254,9 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             updates: priceUpdates,
           );
         } catch (priceErr) {
-          debugPrint('Warning: Non-fatal price update propagation error: $priceErr');
+          debugPrint(
+            'Warning: Non-fatal price update propagation error: $priceErr',
+          );
         }
       }
 
@@ -1423,9 +1441,11 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
     if (widget.materialLoadId == null) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     final totalQty = _lines.fold<double>(0.0, (sum, l) => sum + l.quantity);
-    final hasQtyDivergence = widget.initialQuantity != null &&
+    final hasQtyDivergence =
+        widget.initialQuantity != null &&
         (totalQty - widget.initialQuantity!).abs() > 0.001;
-    final hasSupplierDivergence = widget.initialSupplierId != null &&
+    final hasSupplierDivergence =
+        widget.initialSupplierId != null &&
         _supplierId != widget.initialSupplierId;
 
     return Container(
@@ -1457,7 +1477,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
               Expanded(
                 child: Text(
                   'Linked Material Load: ${widget.materialLoadId}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               Container(
@@ -1466,7 +1489,10 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
                   color: scheme.primaryContainer,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text('Draft Billing (Editable)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                child: const Text(
+                  'Draft Billing (Editable)',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -1479,14 +1505,22 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
             const SizedBox(height: 4),
             Text(
               '⚠️ Invoiced quantity ($totalQty) differs from physical load measurement (${widget.initialQuantity} ${widget.initialUnitCode ?? ''}).',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber.shade900),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.amber.shade900,
+              ),
             ),
           ],
           if (hasSupplierDivergence) ...[
             const SizedBox(height: 4),
             Text(
               '⚠️ Billing supplier diverged from ticket supplier. Divergence audit event will be recorded on posting.',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber.shade900),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.amber.shade900,
+              ),
             ),
           ],
         ],
@@ -2512,7 +2546,8 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
 
     final quantity = double.tryParse(_quantityController.text.trim());
     final cost = double.tryParse(_costController.text.trim());
-    final sellingPrice = double.tryParse(_sellingPriceController.text.trim()) ??
+    final sellingPrice =
+        double.tryParse(_sellingPriceController.text.trim()) ??
         product?.sellingPrice ??
         0.0;
     final discount = double.tryParse(_discountController.text.trim()) ?? 0;
@@ -2637,7 +2672,9 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
   Widget build(BuildContext context) {
     return AlertDialog(
       scrollable: true,
-      title: Text(widget.initialLine != null ? 'Edit Product & Price' : 'Add Product'),
+      title: Text(
+        widget.initialLine != null ? 'Edit Product & Price' : 'Add Product',
+      ),
       content: SizedBox(
         width: 620,
         child: Column(
@@ -2730,6 +2767,7 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
             if ((_product?.purchaseUnits.length ?? 0) > 1) ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _unitId,
                 decoration: const InputDecoration(
                   labelText: 'Purchase Unit',
@@ -2860,29 +2898,44 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
             // LIVE LINE TOTAL COMPUTATION STRIP
             Builder(
               builder: (context) {
-                final lineQty = double.tryParse(_quantityController.text.trim()) ?? 0.0;
-                final lineCost = double.tryParse(_costController.text.trim()) ?? 0.0;
-                final lineDiscount = double.tryParse(_discountController.text.trim()) ?? 0.0;
-                final lineTaxRate = double.tryParse(_taxController.text.trim()) ?? 0.0;
+                final lineQty =
+                    double.tryParse(_quantityController.text.trim()) ?? 0.0;
+                final lineCost =
+                    double.tryParse(_costController.text.trim()) ?? 0.0;
+                final lineDiscount =
+                    double.tryParse(_discountController.text.trim()) ?? 0.0;
+                final lineTaxRate =
+                    double.tryParse(_taxController.text.trim()) ?? 0.0;
                 final lineBase = (lineQty * lineCost) - lineDiscount;
-                final lineTax = lineBase > 0 ? (lineBase * lineTaxRate / 100) : 0.0;
+                final lineTax = lineBase > 0
+                    ? (lineBase * lineTaxRate / 100)
+                    : 0.0;
                 final lineTotal = lineBase > 0 ? (lineBase + lineTax) : 0.0;
                 final scheme = Theme.of(context).colorScheme;
 
                 return Container(
                   margin: const EdgeInsets.only(top: 10),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: scheme.primary.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: scheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Row(
                         children: [
-                          Icon(Icons.calculate_outlined, size: 16, color: scheme.primary),
+                          Icon(
+                            Icons.calculate_outlined,
+                            size: 16,
+                            color: scheme.primary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             'Estimated Line Total: ₹${lineTotal.toStringAsFixed(2)}',
@@ -2898,7 +2951,10 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
                         '${lineQty.toStringAsFixed(lineQty.truncateToDouble() == lineQty ? 0 : 2)} × ₹${lineCost.toStringAsFixed(2)}'
                         '${lineDiscount > 0 ? ' - ₹${lineDiscount.toStringAsFixed(2)}' : ''}'
                         '${lineTaxRate > 0 ? ' + ${lineTaxRate.toStringAsFixed(1)}% tax' : ''}',
-                        style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),

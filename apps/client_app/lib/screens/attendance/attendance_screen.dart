@@ -91,7 +91,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
 
   String get _tenantId => widget.session.business.id;
   String? get _readLoc => LocationScopeService.currentForRead(widget.session);
-  String? get _writeLoc => LocationScopeService.currentForCreate(widget.session);
+  String? get _writeLoc =>
+      LocationScopeService.currentForCreate(widget.session);
 
   bool _hasAnyPerm(List<String> keys) =>
       widget.session.hasRole('owner') ||
@@ -102,38 +103,81 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       );
 
   bool get _canManage => _hasAnyPerm(['attendance.manage']);
-  bool get _canManualCreate =>
-      _hasAnyPerm(['attendance.manual_create', 'attendance.create', 'attendance.manage']);
-  bool get _canManualAdjust =>
-      _hasAnyPerm(['attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
-  bool get _canStatusChange =>
-      _hasAnyPerm(['attendance.status_change', 'attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
-  bool get _canBreakManage =>
-      _hasAnyPerm(['attendance.break_manage', 'attendance.manual_adjust', 'attendance.edit', 'attendance.manage']);
-  bool get _canDevices =>
-      _hasAnyPerm(['attendance.kiosk_manage', 'attendance.devices', 'attendance.manage']);
-  bool get _canApprove =>
-      _hasAnyPerm(['attendance.correction_approve', 'attendance.overtime_approve', 'attendance.approve', 'attendance.manage']);
-  bool get _canCorrectionSubmit =>
-      _hasAnyPerm(['attendance.correction_submit', 'attendance.correction_approve', 'attendance.manage']);
-  bool get _canCorrectionApprove =>
-      _hasAnyPerm(['attendance.correction_approve', 'attendance.approve', 'attendance.manage']);
-  bool get _canOvertimeApprove =>
-      _hasAnyPerm(['attendance.overtime_approve', 'attendance.approve', 'attendance.manage']);
-  bool get _canLeave =>
-      _hasAnyPerm(['attendance.leave_manage', 'attendance.leave', 'attendance.manage']);
+  bool get _canManualCreate => _hasAnyPerm([
+    'attendance.manual_create',
+    'attendance.create',
+    'attendance.manage',
+  ]);
+  bool get _canManualAdjust => _hasAnyPerm([
+    'attendance.manual_adjust',
+    'attendance.edit',
+    'attendance.manage',
+  ]);
+  bool get _canStatusChange => _hasAnyPerm([
+    'attendance.status_change',
+    'attendance.manual_adjust',
+    'attendance.edit',
+    'attendance.manage',
+  ]);
+  bool get _canBreakManage => _hasAnyPerm([
+    'attendance.break_manage',
+    'attendance.manual_adjust',
+    'attendance.edit',
+    'attendance.manage',
+  ]);
+  bool get _canDevices => _hasAnyPerm([
+    'attendance.kiosk_manage',
+    'attendance.devices',
+    'attendance.manage',
+  ]);
+  bool get _canApprove => _hasAnyPerm([
+    'attendance.correction_approve',
+    'attendance.overtime_approve',
+    'attendance.approve',
+    'attendance.manage',
+  ]);
+  bool get _canCorrectionSubmit => _hasAnyPerm([
+    'attendance.correction_submit',
+    'attendance.correction_approve',
+    'attendance.manage',
+  ]);
+  bool get _canCorrectionApprove => _hasAnyPerm([
+    'attendance.correction_approve',
+    'attendance.approve',
+    'attendance.manage',
+  ]);
+  bool get _canOvertimeApprove => _hasAnyPerm([
+    'attendance.overtime_approve',
+    'attendance.approve',
+    'attendance.manage',
+  ]);
+  bool get _canLeave => _hasAnyPerm([
+    'attendance.leave_manage',
+    'attendance.leave',
+    'attendance.manage',
+  ]);
   bool get _canShiftManage =>
       _hasAnyPerm(['attendance.shift_manage', 'attendance.manage']);
   bool get _canSettingsManage =>
       _hasAnyPerm(['attendance.settings_manage', 'attendance.manage']);
   bool get _canClose => _hasAnyPerm(['attendance.close', 'attendance.manage']);
-  bool get _canReopen => _hasAnyPerm(['attendance.reopen', 'attendance.manage']);
-  bool get _canPayrollSync =>
-      _hasAnyPerm(['attendance.payroll_transfer', 'attendance.payroll_sync', 'attendance.manage']);
-  bool get _canReportsView =>
-      _hasAnyPerm(['attendance.reports_view', 'attendance.view', 'attendance.manage']);
-  bool get _canReportsExport =>
-      _hasAnyPerm(['attendance.reports_export', 'attendance.reports_view', 'attendance.manage']);
+  bool get _canReopen =>
+      _hasAnyPerm(['attendance.reopen', 'attendance.manage']);
+  bool get _canPayrollSync => _hasAnyPerm([
+    'attendance.payroll_transfer',
+    'attendance.payroll_sync',
+    'attendance.manage',
+  ]);
+  bool get _canReportsView => _hasAnyPerm([
+    'attendance.reports_view',
+    'attendance.view',
+    'attendance.manage',
+  ]);
+  bool get _canReportsExport => _hasAnyPerm([
+    'attendance.reports_export',
+    'attendance.reports_view',
+    'attendance.manage',
+  ]);
   bool get _canAuditView =>
       _hasAnyPerm(['attendance.audit_view', 'attendance.manage']);
 
@@ -255,18 +299,22 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     offset: _auditPage * _pageSize,
                   )
                   .catchError((_) => <String, dynamic>{'total': 0, 'rows': []})
-            : Future<Map<String, dynamic>>.value(
-                const <String, dynamic>{'total': 0, 'rows': []},
-              ),
+            : Future<Map<String, dynamic>>.value(const <String, dynamic>{
+                'total': 0,
+                'rows': [],
+              }),
         _service.permissionsOverview(tenantId: _tenantId, locationId: _readLoc),
       ]);
       if (!mounted) return;
       final staffFromList = AttendanceService.rows(results[11]['staff']);
       final credStaff = AttendanceService.rows(results[4]['staff']);
-      final resolvedStaff = staffFromList.isNotEmpty ? staffFromList : credStaff;
-      final effPerms = (results[13]['effective_permissions'] as List? ?? const [])
-          .map((e) => e.toString())
-          .toSet();
+      final resolvedStaff = staffFromList.isNotEmpty
+          ? staffFromList
+          : credStaff;
+      final effPerms =
+          (results[13]['effective_permissions'] as List? ?? const [])
+              .map((e) => e.toString())
+              .toSet();
       final hadAuditBefore = _canAuditView;
       final hadReportsBefore = _canReportsView;
       setState(() {
@@ -283,7 +331,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         }
         _devices = AttendanceService.rows(results[5]['devices']);
         _corrections = AttendanceService.rows(results[6]['corrections']);
-        _overtimePending = AttendanceService.rows(results[6]['overtime_pending']);
+        _overtimePending = AttendanceService.rows(
+          results[6]['overtime_pending'],
+        );
         _leaveTypes = AttendanceService.rows(results[7]['leave_types']);
         _leaveRequests = AttendanceService.rows(results[7]['leave_requests']);
         _leaveBalances = AttendanceService.rows(results[7]['leave_balances']);
@@ -291,9 +341,12 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         _periods = AttendanceService.rows(results[9]['periods']);
         _reports = results[10];
         _auditRows = AttendanceService.rows(results[12]['rows']);
-        _auditTotal = (results[12]['total'] as num?)?.toInt() ?? _auditRows.length;
+        _auditTotal =
+            (results[12]['total'] as num?)?.toInt() ?? _auditRows.length;
         _effectivePermissions = effPerms;
-        _allPermissions = AttendanceService.rows(results[13]['all_permissions']);
+        _allPermissions = AttendanceService.rows(
+          results[13]['all_permissions'],
+        );
         _rolePermissions = AttendanceService.rows(results[13]['roles']);
       });
       if (!hadReportsBefore && _canReportsView && mounted) {
@@ -352,7 +405,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
       );
       if (mounted) setState(() => _historyDetail = res);
     } catch (e) {
-      if (mounted) ThqNotify.error(context, 'History Load Failed', message: '$e');
+      if (mounted)
+        ThqNotify.error(context, 'History Load Failed', message: '$e');
     } finally {
       if (mounted) setState(() => _historyLoading = false);
     }
@@ -481,8 +535,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
               ),
               SizedBox(
-                width: 220,
-                height: 36,
+                width: (MediaQuery.sizeOf(context).width - 28).clamp(
+                  160.0,
+                  220.0,
+                ),
                 child: TextField(
                   decoration: const InputDecoration(
                     isDense: true,
@@ -656,7 +712,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
           spacing: 10,
           runSpacing: 10,
           children: [
-            _kpiTile('Expected', kpis['expected_employees'] ?? 0, scheme.primary),
+            _kpiTile(
+              'Expected',
+              kpis['expected_employees'] ?? 0,
+              scheme.primary,
+            ),
             _kpiTile('Present', kpis['present'] ?? 0, Colors.green.shade700),
             _kpiTile('Absent', kpis['absent'] ?? 0, Colors.red.shade700),
             _kpiTile('Late', kpis['late'] ?? 0, Colors.orange.shade800),
@@ -760,13 +820,19 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     value: 'missing_punch',
                     child: Text('Missing Punch'),
                   ),
-                  DropdownMenuItem(value: 'paid_leave', child: Text('Paid Leave')),
+                  DropdownMenuItem(
+                    value: 'paid_leave',
+                    child: Text('Paid Leave'),
+                  ),
                   DropdownMenuItem(
                     value: 'unpaid_leave',
                     child: Text('Unpaid Leave'),
                   ),
                   DropdownMenuItem(value: 'holiday', child: Text('Holiday')),
-                  DropdownMenuItem(value: 'weekly_off', child: Text('Weekly Off')),
+                  DropdownMenuItem(
+                    value: 'weekly_off',
+                    child: Text('Weekly Off'),
+                  ),
                 ],
                 onChanged: (v) {
                   setState(() => _statusFilter = v ?? '');
@@ -779,10 +845,16 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   DropdownMenuItem(value: '', child: Text('All Sources')),
                   DropdownMenuItem(value: 'kiosk', child: Text('Kiosk')),
                   DropdownMenuItem(value: 'manual', child: Text('Manual')),
-                  DropdownMenuItem(value: 'mixed', child: Text('Mixed (Kiosk+Manual)')),
+                  DropdownMenuItem(
+                    value: 'mixed',
+                    child: Text('Mixed (Kiosk+Manual)'),
+                  ),
                   DropdownMenuItem(value: 'leave', child: Text('Leave')),
                   DropdownMenuItem(value: 'holiday', child: Text('Holiday')),
-                  DropdownMenuItem(value: 'weekly_off', child: Text('Weekly Off')),
+                  DropdownMenuItem(
+                    value: 'weekly_off',
+                    child: Text('Weekly Off'),
+                  ),
                 ],
                 onChanged: (v) {
                   setState(() => _sourceFilter = v ?? '');
@@ -790,8 +862,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 },
               ),
               SizedBox(
-                width: 170,
-                height: 36,
+                width: (MediaQuery.sizeOf(context).width - 28).clamp(
+                  150.0,
+                  170.0,
+                ),
                 child: TextField(
                   decoration: const InputDecoration(
                     isDense: true,
@@ -947,7 +1021,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     final pool = _effectiveStaffPool;
     final summaries = AttendanceService.rows(_historyDetail['summaries']);
     final events = AttendanceService.rows(_historyDetail['events']);
-    final validSelected = pool.any((s) => s['id']?.toString() == _historyStaffId);
+    final validSelected = pool.any(
+      (s) => s['id']?.toString() == _historyStaffId,
+    );
     final selectedId = validSelected
         ? _historyStaffId
         : (pool.isNotEmpty ? pool.first['id']?.toString() : null);
@@ -1103,31 +1179,38 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                           'In ${AttendanceService.formatTimeLocal(s['first_check_in'])} Out ${AttendanceService.formatTimeLocal(s['last_check_out'])} • Net ${AttendanceService.formatMinutes(s['net_work_minutes'])} • Break ${AttendanceService.formatMinutes(s['break_minutes'])} • Payable ${s['payable_day_fraction']}d / ${s['payable_hours']}h',
                                         ),
                                         trailing: OutlinedButton(
-                                          onPressed: () => showDayInspectorDialog(
-                                            context,
-                                            service: _service,
-                                            session: widget.session,
-                                            staffId: selectedId!,
-                                            workDate: s['work_date'].toString(),
-                                            staffList: pool,
-                                            shifts: _shifts,
-                                            policies: _policies,
-                                            canCorrect: _canApprove || _canManage,
-                                            canManualAdjust: _canManualAdjust,
-                                            canBreakManage: _canBreakManage,
-                                            canStatusChange: _canStatusChange,
-                                            onChanged: () async {
-                                              await _loadAll();
-                                              await _loadEmployeeHistory();
-                                            },
-                                          ),
+                                          onPressed: () =>
+                                              showDayInspectorDialog(
+                                                context,
+                                                service: _service,
+                                                session: widget.session,
+                                                staffId: selectedId!,
+                                                workDate: s['work_date']
+                                                    .toString(),
+                                                staffList: pool,
+                                                shifts: _shifts,
+                                                policies: _policies,
+                                                canCorrect:
+                                                    _canApprove || _canManage,
+                                                canManualAdjust:
+                                                    _canManualAdjust,
+                                                canBreakManage: _canBreakManage,
+                                                canStatusChange:
+                                                    _canStatusChange,
+                                                onChanged: () async {
+                                                  await _loadAll();
+                                                  await _loadEmployeeHistory();
+                                                },
+                                              ),
                                           child: const Text('Inspect / Edit'),
                                         ),
                                       );
                                     },
                                   ),
                             events.isEmpty
-                                ? const Center(child: Text('No punches recorded.'))
+                                ? const Center(
+                                    child: Text('No punches recorded.'),
+                                  )
                                 : ListView.separated(
                                     itemCount: events.length,
                                     separatorBuilder: (_, _) =>
@@ -1181,17 +1264,20 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     context,
                     service: _service,
                     session: widget.session,
-                    staffId: _historyStaffId ??
+                    staffId:
+                        _historyStaffId ??
                         _effectiveStaffPool.first['id'].toString(),
-                    staffName: (_effectiveStaffPool.firstWhere(
-                          (e) =>
-                              e['id']?.toString() ==
-                              (_historyStaffId ??
-                                  _effectiveStaffPool.first['id'].toString()),
-                          orElse: () => _effectiveStaffPool.first,
-                        )['name'] ??
-                        'Employee')
-                        .toString(),
+                    staffName:
+                        (_effectiveStaffPool.firstWhere(
+                                  (e) =>
+                                      e['id']?.toString() ==
+                                      (_historyStaffId ??
+                                          _effectiveStaffPool.first['id']
+                                              .toString()),
+                                  orElse: () => _effectiveStaffPool.first,
+                                )['name'] ??
+                                'Employee')
+                            .toString(),
                     workDate: AttendanceService.dateIso(_to),
                     locationId: _writeLoc,
                     onSaved: _loadAll,
@@ -1263,7 +1349,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             ],
             rows: _assignments.map((a) {
               final target =
-                  a['staff_name'] ?? a['department'] ?? a['location_name'] ?? '-';
+                  a['staff_name'] ??
+                  a['department'] ??
+                  a['location_name'] ??
+                  '-';
               return ThqTableRow(
                 cells: [
                   Text('${a['scope_type']}'),
@@ -1316,12 +1405,16 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                           if (kIsWeb)
                             Text(
                               '• Browser mode: Camera QR & USB HID Badge Lookup supported; direct NFC/biometric enrollment requires Android Kiosk.',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                              ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
+                                  ),
                             ),
                           OutlinedButton.icon(
-                            onPressed: () => _openBadgeLookup(initialCameraTab: kIsWeb),
+                            onPressed: () =>
+                                _openBadgeLookup(initialCameraTab: kIsWeb),
                             icon: const Icon(Icons.qr_code_scanner, size: 16),
                             label: const Text('Lookup Badge (QR / USB)'),
                           ),
@@ -1335,27 +1428,37 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                         separatorBuilder: (_, _) => const SizedBox(height: 6),
                         itemBuilder: (_, i) {
                           final s = staffRows[i];
-                          final creds = AttendanceService.rows(s['credentials']);
+                          final creds = AttendanceService.rows(
+                            s['credentials'],
+                          );
                           final bios = AttendanceService.rows(s['biometrics']);
                           return Card(
                             margin: EdgeInsets.zero,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
                               child: LayoutBuilder(
                                 builder: (ctx, box) {
                                   final compact = box.maxWidth < 720;
                                   final info = Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
                                         '${s['name']} • ${s['staff_code']}',
-                                        style: const TextStyle(fontWeight: FontWeight.w600),
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                        ),
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
                                         'Active Cards/QR: ${creds.where((c) => c['status'] == 'active').length} • Biometric Enrollments: ${bios.where((b) => b['status'] == 'active').length}',
-                                        style: Theme.of(ctx).textTheme.bodySmall,
+                                        style: Theme.of(
+                                          ctx,
+                                        ).textTheme.bodySmall,
                                       ),
                                     ],
                                   );
@@ -1379,18 +1482,20 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                       ),
                                       if (supported.contains('face'))
                                         OutlinedButton(
-                                          onPressed: () => _enrollBiometricDialog(
-                                            s['id'].toString(),
-                                            'face',
-                                          ),
+                                          onPressed: () =>
+                                              _enrollBiometricDialog(
+                                                s['id'].toString(),
+                                                'face',
+                                              ),
                                           child: const Text('Enroll Face'),
                                         ),
                                       if (supported.contains('fingerprint'))
                                         OutlinedButton(
-                                          onPressed: () => _enrollBiometricDialog(
-                                            s['id'].toString(),
-                                            'fingerprint',
-                                          ),
+                                          onPressed: () =>
+                                              _enrollBiometricDialog(
+                                                s['id'].toString(),
+                                                'fingerprint',
+                                              ),
                                           child: const Text('Enroll Finger'),
                                         ),
                                     ],
@@ -1398,8 +1503,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   if (!_canManage) return info;
                                   if (compact) {
                                     return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [info, const SizedBox(height: 8), actions],
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        info,
+                                        const SizedBox(height: 8),
+                                        actions,
+                                      ],
                                     );
                                   }
                                   return Row(
@@ -1479,11 +1589,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                           onPressed: () => _runAction(
                                             'Activation Failed',
                                             () async {
-                                              final res = await _service.devices(
-                                                tenantId: _tenantId,
-                                                action: 'issue_activation',
-                                                data: {'device_id': d['id']},
-                                              );
+                                              final res = await _service
+                                                  .devices(
+                                                    tenantId: _tenantId,
+                                                    action: 'issue_activation',
+                                                    data: {
+                                                      'device_id': d['id'],
+                                                    },
+                                                  );
                                               if (!mounted) return;
                                               await showActivationCodeDialog(
                                                 context,
@@ -1513,7 +1626,8 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                                   action: 'revoke',
                                                   data: {
                                                     'device_id': d['id'],
-                                                    'reason': 'Revoked by manager',
+                                                    'reason':
+                                                        'Revoked by manager',
                                                   },
                                                 );
                                                 await _loadAll();
@@ -1805,19 +1919,16 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ? IconButton(
                     tooltip: 'Delete Holiday',
                     icon: const Icon(Icons.delete_outline, size: 18),
-                    onPressed: () => _runAction(
-                      'Delete Holiday Failed',
-                      () async {
-                        await _service.workspace(
-                          tenantId: _tenantId,
-                          action: 'holiday_delete',
-                          locationId: _writeLoc,
-                          data: {'id': h['id']},
-                        );
-                        await _loadAll();
-                      },
-                      successTitle: 'Holiday removed',
-                    ),
+                    onPressed: () =>
+                        _runAction('Delete Holiday Failed', () async {
+                          await _service.workspace(
+                            tenantId: _tenantId,
+                            action: 'holiday_delete',
+                            locationId: _writeLoc,
+                            data: {'id': h['id']},
+                          );
+                          await _loadAll();
+                        }, successTitle: 'Holiday removed'),
                   )
                 : null,
           ),
@@ -1865,7 +1976,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         ),
         const SizedBox(height: 6),
         if (_effectivePermissions.isEmpty && _allPermissions.isEmpty)
-          const Text('Role permissions follow business owner & assigned role rules.')
+          const Text(
+            'Role permissions follow business owner & assigned role rules.',
+          )
         else
           Wrap(
             spacing: 6,
@@ -2173,8 +2286,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ],
               ),
               content: SizedBox(
-                width: 860,
-                height: 620,
+                width: (MediaQuery.sizeOf(ctx).width - 48).clamp(260.0, 860.0),
+                height: (MediaQuery.sizeOf(ctx).height - 120).clamp(
+                  260.0,
+                  620.0,
+                ),
                 child: PdfPreview(
                   build: (_) async => bytes,
                   initialPageFormat: PdfPageFormat.a4,
@@ -2234,7 +2350,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               SizedBox(
-                width: 280,
+                width: (MediaQuery.sizeOf(context).width - 28).clamp(
+                  180.0,
+                  280.0,
+                ),
                 child: DropdownButtonFormField<String>(
                   initialValue: _selectedReportKey,
                   isExpanded: true,
@@ -2259,9 +2378,13 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ),
               ),
               SizedBox(
-                width: 200,
+                width: (MediaQuery.sizeOf(context).width - 28).clamp(
+                  160.0,
+                  200.0,
+                ),
                 child: DropdownButtonFormField<String?>(
-                  initialValue: pool.any((s) => s['id']?.toString() == _reportStaffId)
+                  initialValue:
+                      pool.any((s) => s['id']?.toString() == _reportStaffId)
                       ? _reportStaffId
                       : null,
                   isExpanded: true,
@@ -2298,7 +2421,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     value: 'missing_punch',
                     child: Text('Missing Punch'),
                   ),
-                  DropdownMenuItem(value: 'paid_leave', child: Text('Paid Leave')),
+                  DropdownMenuItem(
+                    value: 'paid_leave',
+                    child: Text('Paid Leave'),
+                  ),
                 ],
                 onChanged: (v) => setState(() => _reportStatusFilter = v ?? ''),
               ),
@@ -2308,7 +2434,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       ? _reportShiftFilter
                       : '',
                   items: [
-                    const DropdownMenuItem(value: '', child: Text('All Shifts')),
+                    const DropdownMenuItem(
+                      value: '',
+                      child: Text('All Shifts'),
+                    ),
                     ...shiftNames.map(
                       (n) => DropdownMenuItem(value: n, child: Text(n)),
                     ),
@@ -2393,12 +2522,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
         Expanded(
           child: ThqDenseTable(
             columns: result.columns
-                .map(
-                  (c) => ThqTableColumn(
-                    label: c.label,
-                    width: c.width,
-                  ),
-                )
+                .map((c) => ThqTableColumn(label: c.label, width: c.width))
                 .toList(),
             rows: result.rows
                 .map(
@@ -2414,9 +2538,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   ),
                 )
                 .toList(),
-            empty: Center(
-              child: Text('No rows for ${result.spec.title}.'),
-            ),
+            empty: Center(child: Text('No rows for ${result.spec.title}.')),
           ),
         ),
       ],
@@ -2426,7 +2548,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
   Widget _buildAuditTab() {
     if (!_canAuditView) {
       return const Center(
-        child: Text('You do not have permission to view attendance audit history.'),
+        child: Text(
+          'You do not have permission to view attendance audit history.',
+        ),
       );
     }
     final totalPages = (_auditTotal / _pageSize).ceil().clamp(1, 9999);
@@ -2471,7 +2595,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                     value: 'overtime.decide',
                     child: Text('Overtime Decision'),
                   ),
-                  DropdownMenuItem(value: 'leave.apply', child: Text('Leave Apply')),
+                  DropdownMenuItem(
+                    value: 'leave.apply',
+                    child: Text('Leave Apply'),
+                  ),
                   DropdownMenuItem(
                     value: 'period.finalize',
                     child: Text('Period Finalize'),
@@ -2522,7 +2649,10 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             rows: _auditRows.map((a) {
               return ThqTableRow(
                 cells: [
-                  Text('${a['created_at'] ?? ''}', overflow: TextOverflow.ellipsis),
+                  Text(
+                    '${a['created_at'] ?? ''}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                   Text('${a['action'] ?? ''}'),
                   Text(
                     '${a['staff_name'] ?? '-'} ${a['staff_code'] != null ? '(${a['staff_code']})' : ''}',
@@ -2548,7 +2678,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                                   'Before State:',
                                   style: TextStyle(fontWeight: FontWeight.w700),
                                 ),
-                                SelectableText('${a['before_state'] ?? 'None'}'),
+                                SelectableText(
+                                  '${a['before_state'] ?? 'None'}',
+                                ),
                                 const SizedBox(height: 8),
                                 const Text(
                                   'After State:',
@@ -2572,7 +2704,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                 ],
               );
             }).toList(),
-            empty: const Center(child: Text('No audit entries in selected range.')),
+            empty: const Center(
+              child: Text('No audit entries in selected range.'),
+            ),
           ),
         ),
       ],
@@ -2622,6 +2756,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                   decoration: const InputDecoration(labelText: 'Shift Name *'),
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: shiftType,
                   decoration: const InputDecoration(labelText: 'Shift Type'),
                   items: const [
@@ -2632,8 +2767,14 @@ class _AttendanceScreenState extends State<AttendanceScreen>
                       value: 'night',
                       child: Text('Night / Overnight'),
                     ),
-                    DropdownMenuItem(value: 'flexible', child: Text('Flexible')),
-                    DropdownMenuItem(value: 'split', child: Text('Split Shift')),
+                    DropdownMenuItem(
+                      value: 'flexible',
+                      child: Text('Flexible'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'split',
+                      child: Text('Split Shift'),
+                    ),
                     DropdownMenuItem(
                       value: 'rotational',
                       child: Text('Rotational'),
@@ -2667,29 +2808,25 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => _runAction(
-                'Failed to Save Shift',
-                () async {
-                  await _service.workspace(
-                    tenantId: _tenantId,
-                    action: 'shift_save',
-                    locationId: _writeLoc,
-                    data: {
-                      'shift_code': codeCtrl.text.trim(),
-                      'name': nameCtrl.text.trim(),
-                      'shift_type': shiftType,
-                      if (shiftType != 'flexible')
-                        'start_time': '${startCtrl.text.trim()}:00',
-                      if (shiftType != 'flexible')
-                        'end_time': '${endCtrl.text.trim()}:00',
-                      'crosses_midnight': crossesMidnight,
-                    },
-                  );
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  await _loadAll();
-                },
-                successTitle: 'Shift saved',
-              ),
+              onPressed: () => _runAction('Failed to Save Shift', () async {
+                await _service.workspace(
+                  tenantId: _tenantId,
+                  action: 'shift_save',
+                  locationId: _writeLoc,
+                  data: {
+                    'shift_code': codeCtrl.text.trim(),
+                    'name': nameCtrl.text.trim(),
+                    'shift_type': shiftType,
+                    if (shiftType != 'flexible')
+                      'start_time': '${startCtrl.text.trim()}:00',
+                    if (shiftType != 'flexible')
+                      'end_time': '${endCtrl.text.trim()}:00',
+                    'crosses_midnight': crossesMidnight,
+                  },
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                await _loadAll();
+              }, successTitle: 'Shift saved'),
               child: const Text('Save Shift'),
             ),
           ],
@@ -2716,8 +2853,9 @@ class _AttendanceScreenState extends State<AttendanceScreen>
     }
     var shiftId = _shifts.first['id'].toString();
     var scopeType = 'location';
-    var locId =
-        writable.any((l) => l.id == _writeLoc) ? _writeLoc : writable.first.id;
+    var locId = writable.any((l) => l.id == _writeLoc)
+        ? _writeLoc
+        : writable.first.id;
     String? empId = _effectiveStaffPool.isNotEmpty
         ? _effectiveStaffPool.first['id']?.toString()
         : null;
@@ -2732,6 +2870,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: shiftId,
                 decoration: const InputDecoration(labelText: 'Shift'),
                 items: _shifts
@@ -2746,8 +2885,11 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: scopeType,
-                decoration: const InputDecoration(labelText: 'Assignment Scope'),
+                decoration: const InputDecoration(
+                  labelText: 'Assignment Scope',
+                ),
                 items: const [
                   DropdownMenuItem(value: 'location', child: Text('Branch')),
                   DropdownMenuItem(
@@ -2761,6 +2903,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               const SizedBox(height: 8),
               if (scopeType == 'location')
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: locId,
                   decoration: const InputDecoration(labelText: 'Branch'),
                   items: writable
@@ -2801,28 +2944,24 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => _runAction(
-                'Shift Assignment Failed',
-                () async {
-                  await _service.workspace(
-                    tenantId: _tenantId,
-                    action: 'shift_assign',
-                    locationId: locId,
-                    data: {
-                      'shift_id': shiftId,
-                      'scope_type': scopeType,
-                      if (scopeType == 'location') 'location_id': locId,
-                      if (scopeType == 'staff' && empId != null)
-                        'staff_id': empId,
-                      if (scopeType == 'department')
-                        'department': deptCtrl.text.trim(),
-                    },
-                  );
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  await _loadAll();
-                },
-                successTitle: 'Shift assigned',
-              ),
+              onPressed: () => _runAction('Shift Assignment Failed', () async {
+                await _service.workspace(
+                  tenantId: _tenantId,
+                  action: 'shift_assign',
+                  locationId: locId,
+                  data: {
+                    'shift_id': shiftId,
+                    'scope_type': scopeType,
+                    if (scopeType == 'location') 'location_id': locId,
+                    if (scopeType == 'staff' && empId != null)
+                      'staff_id': empId,
+                    if (scopeType == 'department')
+                      'department': deptCtrl.text.trim(),
+                  },
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                await _loadAll();
+              }, successTitle: 'Shift assigned'),
               child: const Text('Assign'),
             ),
           ],
@@ -2849,6 +2988,7 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: locId,
                 decoration: const InputDecoration(
                   labelText: 'Authorized Branch *',
@@ -2950,23 +3090,24 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => _runAction('Credential Issuance Failed', () async {
-                issued = await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'credential_issue',
-                  locationId: _writeLoc,
-                  data: {
-                    'staff_id': staffId,
-                    'credential_type': type,
-                    'offline_allowed': offlineAllowed,
-                    if (idCtrl.text.trim().isNotEmpty)
-                      'credential_identifier': idCtrl.text.trim(),
-                    if (tokenCtrl.text.trim().isNotEmpty)
-                      'raw_token': tokenCtrl.text.trim(),
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-              }),
+              onPressed: () =>
+                  _runAction('Credential Issuance Failed', () async {
+                    issued = await _service.workspace(
+                      tenantId: _tenantId,
+                      action: 'credential_issue',
+                      locationId: _writeLoc,
+                      data: {
+                        'staff_id': staffId,
+                        'credential_type': type,
+                        'offline_allowed': offlineAllowed,
+                        if (idCtrl.text.trim().isNotEmpty)
+                          'credential_identifier': idCtrl.text.trim(),
+                        if (tokenCtrl.text.trim().isNotEmpty)
+                          'raw_token': tokenCtrl.text.trim(),
+                      },
+                    );
+                    if (ctx.mounted) Navigator.pop(ctx);
+                  }),
               child: const Text('Issue'),
             ),
           ],
@@ -3117,31 +3258,27 @@ class _AttendanceScreenState extends State<AttendanceScreen>
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => _runAction(
-                'Failed to Save Policy',
-                () async {
-                  await _service.workspace(
-                    tenantId: _tenantId,
-                    action: 'policy_save',
-                    locationId: _writeLoc,
-                    data: {
-                      'policy_name': nameCtrl.text.trim(),
-                      'grace_late_minutes': int.tryParse(lateCtrl.text) ?? 10,
-                      'half_day_threshold_minutes':
-                          int.tryParse(halfCtrl.text) ?? 240,
-                      'full_day_threshold_minutes':
-                          int.tryParse(fullCtrl.text) ?? 450,
-                      'overtime_threshold_minutes':
-                          int.tryParse(otCtrl.text) ?? 480,
-                      'overtime_requires_approval': otApproval,
-                      'is_default': true,
-                    },
-                  );
-                  if (ctx.mounted) Navigator.pop(ctx);
-                  await _loadAll();
-                },
-                successTitle: 'Policy saved',
-              ),
+              onPressed: () => _runAction('Failed to Save Policy', () async {
+                await _service.workspace(
+                  tenantId: _tenantId,
+                  action: 'policy_save',
+                  locationId: _writeLoc,
+                  data: {
+                    'policy_name': nameCtrl.text.trim(),
+                    'grace_late_minutes': int.tryParse(lateCtrl.text) ?? 10,
+                    'half_day_threshold_minutes':
+                        int.tryParse(halfCtrl.text) ?? 240,
+                    'full_day_threshold_minutes':
+                        int.tryParse(fullCtrl.text) ?? 450,
+                    'overtime_threshold_minutes':
+                        int.tryParse(otCtrl.text) ?? 480,
+                    'overtime_requires_approval': otApproval,
+                    'is_default': true,
+                  },
+                );
+                if (ctx.mounted) Navigator.pop(ctx);
+                await _loadAll();
+              }, successTitle: 'Policy saved'),
               child: const Text('Save Policy'),
             ),
           ],
@@ -3256,23 +3393,19 @@ class _AttendanceScreenState extends State<AttendanceScreen>
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => _runAction(
-              'Failed to Save Holiday',
-              () async {
-                await _service.workspace(
-                  tenantId: _tenantId,
-                  action: 'holiday_save',
-                  locationId: _writeLoc,
-                  data: {
-                    'holiday_date': dateCtrl.text.trim(),
-                    'name': nameCtrl.text.trim(),
-                  },
-                );
-                if (ctx.mounted) Navigator.pop(ctx);
-                await _loadAll();
-              },
-              successTitle: 'Holiday saved',
-            ),
+            onPressed: () => _runAction('Failed to Save Holiday', () async {
+              await _service.workspace(
+                tenantId: _tenantId,
+                action: 'holiday_save',
+                locationId: _writeLoc,
+                data: {
+                  'holiday_date': dateCtrl.text.trim(),
+                  'name': nameCtrl.text.trim(),
+                },
+              );
+              if (ctx.mounted) Navigator.pop(ctx);
+              await _loadAll();
+            }, successTitle: 'Holiday saved'),
             child: const Text('Save'),
           ),
         ],

@@ -1008,6 +1008,7 @@ class _SupplierFormDialogState extends State<_SupplierFormDialog> {
                   const SizedBox(height: 16),
 
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _status,
 
                     decoration: const InputDecoration(

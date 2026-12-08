@@ -889,6 +889,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
       child: Column(
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _supplierId,
             decoration: const InputDecoration(
               labelText: 'Supplier *',
@@ -1029,6 +1030,7 @@ class _NewPurchaseScreenState extends State<NewPurchaseScreen> {
               const SizedBox(width: 14),
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _paymentMethod,
                   decoration: const InputDecoration(
                     labelText: 'Payment Method',
@@ -1422,6 +1424,7 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _variantId,
               decoration: const InputDecoration(
                 labelText: 'Product',
@@ -1441,6 +1444,7 @@ class _AddPurchaseItemDialogState extends State<_AddPurchaseItemDialog> {
             if ((_product?.purchaseUnits.length ?? 0) > 1) ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _unitId,
                 decoration: const InputDecoration(
                   labelText: 'Purchase Unit',

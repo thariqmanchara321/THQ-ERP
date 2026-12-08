@@ -223,8 +223,9 @@ class _MobilePosPaymentScreenState extends State<MobilePosPaymentScreen> {
   }
 
   void _show(String message) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   void _complete() {
@@ -439,6 +440,7 @@ class _MobilePosPaymentScreenState extends State<MobilePosPaymentScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _discountMode,
                     decoration: const InputDecoration(
                       labelText: 'Discount type',
@@ -731,6 +733,7 @@ class _MobilePosPaymentScreenState extends State<MobilePosPaymentScreen> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: row.method,
                 decoration: const InputDecoration(
                   labelText: 'Method',

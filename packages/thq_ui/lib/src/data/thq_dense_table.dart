@@ -174,8 +174,8 @@ class _TableHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return ColoredBox(
       color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-      child: SizedBox(
-        height: height,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: height),
         child: Row(
           children: [
             for (final column in columns)
@@ -219,8 +219,8 @@ class _DataRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final content = SizedBox(
-      height: height,
+    final content = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: height),
       child: Row(
         children: [
           for (var index = 0; index < columns.length; index++)

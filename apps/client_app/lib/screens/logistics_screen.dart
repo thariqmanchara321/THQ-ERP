@@ -346,6 +346,7 @@ class _LogisticsScreenState extends State<LogisticsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: vehicleId,
                       decoration: const InputDecoration(
                         labelText: 'Vehicle',

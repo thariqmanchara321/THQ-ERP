@@ -917,6 +917,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: orderType,
                           decoration: const InputDecoration(
                             labelText: 'Order type',
@@ -1891,6 +1892,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                             SizedBox(
                               width: 150,
                               child: DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: discountType,
                                 decoration: const InputDecoration(
                                   labelText: 'Discount',
@@ -3549,6 +3551,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<int>(
+                          isExpanded: true,
                           initialValue: movingGuests,
                           decoration: const InputDecoration(
                             labelText: 'Guests moving',
@@ -4486,6 +4489,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: shape,
                           decoration: const InputDecoration(labelText: 'Shape'),
                           items: const [
@@ -4512,6 +4516,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: status,
                           decoration: const InputDecoration(
                             labelText: 'Operational status',
@@ -5169,6 +5174,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
         builder: (context, setLocalState) => AlertDialog(
           title: Text('Seat ${row['guest_name'] ?? 'Guest'}'),
           content: DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: tableId,
             decoration: const InputDecoration(labelText: 'Table'),
             items: availableTables
@@ -5379,6 +5385,8 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
               ),
             ),
           const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(icon: Icon(Icons.table_restaurant_outlined), text: 'Floor'),
               Tab(icon: Icon(Icons.receipt_long_outlined), text: 'Orders'),

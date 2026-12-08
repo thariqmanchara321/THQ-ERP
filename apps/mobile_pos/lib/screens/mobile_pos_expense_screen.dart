@@ -105,13 +105,15 @@ class _MobilePosExpenseScreenState extends State<MobilePosExpenseScreen> {
   Future<void> _post() async {
     if (widget.offlineMode) {
       setState(
-        () => _error = 'Expense posting is online-only because accounting and tax-mode checks must complete atomically.',
+        () => _error =
+            'Expense posting is online-only because accounting and tax-mode checks must complete atomically.',
       );
       return;
     }
     if (_moduleBlocked) {
       setState(
-        () => _error = 'This POS terminal is not enabled for Expenses. Enable Expenses for this terminal in Admin.',
+        () => _error =
+            'This POS terminal is not enabled for Expenses. Enable Expenses for this terminal in Admin.',
       );
       return;
     }
@@ -337,6 +339,7 @@ class _MobilePosExpenseScreenState extends State<MobilePosExpenseScreen> {
                       ),
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _paymentMethod,
                         decoration: const InputDecoration(
                           labelText: 'Payment Method',

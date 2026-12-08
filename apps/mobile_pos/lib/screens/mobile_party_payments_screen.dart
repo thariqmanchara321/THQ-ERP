@@ -332,8 +332,9 @@ class _MobilePartyPaymentsScreenState extends State<MobilePartyPaymentsScreen> {
               const SizedBox(height: 5),
               Text(
                 'Loan balance remains in the Loans workspace.',
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(color: scheme.onSurfaceVariant),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
               ),
             ],
             const SizedBox(height: 10),
@@ -460,6 +461,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
           ),
           const SizedBox(height: 9),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _method,
             decoration: const InputDecoration(labelText: 'Payment method'),
             items: const [

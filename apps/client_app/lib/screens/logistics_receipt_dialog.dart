@@ -364,6 +364,7 @@ class _LogisticsReceiptDialogState extends State<LogisticsReceiptDialog> {
               trailing: SizedBox(
                 width: 190,
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _serialOutcomes[allocationId] ?? 'good',
                   isDense: true,
                   decoration: const InputDecoration(

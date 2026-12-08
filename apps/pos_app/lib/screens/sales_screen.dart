@@ -1247,6 +1247,7 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _paymentMethod,
 
                   decoration: const InputDecoration(
@@ -1784,6 +1785,7 @@ class _AddSaleItemDialogState extends State<_AddSaleItemDialog> {
             if ((product?.saleUnits.length ?? 0) > 1) ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _unitId,
                 decoration: const InputDecoration(
                   labelText: 'Sale Unit',

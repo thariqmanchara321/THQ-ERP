@@ -143,28 +143,29 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
     final navService = NavigationService();
     try {
       final results = await Future.wait([
-        navService.load(
-          tenantId: widget.session.business.id,
-          appKey: 'client',
-        ),
+        navService.load(tenantId: widget.session.business.id, appKey: 'client'),
         navService.loadUserPreferences('client'),
       ]);
       final nodes = results[0] as List<AppMenuNode>;
       final prefs = results[1] as ThqUserUiPreferences;
 
-      final thqNodes = nodes.map((n) => ThqNavigationNode(
-        id: n.id,
-        nodeKey: n.nodeKey,
-        nodeType: n.nodeType,
-        moduleKey: n.moduleKey,
-        parentId: n.parentId,
-        label: n.label,
-        iconKey: n.iconKey,
-        sortOrder: n.sortOrder,
-        enabled: n.enabled,
-        collapsedByDefault: n.collapsedByDefault,
-        metadata: n.metadata,
-      )).toList();
+      final thqNodes = nodes
+          .map(
+            (n) => ThqNavigationNode(
+              id: n.id,
+              nodeKey: n.nodeKey,
+              nodeType: n.nodeType,
+              moduleKey: n.moduleKey,
+              parentId: n.parentId,
+              label: n.label,
+              iconKey: n.iconKey,
+              sortOrder: n.sortOrder,
+              enabled: n.enabled,
+              collapsedByDefault: n.collapsedByDefault,
+              metadata: n.metadata,
+            ),
+          )
+          .toList();
 
       final controller = ThqWorkspaceCustomizationController(
         appScope: 'client',
@@ -344,6 +345,7 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
                         ),
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _value('sales.preferred_entry', 'standard'),
                   decoration: const InputDecoration(
                     labelText: 'Preferred transaction entry',
@@ -394,6 +396,7 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
                         ),
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _value('pos.default_payment_method', 'cash'),
                   decoration: const InputDecoration(
                     labelText: 'POS default payment method',
@@ -657,7 +660,10 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
                   children: [
                     const Text(
                       'Business Logo',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const SizedBox(height: 3),
                     Text(
@@ -673,24 +679,35 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
                       runSpacing: 8,
                       children: [
                         FilledButton.tonalIcon(
-                          onPressed: _canManage && !_uploadingLogo ? _pickAndUploadLogo : null,
+                          onPressed: _canManage && !_uploadingLogo
+                              ? _pickAndUploadLogo
+                              : null,
                           icon: _uploadingLogo
                               ? const SizedBox(
                                   width: 14,
                                   height: 14,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
                                 )
                               : const Icon(Icons.upload_rounded, size: 16),
                           label: Text(
                             _uploadingLogo
                                 ? 'Uploading...'
-                                : (logoVal.isNotEmpty ? 'Change Logo' : 'Upload Logo'),
+                                : (logoVal.isNotEmpty
+                                      ? 'Change Logo'
+                                      : 'Upload Logo'),
                           ),
                         ),
                         if (logoVal.isNotEmpty)
                           OutlinedButton.icon(
-                            onPressed: _canManage && !_uploadingLogo ? _removeLogo : null,
-                            icon: const Icon(Icons.delete_outline_rounded, size: 16),
+                            onPressed: _canManage && !_uploadingLogo
+                                ? _removeLogo
+                                : null,
+                            icon: const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 16,
+                            ),
                             label: const Text('Remove'),
                           ),
                       ],
@@ -707,7 +724,8 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
             decoration: const InputDecoration(
               labelText: 'Logo Image URL',
               prefixIcon: Icon(Icons.link_rounded),
-              helperText: 'Upload a logo file above, or paste an external HTTPS image URL.',
+              helperText:
+                  'Upload a logo file above, or paste an external HTTPS image URL.',
             ),
             onChanged: (v) {
               setState(() {

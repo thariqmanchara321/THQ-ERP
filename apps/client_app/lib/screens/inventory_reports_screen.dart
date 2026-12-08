@@ -324,6 +324,7 @@ class _InventoryReportsScreenState extends State<InventoryReportsScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: days,
                       decoration: const InputDecoration(
                         labelText: 'Sales / activity lookback',
@@ -342,6 +343,7 @@ class _InventoryReportsScreenState extends State<InventoryReportsScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<int>(
+                      isExpanded: true,
                       initialValue: expiry,
                       decoration: const InputDecoration(
                         labelText: 'Expiry watch from today',
@@ -380,6 +382,7 @@ class _InventoryReportsScreenState extends State<InventoryReportsScreen> {
                     ),
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: filters['tracking_mode'] ?? '',
                       decoration: const InputDecoration(
                         labelText: 'Tracking mode',

@@ -56,6 +56,7 @@ class _PlatformAdminsScreenState extends State<PlatformAdminsScreen> {
                 ),
                 const SizedBox(height: 5),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: role,
                   decoration: const InputDecoration(
                     labelText: 'Platform role',

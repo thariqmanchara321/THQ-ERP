@@ -151,15 +151,15 @@ class _MobileSmartInventoryWorkspaceScreenState
           bulk.addUnresolved(cleanCode, source, 'Product not found');
           setState(() {});
         }
-        ThqNotify.warning(
-          context,
-          'Product not found for: $cleanCode',
-        );
+        ThqNotify.warning(context, 'Product not found for: $cleanCode');
       } else if (result.status == ProductIdentificationStatus.offlineMiss ||
           (result.hasError &&
-              (result.errorMessage?.toLowerCase().contains('connection') == true ||
-                  result.errorMessage?.toLowerCase().contains('network') == true ||
-                  result.errorMessage?.toLowerCase().contains('offline') == true))) {
+              (result.errorMessage?.toLowerCase().contains('connection') ==
+                      true ||
+                  result.errorMessage?.toLowerCase().contains('network') ==
+                      true ||
+                  result.errorMessage?.toLowerCase().contains('offline') ==
+                      true))) {
         ThqNotify.error(
           context,
           'Online connection required. Offline lookup is unavailable on mobile.',
@@ -246,10 +246,8 @@ class _MobileSmartInventoryWorkspaceScreenState
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => MobileProductDetailModal(
-        match: match,
-        session: widget.session,
-      ),
+      builder: (_) =>
+          MobileProductDetailModal(match: match, session: widget.session),
     );
   }
 
@@ -271,8 +269,11 @@ class _MobileSmartInventoryWorkspaceScreenState
               ),
               Row(
                 children: [
-                  Icon(Icons.storefront_outlined,
-                      size: 13, color: scheme.onSurfaceVariant),
+                  Icon(
+                    Icons.storefront_outlined,
+                    size: 13,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   const SizedBox(width: 4),
                   Text(
                     _activeLocationName,
@@ -297,8 +298,8 @@ class _MobileSmartInventoryWorkspaceScreenState
                     deviceName: widget.session.deviceName.isNotEmpty
                         ? widget.session.deviceName
                         : (widget.session.username.isNotEmpty
-                            ? '${widget.session.username} (Mobile)'
-                            : 'THQ Mobile Phone'),
+                              ? '${widget.session.username} (Mobile)'
+                              : 'THQ Mobile Phone'),
                     deviceId: widget.session.deviceId,
                   ),
                 ),
@@ -313,9 +314,14 @@ class _MobileSmartInventoryWorkspaceScreenState
           ],
           bottom: TabBar(
             controller: _tabController,
-            labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
+            labelPadding: const EdgeInsets.symmetric(horizontal: 10),
             tabs: [
-              const Tab(text: 'Overview', icon: Icon(Icons.dashboard_outlined, size: 20)),
+              const Tab(
+                text: 'Overview',
+                icon: Icon(Icons.dashboard_outlined, size: 20),
+              ),
               Tab(
                 text: 'Scan',
                 icon: Badge(
@@ -324,16 +330,24 @@ class _MobileSmartInventoryWorkspaceScreenState
                   child: const Icon(Icons.qr_code_scanner_rounded, size: 20),
                 ),
               ),
-              const Tab(text: 'Lookup', icon: Icon(Icons.search_rounded, size: 20)),
+              const Tab(
+                text: 'Lookup',
+                icon: Icon(Icons.search_rounded, size: 20),
+              ),
               Tab(
                 text: 'Bulk',
                 icon: Badge(
                   isLabelVisible: widget.service.activeBulkSession != null,
-                  label: Text('${widget.service.activeBulkSession?.totalDistinctProducts ?? 0}'),
+                  label: Text(
+                    '${widget.service.activeBulkSession?.totalDistinctProducts ?? 0}',
+                  ),
                   child: const Icon(Icons.inventory_2_outlined, size: 20),
                 ),
               ),
-              const Tab(text: 'History', icon: Icon(Icons.history_rounded, size: 20)),
+              const Tab(
+                text: 'History',
+                icon: Icon(Icons.history_rounded, size: 20),
+              ),
             ],
           ),
         ),
@@ -381,8 +395,11 @@ class _MobileSmartInventoryWorkspaceScreenState
                 CircleAvatar(
                   radius: 18,
                   backgroundColor: scheme.primary.withValues(alpha: 0.12),
-                  child: Icon(Icons.location_on_outlined,
-                      color: scheme.primary, size: 20),
+                  child: Icon(
+                    Icons.location_on_outlined,
+                    color: scheme.primary,
+                    size: 20,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -396,7 +413,9 @@ class _MobileSmartInventoryWorkspaceScreenState
                       Text(
                         _activeLocationName,
                         style: const TextStyle(
-                            fontSize: 14, fontWeight: FontWeight.bold),
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -482,7 +501,9 @@ class _MobileSmartInventoryWorkspaceScreenState
               Expanded(
                 child: _buildActionButton(
                   icon: Icons.playlist_add_check_rounded,
-                  label: bulk == null ? 'Start Bulk Session' : 'Active Bulk (${bulk.totalDistinctProducts})',
+                  label: bulk == null
+                      ? 'Start Bulk Session'
+                      : 'Active Bulk (${bulk.totalDistinctProducts})',
                   color: const Color(0xFF0D9488),
                   onTap: () => _tabController.animateTo(3),
                 ),
@@ -624,7 +645,9 @@ class _MobileSmartInventoryWorkspaceScreenState
   Widget _buildActivityTile(ScanActivityLogEntry item) {
     final scheme = Theme.of(context).colorScheme;
     final isSuccess = item.isSuccess;
-    final badgeColor = isSuccess ? const Color(0xFF00875A) : const Color(0xFFDE350B);
+    final badgeColor = isSuccess
+        ? const Color(0xFF00875A)
+        : const Color(0xFFDE350B);
 
     return Card(
       elevation: 0,
@@ -686,7 +709,9 @@ class _MobileSmartInventoryWorkspaceScreenState
                         isSelected
                             ? Icons.radio_button_checked
                             : Icons.radio_button_off,
-                        color: isSelected ? Theme.of(ctx).colorScheme.primary : null,
+                        color: isSelected
+                            ? Theme.of(ctx).colorScheme.primary
+                            : null,
                       ),
                       title: Text(loc.name),
                       subtitle: Text(loc.code),
@@ -725,8 +750,10 @@ class _MobileSmartInventoryWorkspaceScreenState
             children: [
               Row(
                 children: [
-                  const Text('Continuous scan',
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Continuous scan',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(width: 6),
                   Switch.adaptive(
                     value: _isContinuousMode,
@@ -780,7 +807,9 @@ class _MobileSmartInventoryWorkspaceScreenState
   }
 
   Widget _buildScanFeedbackCard(
-      ProductIdentificationResult? result, ColorScheme scheme) {
+    ProductIdentificationResult? result,
+    ColorScheme scheme,
+  ) {
     if (result == null) {
       return Card(
         elevation: 0,
@@ -826,9 +855,10 @@ class _MobileSmartInventoryWorkspaceScreenState
               Text(
                 'Not Found: "${result.request.rawIdentifier}"',
                 style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14,
-                    color: scheme.error),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                  color: scheme.error,
+                ),
               ),
               const SizedBox(height: 4),
               const Text(
@@ -839,7 +869,10 @@ class _MobileSmartInventoryWorkspaceScreenState
               const SizedBox(height: 10),
               FilledButton.tonal(
                 onPressed: _openManualEntry,
-                child: const Text('Try Another Code', style: TextStyle(fontSize: 12)),
+                child: const Text(
+                  'Try Another Code',
+                  style: TextStyle(fontSize: 12),
+                ),
               ),
             ],
           ),
@@ -847,11 +880,15 @@ class _MobileSmartInventoryWorkspaceScreenState
       );
     }
 
-    final isOffline = result.status == ProductIdentificationStatus.offlineMiss ||
+    final isOffline =
+        result.status == ProductIdentificationStatus.offlineMiss ||
         (result.hasError &&
-            (result.errorMessage?.toLowerCase().contains('connection') == true ||
-                result.errorMessage?.toLowerCase().contains('network') == true ||
-                result.errorMessage?.toLowerCase().contains('offline') == true));
+            (result.errorMessage?.toLowerCase().contains('connection') ==
+                    true ||
+                result.errorMessage?.toLowerCase().contains('network') ==
+                    true ||
+                result.errorMessage?.toLowerCase().contains('offline') ==
+                    true));
 
     if (isOffline) {
       return Card(
@@ -895,83 +932,114 @@ class _MobileSmartInventoryWorkspaceScreenState
       ),
       child: Padding(
         padding: const EdgeInsets.all(12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.check_circle_rounded,
-                    color: Color(0xFF00875A), size: 18),
-                const SizedBox(width: 6),
-                const Text(
-                  'Identified Product',
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF00875A),
+                    size: 18,
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Identified Product',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF00875A),
+                    ),
+                  ),
+                  const Spacer(),
+                  TextButton(
+                    onPressed: () => _openProductDetail(match),
+                    child: const Text(
+                      'Full Details',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+              const Divider(height: 8),
+              Text(
+                match.productName,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              if (match.variantName.isNotEmpty &&
+                  match.variantName != match.productName)
+                Text(
+                  match.variantName,
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF00875A),
+                    color: scheme.primary,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                const Spacer(),
-                TextButton(
-                  onPressed: () => _openProductDetail(match),
-                  child: const Text('Full Details', style: TextStyle(fontSize: 12)),
-                ),
-              ],
-            ),
-            const Divider(height: 8),
-            Text(
-              match.productName,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            if (match.variantName.isNotEmpty &&
-                match.variantName != match.productName)
-              Text(
-                match.variantName,
-                style: TextStyle(
-                  fontSize: 12,
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('SKU: ${match.sku}',
-                        style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                    if (match.barcode != null && match.barcode!.isNotEmpty)
-                      Text('Barcode: ${match.barcode}',
-                          style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                  ],
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '${widget.session.currency} ${match.sellingPrice.toStringAsFixed(2)}',
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'SKU: ${match.sku}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        if (match.barcode != null && match.barcode!.isNotEmpty)
+                          Text(
+                            'Barcode: ${match.barcode}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
+                      ],
                     ),
-                    Text(
-                      'Stock: ${match.stockQuantity} ${match.unitCode}',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: match.stockQuantity > 0
-                            ? const Color(0xFF00875A)
-                            : scheme.error,
-                        fontWeight: FontWeight.bold,
+                  ),
+                  const SizedBox(width: 8),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        '${widget.session.currency} ${match.sellingPrice.toStringAsFixed(2)}',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ],
+                      Text(
+                        'Stock: ${match.stockQuantity} ${match.unitCode}',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: match.stockQuantity > 0
+                              ? const Color(0xFF00875A)
+                              : scheme.error,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -1001,8 +1069,13 @@ class _MobileSmartInventoryWorkspaceScreenState
                       },
                     )
                   : null,
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
             ),
             onChanged: _onLookupSearchChanged,
           ),
@@ -1020,8 +1093,11 @@ class _MobileSmartInventoryWorkspaceScreenState
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.inventory_2_outlined,
-                            size: 44, color: scheme.outline),
+                        Icon(
+                          Icons.inventory_2_outlined,
+                          size: 44,
+                          color: scheme.outline,
+                        ),
                         const SizedBox(height: 10),
                         Text(
                           _lookupSearchController.text.trim().isEmpty
@@ -1052,7 +1128,9 @@ class _MobileSmartInventoryWorkspaceScreenState
                         title: Text(
                           item.productName,
                           style: const TextStyle(
-                              fontSize: 13.5, fontWeight: FontWeight.bold),
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         subtitle: Text(
                           '${item.sku.isNotEmpty ? "SKU: ${item.sku} • " : ""}${item.barcode != null ? "BC: ${item.barcode} • " : ""}Stock: ${item.stockQuantity} ${item.unitCode}',
@@ -1064,13 +1142,17 @@ class _MobileSmartInventoryWorkspaceScreenState
                             Text(
                               '${widget.session.currency} ${item.sellingPrice.toStringAsFixed(2)}',
                               style: const TextStyle(
-                                  fontSize: 13, fontWeight: FontWeight.bold),
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                             if (widget.service.activeBulkSession != null) ...[
                               const SizedBox(width: 8),
                               IconButton(
-                                icon: const Icon(Icons.add_circle_outline_rounded,
-                                    color: Color(0xFF00875A)),
+                                icon: const Icon(
+                                  Icons.add_circle_outline_rounded,
+                                  color: Color(0xFF00875A),
+                                ),
                                 tooltip: 'Add to Bulk Session',
                                 onPressed: () => _handleResolvedMatch(item),
                               ),
@@ -1100,8 +1182,11 @@ class _MobileSmartInventoryWorkspaceScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.playlist_add_check_rounded,
-                  size: 48, color: scheme.primary),
+              Icon(
+                Icons.playlist_add_check_rounded,
+                size: 48,
+                color: scheme.primary,
+              ),
               const SizedBox(height: 12),
               const Text(
                 'No Active Bulk Session',
@@ -1141,11 +1226,17 @@ class _MobileSmartInventoryWorkspaceScreenState
           decoration: BoxDecoration(
             color: const Color(0xFF0052CC).withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: const Color(0xFF0052CC).withValues(alpha: 0.3)),
+            border: Border.all(
+              color: const Color(0xFF0052CC).withValues(alpha: 0.3),
+            ),
           ),
           child: const Row(
             children: [
-              Icon(Icons.info_outline_rounded, size: 16, color: Color(0xFF0052CC)),
+              Icon(
+                Icons.info_outline_rounded,
+                size: 16,
+                color: Color(0xFF0052CC),
+              ),
               SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -1177,7 +1268,9 @@ class _MobileSmartInventoryWorkspaceScreenState
                     Text(
                       session.title,
                       style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       'Operator: ${session.operatorName}',
@@ -1188,14 +1281,23 @@ class _MobileSmartInventoryWorkspaceScreenState
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    _buildStatPill('Products', '${session.totalDistinctProducts}'),
+                    _buildStatPill(
+                      'Products',
+                      '${session.totalDistinctProducts}',
+                    ),
                     const SizedBox(width: 6),
-                    _buildStatPill('Total Qty', session.totalQuantity.toStringAsFixed(1)),
+                    _buildStatPill(
+                      'Total Qty',
+                      session.totalQuantity.toStringAsFixed(1),
+                    ),
                     const SizedBox(width: 6),
                     _buildStatPill('Scans', '${session.totalScans}'),
                     const SizedBox(width: 6),
-                    _buildStatPill('Unresolved', '${session.totalUnresolved}',
-                        isWarning: session.totalUnresolved > 0),
+                    _buildStatPill(
+                      'Unresolved',
+                      '${session.totalUnresolved}',
+                      isWarning: session.totalUnresolved > 0,
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -1207,8 +1309,14 @@ class _MobileSmartInventoryWorkspaceScreenState
                           _toggleContinuousMode(true);
                           _tabController.animateTo(1);
                         },
-                        icon: const Icon(Icons.qr_code_scanner_rounded, size: 16),
-                        label: const Text('Scan Items', style: TextStyle(fontSize: 12)),
+                        icon: const Icon(
+                          Icons.qr_code_scanner_rounded,
+                          size: 16,
+                        ),
+                        label: const Text(
+                          'Scan Items',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1219,13 +1327,18 @@ class _MobileSmartInventoryWorkspaceScreenState
                         ),
                         onPressed: _finishBulkSession,
                         icon: const Icon(Icons.done_all_rounded, size: 16),
-                        label: const Text('Finish', style: TextStyle(fontSize: 12)),
+                        label: const Text(
+                          'Finish',
+                          style: TextStyle(fontSize: 12),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 6),
                     IconButton(
-                      icon: const Icon(Icons.delete_outline_rounded,
-                          color: Color(0xFFDE350B)),
+                      icon: const Icon(
+                        Icons.delete_outline_rounded,
+                        color: Color(0xFFDE350B),
+                      ),
                       tooltip: 'Discard Session',
                       onPressed: _discardBulkSession,
                     ),
@@ -1255,7 +1368,9 @@ class _MobileSmartInventoryWorkspaceScreenState
             child: const Padding(
               padding: EdgeInsets.all(20),
               child: Center(
-                child: Text('No items staged yet. Start scanning to add items.'),
+                child: Text(
+                  'No items staged yet. Start scanning to add items.',
+                ),
               ),
             ),
           )
@@ -1269,7 +1384,10 @@ class _MobileSmartInventoryWorkspaceScreenState
                 side: BorderSide(color: scheme.outlineVariant),
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -1279,19 +1397,25 @@ class _MobileSmartInventoryWorkspaceScreenState
                           Text(
                             item.productName,
                             style: const TextStyle(
-                                fontSize: 13, fontWeight: FontWeight.bold),
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           if (item.variantName.isNotEmpty &&
                               item.variantName != item.productName)
                             Text(
                               item.variantName,
                               style: TextStyle(
-                                  fontSize: 11, color: scheme.primary),
+                                fontSize: 11,
+                                color: scheme.primary,
+                              ),
                             ),
                           Text(
                             'SKU: ${item.sku} • ${item.unitCode}',
                             style: const TextStyle(
-                                fontSize: 10.5, color: Colors.grey),
+                              fontSize: 10.5,
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
                       ),
@@ -1299,27 +1423,38 @@ class _MobileSmartInventoryWorkspaceScreenState
                     Row(
                       children: [
                         IconButton(
-                          icon: const Icon(Icons.remove_circle_outline_rounded,
-                              size: 20),
+                          icon: const Icon(
+                            Icons.remove_circle_outline_rounded,
+                            size: 20,
+                          ),
                           onPressed: () {
                             setState(() => item.decrement(1.0));
                           },
                         ),
                         Text(
-                          item.quantity.toStringAsFixed(item.quantity % 1 == 0 ? 0 : 2),
+                          item.quantity.toStringAsFixed(
+                            item.quantity % 1 == 0 ? 0 : 2,
+                          ),
                           style: const TextStyle(
-                              fontSize: 15, fontWeight: FontWeight.bold),
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         IconButton(
-                          icon: const Icon(Icons.add_circle_outline_rounded,
-                              size: 20),
+                          icon: const Icon(
+                            Icons.add_circle_outline_rounded,
+                            size: 20,
+                          ),
                           onPressed: () {
                             setState(() => item.increment(1.0));
                           },
                         ),
                         IconButton(
-                          icon: const Icon(Icons.close_rounded,
-                              size: 18, color: Colors.grey),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            size: 18,
+                            color: Colors.grey,
+                          ),
                           onPressed: () {
                             setState(() => session.removeItem(item.variantId));
                           },
@@ -1337,9 +1472,10 @@ class _MobileSmartInventoryWorkspaceScreenState
           Text(
             'Unresolved Scans (${session.unresolvedScans.length})',
             style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFFDE350B)),
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFFDE350B),
+            ),
           ),
           const SizedBox(height: 6),
           ...session.unresolvedScans.map((unres) {
@@ -1349,14 +1485,19 @@ class _MobileSmartInventoryWorkspaceScreenState
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
                 side: BorderSide(
-                    color: const Color(0xFFDE350B).withValues(alpha: 0.5)),
+                  color: const Color(0xFFDE350B).withValues(alpha: 0.5),
+                ),
               ),
               child: ListTile(
                 dense: true,
-                leading: const Icon(Icons.warning_amber_rounded,
-                    color: Color(0xFFDE350B)),
-                title: Text(unres.rawCode,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                leading: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Color(0xFFDE350B),
+                ),
+                title: Text(
+                  unres.rawCode,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 subtitle: Text(unres.note ?? 'Product not found'),
                 trailing: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -1396,7 +1537,10 @@ class _MobileSmartInventoryWorkspaceScreenState
       child: Text(
         '$label: $value',
         style: TextStyle(
-            fontSize: 10.5, fontWeight: FontWeight.bold, color: color),
+          fontSize: 10.5,
+          fontWeight: FontWeight.bold,
+          color: color,
+        ),
       ),
     );
   }
@@ -1457,8 +1601,11 @@ class _MobileSmartInventoryWorkspaceScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.history_toggle_off_rounded,
-                  size: 48, color: scheme.outline),
+              Icon(
+                Icons.history_toggle_off_rounded,
+                size: 48,
+                color: scheme.outline,
+              ),
               const SizedBox(height: 12),
               const Text(
                 'No Completed Sessions',
@@ -1496,12 +1643,18 @@ class _MobileSmartInventoryWorkspaceScreenState
           child: ExpansionTile(
             leading: CircleAvatar(
               backgroundColor: const Color(0xFF00875A).withValues(alpha: 0.12),
-              child: const Icon(Icons.check_rounded,
-                  color: Color(0xFF00875A), size: 18),
+              child: const Icon(
+                Icons.check_rounded,
+                color: Color(0xFF00875A),
+                size: 18,
+              ),
             ),
             title: Text(
               s.title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13.5,
+              ),
             ),
             subtitle: Text(
               '${s.totalDistinctProducts} products • ${s.totalQuantity.toStringAsFixed(1)} units • $completedStr',
@@ -1517,36 +1670,45 @@ class _MobileSmartInventoryWorkspaceScreenState
                     Text(
                       'Session Details',
                       style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: scheme.primary),
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.primary,
+                      ),
                     ),
                     const SizedBox(height: 4),
-                    Text('Location: ${s.locationName ?? "Default"}',
-                        style: const TextStyle(fontSize: 11.5)),
-                    Text('Operator: ${s.operatorName}',
-                        style: const TextStyle(fontSize: 11.5)),
+                    Text(
+                      'Location: ${s.locationName ?? "Default"}',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
+                    Text(
+                      'Operator: ${s.operatorName}',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
                     const SizedBox(height: 8),
-                    ...s.items.map((it) => Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 2),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '• ${it.productName}',
-                                  style: const TextStyle(fontSize: 12),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
+                    ...s.items.map(
+                      (it) => Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 2),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                '• ${it.productName}',
+                                style: const TextStyle(fontSize: 12),
+                                overflow: TextOverflow.ellipsis,
                               ),
-                              Text(
-                                '${it.quantity.toStringAsFixed(it.quantity % 1 == 0 ? 0 : 2)} ${it.unitCode}',
-                                style: const TextStyle(
-                                    fontSize: 12, fontWeight: FontWeight.bold),
+                            ),
+                            Text(
+                              '${it.quantity.toStringAsFixed(it.quantity % 1 == 0 ? 0 : 2)} ${it.unitCode}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold,
                               ),
-                            ],
-                          ),
-                        )),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),

@@ -196,15 +196,22 @@ class _ThqMobileWirelessScannerScreenState
 
     setState(() {
       _lastAck = ack;
-      final index = _scanHistory.indexWhere((h) => h.messageId == ack.messageId);
+      final index = _scanHistory.indexWhere(
+        (h) => h.messageId == ack.messageId,
+      );
       if (index != -1) {
         final item = _scanHistory[index];
-        final isCodeMatching = ack.receivedCode.isEmpty || ack.receivedCode == item.rawCode;
+        final isCodeMatching =
+            ack.receivedCode.isEmpty || ack.receivedCode == item.rawCode;
         if (ack.success && isCodeMatching) {
           item.status = WirelessScanDeliveryStatus.delivered;
         } else {
           item.status = WirelessScanDeliveryStatus.failed;
-          item.errorMessage = ack.errorMessage ?? (isCodeMatching ? 'Desktop rejected scan' : 'Fidelity error: received code mismatch');
+          item.errorMessage =
+              ack.errorMessage ??
+              (isCodeMatching
+                  ? 'Desktop rejected scan'
+                  : 'Fidelity error: received code mismatch');
         }
         item.ack = ack;
       }
@@ -241,7 +248,9 @@ class _ThqMobileWirelessScannerScreenState
 
         if (!accuracy.isValid) {
           // Check digit failed or corrupted read; notify user immediately
-          _showScanWarning('Corrupted scan rejected: ${accuracy.rejectionReason}');
+          _showScanWarning(
+            'Corrupted scan rejected: ${accuracy.rejectionReason}',
+          );
           HapticFeedback.heavyImpact();
           continue;
         }
@@ -265,7 +274,9 @@ class _ThqMobileWirelessScannerScreenState
   }
 
   Future<void> _handleProductScan(
-      String rawCode, SmartBarcodeFormat format) async {
+    String rawCode,
+    SmartBarcodeFormat format,
+  ) async {
     if (_payload == null) return;
 
     setState(() {
@@ -310,10 +321,15 @@ class _ThqMobileWirelessScannerScreenState
       final timer = Timer(const Duration(seconds: 5), () {
         if (mounted) {
           setState(() {
-            final idx = _scanHistory.indexWhere((h) => h.messageId == scanMessage.messageId);
-            if (idx != -1 && _scanHistory[idx].status == WirelessScanDeliveryStatus.pending) {
+            final idx = _scanHistory.indexWhere(
+              (h) => h.messageId == scanMessage.messageId,
+            );
+            if (idx != -1 &&
+                _scanHistory[idx].status ==
+                    WirelessScanDeliveryStatus.pending) {
               _scanHistory[idx].status = WirelessScanDeliveryStatus.failed;
-              _scanHistory[idx].errorMessage = 'Desktop acknowledgement timed out (5s)';
+              _scanHistory[idx].errorMessage =
+                  'Desktop acknowledgement timed out (5s)';
             }
           });
         }
@@ -463,10 +479,7 @@ class _ThqMobileWirelessScannerScreenState
           children: [
             // 1. Camera Viewfinder
             if (_cameraController != null)
-              MobileScanner(
-                controller: _cameraController!,
-                onDetect: _onDetect,
-              )
+              MobileScanner(controller: _cameraController!, onDetect: _onDetect)
             else
               Container(
                 color: const Color(0xFF0F172A),
@@ -486,8 +499,10 @@ class _ThqMobileWirelessScannerScreenState
                         isConnected
                             ? 'Ready to scan barcodes'
                             : 'Align desktop pairing QR in frame',
-                        style:
-                            const TextStyle(color: Colors.white54, fontSize: 13),
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 13,
+                        ),
                       ),
                     ],
                   ),
@@ -528,7 +543,7 @@ class _ThqMobileWirelessScannerScreenState
             // 4. Desktop Product ACK Live Banner (Floating)
             if (isConnected && _lastAck != null)
               Positioned(
-                top: 80,
+                top: 96,
                 left: 16,
                 right: 16,
                 child: _buildAckBanner(theme, _lastAck!),
@@ -537,14 +552,14 @@ class _ThqMobileWirelessScannerScreenState
             // 5. Warning / Error Banner (if any)
             if (_scanWarningMessage != null)
               Positioned(
-                top: 80,
+                top: 96,
                 left: 16,
                 right: 16,
                 child: _buildWarningBanner(theme, _scanWarningMessage!),
               )
             else if (_errorMessage != null)
               Positioned(
-                top: 80,
+                top: 96,
                 left: 16,
                 right: 16,
                 child: _buildErrorBanner(theme, _errorMessage!),
@@ -627,14 +642,14 @@ class _ThqMobileWirelessScannerScreenState
     final bgColor = !ack.success
         ? Colors.red.withAlpha(230)
         : (isDup
-            ? const Color(0xFF1E3A8A).withAlpha(240)
-            : const Color(0xFF065F46).withAlpha(240));
+              ? const Color(0xFF1E3A8A).withAlpha(240)
+              : const Color(0xFF065F46).withAlpha(240));
 
     final titleText = !ack.success
         ? 'Scan Not Resolved'
         : (isDup
-            ? 'Duplicate Scan Suppressed'
-            : (ack.productName ?? 'Product Verified'));
+              ? 'Duplicate Scan Suppressed'
+              : (ack.productName ?? 'Product Verified'));
 
     final icon = !ack.success
         ? Icons.error_outline
@@ -651,11 +666,7 @@ class _ThqMobileWirelessScannerScreenState
       ),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: Colors.white,
-            size: 20,
-          ),
+          Icon(icon, color: Colors.white, size: 20),
           const SizedBox(width: 10),
           Expanded(
             child: Column(
@@ -704,8 +715,11 @@ class _ThqMobileWirelessScannerScreenState
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: Colors.white, size: 18),
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.white,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -735,8 +749,11 @@ class _ThqMobileWirelessScannerScreenState
       ),
       child: Row(
         children: [
-          const Icon(Icons.warning_amber_rounded,
-              color: Colors.white, size: 18),
+          const Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.white,
+            size: 18,
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -782,7 +799,8 @@ class _ThqMobileWirelessScannerScreenState
                   : (_zoomFactor == 0.5 ? Icons.zoom_out : Icons.zoom_out_map),
               color: Colors.white,
             ),
-            tooltip: 'Zoom ${_zoomFactor == 0.0 ? "1x" : (_zoomFactor == 0.5 ? "2x" : "3x")}',
+            tooltip:
+                'Zoom ${_zoomFactor == 0.0 ? "1x" : (_zoomFactor == 0.5 ? "2x" : "3x")}',
             onPressed: _cycleZoom,
           ),
 
@@ -835,16 +853,19 @@ class _ThqMobileWirelessScannerScreenState
             mainAxisSize: MainAxisSize.min,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
-                    'Session Scan History',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                  const Expanded(
+                    child: Text(
+                      'Session Scan History',
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     '${_scanHistory.length} scans',
                     style: const TextStyle(color: Colors.white60, fontSize: 13),
@@ -875,15 +896,18 @@ class _ThqMobileWirelessScannerScreenState
                         leading: Icon(
                           item.status == WirelessScanDeliveryStatus.delivered
                               ? Icons.check_circle
-                              : (item.status == WirelessScanDeliveryStatus.pending
-                                  ? Icons.access_time
-                                  : Icons.error),
-                          color: item.status == WirelessScanDeliveryStatus.delivered
+                              : (item.status ==
+                                        WirelessScanDeliveryStatus.pending
+                                    ? Icons.access_time
+                                    : Icons.error),
+                          color:
+                              item.status ==
+                                  WirelessScanDeliveryStatus.delivered
                               ? Colors.greenAccent
                               : (item.status ==
-                                      WirelessScanDeliveryStatus.pending
-                                  ? Colors.amber
-                                  : Colors.redAccent),
+                                        WirelessScanDeliveryStatus.pending
+                                    ? Colors.amber
+                                    : Colors.redAccent),
                           size: 20,
                         ),
                         title: Text(
@@ -898,12 +922,16 @@ class _ThqMobileWirelessScannerScreenState
                           item.ack?.productName ??
                               '${item.format.displayName} • ${item.status.name}',
                           style: const TextStyle(
-                              color: Colors.white60, fontSize: 11),
+                            color: Colors.white60,
+                            fontSize: 11,
+                          ),
                         ),
                         trailing: Text(
                           '${item.timestamp.hour.toString().padLeft(2, '0')}:${item.timestamp.minute.toString().padLeft(2, '0')}:${item.timestamp.second.toString().padLeft(2, '0')}',
                           style: const TextStyle(
-                              color: Colors.white38, fontSize: 10),
+                            color: Colors.white38,
+                            fontSize: 10,
+                          ),
                         ),
                       );
                     },

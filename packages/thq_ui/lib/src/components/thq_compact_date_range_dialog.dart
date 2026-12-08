@@ -54,8 +54,7 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
 
   DateTime get _minDate => widget.firstDate ?? DateTime(2020, 1, 1);
   DateTime get _maxDate =>
-      widget.lastDate ??
-      DateTime.now().add(const Duration(days: 365));
+      widget.lastDate ?? DateTime.now().add(const Duration(days: 365));
 
   @override
   void initState() {
@@ -144,16 +143,36 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
 
   String _formatDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   String _formatMonthYear(DateTime d) {
     const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ];
     return '${months[d.month - 1]} ${d.year}';
   }
@@ -173,11 +192,14 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
       ),
-      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 380,
-          maxHeight: 520,
+        constraints: BoxConstraints(
+          maxWidth: (MediaQuery.sizeOf(context).width - 24).clamp(240.0, 380.0),
+          maxHeight: (MediaQuery.sizeOf(context).height - 32).clamp(
+            240.0,
+            560.0,
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
@@ -188,16 +210,23 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
               // Header & Range Summary
               Row(
                 children: [
-                  Icon(Icons.calendar_month, size: 18, color: colorScheme.primary),
+                  Icon(
+                    Icons.calendar_month,
+                    size: 18,
+                    color: colorScheme.primary,
+                  ),
                   const SizedBox(width: 8),
-                  Text(
-                    widget.title,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Text(
+                      widget.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  const Spacer(),
                   IconButton(
                     icon: const Icon(Icons.close, size: 18),
                     visualDensity: VisualDensity.compact,
@@ -209,7 +238,10 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
               ),
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: colorScheme.primaryContainer.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(ThqTokens.radiusSmall),
@@ -229,25 +261,22 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
               ),
               const SizedBox(height: 10),
 
-              // Quick Presets Row
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final preset in const [
-                      ThqDatePreset.today,
-                      ThqDatePreset.yesterday,
-                      ThqDatePreset.days7,
-                      ThqDatePreset.days30,
-                      ThqDatePreset.thisMonth,
-                    ]) ...[
-                      _presetChip(preset, colorScheme),
-                      const SizedBox(width: 6),
-                    ],
-                  ],
-                ),
+              // Quick Presets
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final preset in const [
+                    ThqDatePreset.today,
+                    ThqDatePreset.yesterday,
+                    ThqDatePreset.days7,
+                    ThqDatePreset.days30,
+                    ThqDatePreset.thisMonth,
+                  ])
+                    _presetChip(preset, colorScheme),
+                ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
 
               // Month Navigation Header
               Row(
@@ -258,11 +287,15 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
                     visualDensity: VisualDensity.compact,
                     onPressed: _prevMonth,
                   ),
-                  Text(
-                    _formatMonthYear(_viewMonth),
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                  Flexible(
+                    child: Text(
+                      _formatMonthYear(_viewMonth),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                   IconButton(
@@ -290,7 +323,9 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
 
               // Calendar Month Grid
               Flexible(
-                child: _buildMonthGrid(colorScheme),
+                child: SingleChildScrollView(
+                  child: _buildMonthGrid(colorScheme),
+                ),
               ),
               const SizedBox(height: 10),
 
@@ -324,9 +359,9 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
                         59,
                         999,
                       );
-                      Navigator.of(context).pop(
-                        DateTimeRange(start: cleanStart, end: cleanEnd),
-                      );
+                      Navigator.of(
+                        context,
+                      ).pop(DateTimeRange(start: cleanStart, end: cleanEnd));
                     },
                     style: FilledButton.styleFrom(
                       visualDensity: VisualDensity.compact,
@@ -375,8 +410,7 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
 
   Widget _buildMonthGrid(ColorScheme colorScheme) {
     final firstDayOfMonth = DateTime(_viewMonth.year, _viewMonth.month, 1);
-    final daysInMonth =
-        DateTime(_viewMonth.year, _viewMonth.month + 1, 0).day;
+    final daysInMonth = DateTime(_viewMonth.year, _viewMonth.month + 1, 0).day;
 
     // Monday is 1, Sunday is 7 in Dart
     final leadingSpaces = (firstDayOfMonth.weekday - 1);
@@ -403,8 +437,12 @@ class _ThqCompactDateRangeDialogState extends State<ThqCompactDateRangeDialog> {
         final cellDate = DateTime(_viewMonth.year, _viewMonth.month, dayNumber);
 
         final isDisabled =
-            cellDate.isBefore(DateTime(_minDate.year, _minDate.month, _minDate.day)) ||
-            cellDate.isAfter(DateTime(_maxDate.year, _maxDate.month, _maxDate.day));
+            cellDate.isBefore(
+              DateTime(_minDate.year, _minDate.month, _minDate.day),
+            ) ||
+            cellDate.isAfter(
+              DateTime(_maxDate.year, _maxDate.month, _maxDate.day),
+            );
 
         final isStart = cellDate == _start;
         final isEnd = cellDate == effectiveEnd;

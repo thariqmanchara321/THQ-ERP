@@ -233,7 +233,9 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
         destinationField: field,
         isManualOverride: true,
       );
-      _missingRequired = _engine.columnMapper.findMissingRequiredFields(_mappings);
+      _missingRequired = _engine.columnMapper.findMissingRequiredFields(
+        _mappings,
+      );
     });
     _runValidation();
   }
@@ -242,7 +244,9 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
     if (_importFile == null) return;
     setState(() {
       _mappings = _engine.autoMapHeaders(_importFile!);
-      _missingRequired = _engine.columnMapper.findMissingRequiredFields(_mappings);
+      _missingRequired = _engine.columnMapper.findMissingRequiredFields(
+        _mappings,
+      );
     });
     _runValidation();
   }
@@ -354,7 +358,10 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
       builder: (ctx) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.inventory_2_outlined, color: Theme.of(ctx).colorScheme.primary),
+            Icon(
+              Icons.inventory_2_outlined,
+              color: Theme.of(ctx).colorScheme.primary,
+            ),
             const SizedBox(width: 8),
             const Text('Confirm Product Import'),
           ],
@@ -461,15 +468,32 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
         },
         onUpdateProduct: _duplicateMode == DuplicateHandlingMode.updateExisting
             ? (row) async {
-                final variantId = row.existingVariantId ?? row.existingProductId;
+                final variantId =
+                    row.existingVariantId ?? row.existingProductId;
                 if (variantId != null && variantId.isNotEmpty) {
-                  final sellingPrice = (row.mappedValues[ProductImportField.sellingPrice] as num?)?.toDouble() ?? 0.0;
+                  final sellingPrice =
+                      (row.mappedValues[ProductImportField.sellingPrice]
+                              as num?)
+                          ?.toDouble() ??
+                      0.0;
                   final costPrice = _canViewCostPrice
-                      ? ((row.mappedValues[ProductImportField.costPrice] as num?)?.toDouble() ?? 0.0)
+                      ? ((row.mappedValues[ProductImportField.costPrice]
+                                    as num?)
+                                ?.toDouble() ??
+                            0.0)
                       : 0.0;
-                  final listPrice = (row.mappedValues[ProductImportField.listPrice] as num?)?.toDouble();
-                  final taxRate = (row.mappedValues[ProductImportField.taxRate] as num?)?.toDouble() ?? 0.0;
-                  final reorderLevel = (row.mappedValues[ProductImportField.reorderLevel] as num?)?.toDouble() ?? 0.0;
+                  final listPrice =
+                      (row.mappedValues[ProductImportField.listPrice] as num?)
+                          ?.toDouble();
+                  final taxRate =
+                      (row.mappedValues[ProductImportField.taxRate] as num?)
+                          ?.toDouble() ??
+                      0.0;
+                  final reorderLevel =
+                      (row.mappedValues[ProductImportField.reorderLevel]
+                              as num?)
+                          ?.toDouble() ??
+                      0.0;
 
                   await Supabase.instance.client.rpc(
                     'inventory_update_product_v628',
@@ -477,12 +501,24 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                       'p_tenant_id': widget.session.business.id,
                       'p_variant_id': variantId,
                       'p_name': row.productName,
-                      'p_description': row.mappedValues[ProductImportField.description]?.toString() ?? '',
-                      'p_category_name': row.mappedValues[ProductImportField.category]?.toString() ?? '',
-                      'p_brand_name': row.mappedValues[ProductImportField.brand]?.toString() ?? '',
+                      'p_description':
+                          row.mappedValues[ProductImportField.description]
+                              ?.toString() ??
+                          '',
+                      'p_category_name':
+                          row.mappedValues[ProductImportField.category]
+                              ?.toString() ??
+                          '',
+                      'p_brand_name':
+                          row.mappedValues[ProductImportField.brand]
+                              ?.toString() ??
+                          '',
                       'p_sku': row.sku,
                       'p_barcode': row.barcode ?? '',
-                      'p_part_number': row.mappedValues[ProductImportField.partNumber]?.toString() ?? '',
+                      'p_part_number':
+                          row.mappedValues[ProductImportField.partNumber]
+                              ?.toString() ??
+                          '',
                       'p_cost_price': costPrice,
                       'p_selling_price': sellingPrice,
                       'p_list_price': listPrice,
@@ -622,7 +658,11 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                           color: colors.primary.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Icon(Icons.upload_file_outlined, color: colors.primary, size: 24),
+                        child: Icon(
+                          Icons.upload_file_outlined,
+                          color: colors.primary,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -631,16 +671,14 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                           children: [
                             Text(
                               'Smart Product Import',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               'Import catalogues from Excel (.xlsx) or CSV files.',
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: colors.onSurfaceVariant,
-                                  ),
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: colors.onSurfaceVariant),
                             ),
                           ],
                         ),
@@ -676,7 +714,11 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                     color: colors.primary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(Icons.upload_file_outlined, color: colors.primary, size: 28),
+                  child: Icon(
+                    Icons.upload_file_outlined,
+                    color: colors.primary,
+                    size: 28,
+                  ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -686,15 +728,15 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                       Text(
                         'Smart Product Import',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Import product catalogues from Excel (.xlsx) or CSV files with intelligent auto-mapping, duplicate detection, and pre-import validation.',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: colors.onSurfaceVariant,
-                            ),
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -747,26 +789,46 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                   children: [
                     Text(
                       _fileName ?? 'Selected File',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       '${_importFile!.totalRows} rows • ${_importFile!.headers.length} columns • ${_importFile!.fileType.name.toUpperCase()}',
-                      style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               if (_importFile!.worksheetNames.length > 1) ...[
                 const SizedBox(width: 16),
-                const Text('Sheet: ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
-                DropdownButton<String>(
-                  value: _selectedSheet,
-                  underline: const SizedBox(),
-                  items: _importFile!.worksheetNames.map((s) {
-                    return DropdownMenuItem(value: s, child: Text(s, style: const TextStyle(fontSize: 13)));
-                  }).toList(),
-                  onChanged: _onSheetChanged,
+                const Text(
+                  'Sheet: ',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                ),
+                SizedBox(
+                  width: 140,
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _selectedSheet,
+                    underline: const SizedBox(),
+                    items: _importFile!.worksheetNames.map((s) {
+                      return DropdownMenuItem(
+                        value: s,
+                        child: Text(
+                          s,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 13),
+                        ),
+                      );
+                    }).toList(),
+                    onChanged: _onSheetChanged,
+                  ),
                 ),
               ],
               const SizedBox(width: 16),
@@ -802,14 +864,18 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                 color: colors.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.cloud_upload_outlined, size: 32, color: colors.primary),
+              child: Icon(
+                Icons.cloud_upload_outlined,
+                size: 32,
+                color: colors.primary,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               'Select Product Catalogue to Import',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
@@ -856,11 +922,17 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                     children: [
                       const Text(
                         'Column Field Mapping',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       Text(
                         'Match supplier spreadsheet columns with THQ product fields. Product Name and SKU are required.',
-                        style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: colors.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -875,7 +947,10 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
             if (_missingRequired.isNotEmpty) ...[
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(8),
@@ -883,7 +958,11 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: Colors.amber.shade900, size: 20),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: Colors.amber.shade900,
+                      size: 20,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -909,10 +988,30 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                 dataRowMinHeight: 44,
                 dataRowMaxHeight: 52,
                 columns: const [
-                  DataColumn(label: Text('Spreadsheet Header', style: TextStyle(fontWeight: FontWeight.bold))),
-                  DataColumn(label: Text('Sample Data', style: TextStyle(fontWeight: FontWeight.bold))),
-                  DataColumn(label: Text('Confidence', style: TextStyle(fontWeight: FontWeight.bold))),
-                  DataColumn(label: Text('Mapped THQ Field', style: TextStyle(fontWeight: FontWeight.bold))),
+                  DataColumn(
+                    label: Text(
+                      'Spreadsheet Header',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Sample Data',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Confidence',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  DataColumn(
+                    label: Text(
+                      'Mapped THQ Field',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ],
                 rows: List.generate(_mappings.length, (idx) {
                   final mapping = _mappings[idx];
@@ -921,16 +1020,30 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                   return DataRow(
                     cells: [
                       DataCell(
-                        Text(mapping.sourceColumn, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                        Text(
+                          mapping.sourceColumn,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          ),
+                        ),
                       ),
                       DataCell(
                         Text(
                           samples.isEmpty ? '—' : samples,
-                          style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: colors.onSurfaceVariant,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      DataCell(_buildConfidenceBadge(mapping.confidence, mapping.destinationField)),
+                      DataCell(
+                        _buildConfidenceBadge(
+                          mapping.confidence,
+                          mapping.destinationField,
+                        ),
+                      ),
                       DataCell(
                         DropdownButton<ProductImportField>(
                           value: mapping.destinationField,
@@ -945,8 +1058,12 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                                     : '${field.label}${field.isRequired ? " *" : ""}',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  fontWeight: field.isRequired ? FontWeight.bold : FontWeight.normal,
-                                  color: field == ProductImportField.ignore ? colors.outline : null,
+                                  fontWeight: field.isRequired
+                                      ? FontWeight.bold
+                                      : FontWeight.normal,
+                                  color: field == ProductImportField.ignore
+                                      ? colors.outline
+                                      : null,
                                 ),
                               ),
                             );
@@ -965,19 +1082,30 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
     );
   }
 
-  Widget _buildConfidenceBadge(MappingConfidence conf, ProductImportField field) {
+  Widget _buildConfidenceBadge(
+    MappingConfidence conf,
+    ProductImportField field,
+  ) {
     if (field == ProductImportField.ignore) {
       return const ThqStatusBadge(status: ThqStatus.draft, label: 'Ignored');
     }
     return switch (conf) {
-      MappingConfidence.high =>
-        const ThqStatusBadge(status: ThqStatus.completed, label: 'Auto (High)'),
-      MappingConfidence.medium =>
-        const ThqStatusBadge(status: ThqStatus.pending, label: 'Auto (Med)'),
-      MappingConfidence.low =>
-        const ThqStatusBadge(status: ThqStatus.draft, label: 'Manual / Low'),
-      MappingConfidence.unmapped =>
-        const ThqStatusBadge(status: ThqStatus.draft, label: 'Unmapped'),
+      MappingConfidence.high => const ThqStatusBadge(
+        status: ThqStatus.completed,
+        label: 'Auto (High)',
+      ),
+      MappingConfidence.medium => const ThqStatusBadge(
+        status: ThqStatus.pending,
+        label: 'Auto (Med)',
+      ),
+      MappingConfidence.low => const ThqStatusBadge(
+        status: ThqStatus.draft,
+        label: 'Manual / Low',
+      ),
+      MappingConfidence.unmapped => const ThqStatusBadge(
+        status: ThqStatus.draft,
+        label: 'Unmapped',
+      ),
     };
   }
 
@@ -998,7 +1126,11 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
     if (_previewSearch.trim().isNotEmpty) {
       final q = _previewSearch.toLowerCase().trim();
       filtered = filtered.where((r) {
-        final cat = r.mappedValues[ProductImportField.category]?.toString().toLowerCase() ?? '';
+        final cat =
+            r.mappedValues[ProductImportField.category]
+                ?.toString()
+                .toLowerCase() ??
+            '';
         return r.productName.toLowerCase().contains(q) ||
             r.sku.toLowerCase().contains(q) ||
             (r.barcode?.toLowerCase().contains(q) ?? false) ||
@@ -1020,11 +1152,17 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                   children: [
                     const Text(
                       'Validation & Data Preview',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     Text(
                       'Dry-run results verified against catalog schemas, bounds, and existing records.',
-                      style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -1050,13 +1188,33 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
             // Summary Metric Chips
             Row(
               children: [
-                _buildMetricCard('Total Rows', '$total', colors.onSurface, colors.surfaceContainerHighest),
+                _buildMetricCard(
+                  'Total Rows',
+                  '$total',
+                  colors.onSurface,
+                  colors.surfaceContainerHighest,
+                ),
                 const SizedBox(width: 10),
-                _buildMetricCard('Ready to Import', '$valid', Colors.green.shade800, Colors.green.shade50),
+                _buildMetricCard(
+                  'Ready to Import',
+                  '$valid',
+                  Colors.green.shade800,
+                  Colors.green.shade50,
+                ),
                 const SizedBox(width: 10),
-                _buildMetricCard('Errors Found', '$invalid', Colors.red.shade800, Colors.red.shade50),
+                _buildMetricCard(
+                  'Errors Found',
+                  '$invalid',
+                  Colors.red.shade800,
+                  Colors.red.shade50,
+                ),
                 const SizedBox(width: 10),
-                _buildMetricCard('Catalog Matches', '$duplicates', Colors.amber.shade900, Colors.amber.shade50),
+                _buildMetricCard(
+                  'Catalog Matches',
+                  '$duplicates',
+                  Colors.amber.shade900,
+                  Colors.amber.shade50,
+                ),
               ],
             ),
             const SizedBox(height: 16),
@@ -1082,8 +1240,13 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                                 },
                               )
                             : null,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 0,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
                       onChanged: (v) => setState(() => _previewSearch = v),
                     ),
@@ -1095,10 +1258,14 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                     ButtonSegment(value: 'all', label: Text('All')),
                     ButtonSegment(value: 'valid', label: Text('Valid')),
                     ButtonSegment(value: 'invalid', label: Text('Errors')),
-                    ButtonSegment(value: 'duplicate', label: Text('Duplicates')),
+                    ButtonSegment(
+                      value: 'duplicate',
+                      label: Text('Duplicates'),
+                    ),
                   ],
                   selected: {_previewFilter},
-                  onSelectionChanged: (set) => setState(() => _previewFilter = set.first),
+                  onSelectionChanged: (set) =>
+                      setState(() => _previewFilter = set.first),
                 ),
               ],
             ),
@@ -1107,7 +1274,9 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
             // Data Table View
             Container(
               decoration: BoxDecoration(
-                border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.5),
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: ClipRRect(
@@ -1127,33 +1296,125 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                             dataRowMinHeight: 38,
                             dataRowMaxHeight: 46,
                             columns: [
-                              const DataColumn(label: Text('#', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Status', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('SKU', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Product Name', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Barcode', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Selling Price', style: TextStyle(fontWeight: FontWeight.bold))),
+                              const DataColumn(
+                                label: Text(
+                                  '#',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'Status',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'SKU',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'Product Name',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'Barcode',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'Selling Price',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                               if (_canViewCostPrice)
-                                const DataColumn(label: Text('Cost Price', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Category', style: TextStyle(fontWeight: FontWeight.bold))),
-                              const DataColumn(label: Text('Issues / Messages', style: TextStyle(fontWeight: FontWeight.bold))),
+                                const DataColumn(
+                                  label: Text(
+                                    'Cost Price',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              const DataColumn(
+                                label: Text(
+                                  'Category',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                              const DataColumn(
+                                label: Text(
+                                  'Issues / Messages',
+                                  style: TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                              ),
                             ],
                             rows: filtered.take(150).map((row) {
-                              final sp = row.mappedValues[ProductImportField.sellingPrice];
-                              final cp = row.mappedValues[ProductImportField.costPrice];
-                              final cat = row.mappedValues[ProductImportField.category]?.toString();
+                              final sp =
+                                  row.mappedValues[ProductImportField
+                                      .sellingPrice];
+                              final cp = row
+                                  .mappedValues[ProductImportField.costPrice];
+                              final cat = row
+                                  .mappedValues[ProductImportField.category]
+                                  ?.toString();
 
                               return DataRow(
                                 cells: [
-                                  DataCell(Text('${row.sourceRowNumber}', style: const TextStyle(fontSize: 12))),
+                                  DataCell(
+                                    Text(
+                                      '${row.sourceRowNumber}',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
                                   DataCell(_buildRowStatusBadge(row)),
-                                  DataCell(Text(row.sku.isNotEmpty ? row.sku : '—', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
-                                  DataCell(Text(row.productName.isNotEmpty ? row.productName : '—', style: const TextStyle(fontSize: 12))),
-                                  DataCell(Text(row.barcode ?? '—', style: const TextStyle(fontSize: 12))),
-                                  DataCell(Text(sp != null ? '₹${sp.toString()}' : '—', style: const TextStyle(fontSize: 12))),
+                                  DataCell(
+                                    Text(
+                                      row.sku.isNotEmpty ? row.sku : '—',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      row.productName.isNotEmpty
+                                          ? row.productName
+                                          : '—',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      row.barcode ?? '—',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                  DataCell(
+                                    Text(
+                                      sp != null ? '₹${sp.toString()}' : '—',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
                                   if (_canViewCostPrice)
-                                    DataCell(Text(cp != null ? '₹${cp.toString()}' : '—', style: const TextStyle(fontSize: 12))),
-                                  DataCell(Text(cat ?? '—', style: const TextStyle(fontSize: 12))),
+                                    DataCell(
+                                      Text(
+                                        cp != null ? '₹${cp.toString()}' : '—',
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
+                                    ),
+                                  DataCell(
+                                    Text(
+                                      cat ?? '—',
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
                                   DataCell(_buildRowIssuesCell(row)),
                                 ],
                               );
@@ -1176,7 +1437,12 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
     );
   }
 
-  Widget _buildMetricCard(String label, String value, Color textColor, Color bgColor) {
+  Widget _buildMetricCard(
+    String label,
+    String value,
+    Color textColor,
+    Color bgColor,
+  ) {
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1187,8 +1453,21 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor)),
-            Text(label, style: TextStyle(fontSize: 11, color: textColor.withValues(alpha: 0.8))),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: textColor,
+              ),
+            ),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11,
+                color: textColor.withValues(alpha: 0.8),
+              ),
+            ),
           ],
         ),
       ),
@@ -1200,7 +1479,10 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
       return const ThqStatusBadge(status: ThqStatus.failed, label: 'Error');
     }
     if (row.isDuplicate) {
-      return const ThqStatusBadge(status: ThqStatus.pending, label: 'Duplicate');
+      return const ThqStatusBadge(
+        status: ThqStatus.pending,
+        label: 'Duplicate',
+      );
     }
     if (row.hasWarnings) {
       return const ThqStatusBadge(status: ThqStatus.draft, label: 'Warning');
@@ -1209,9 +1491,15 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
   }
 
   Widget _buildRowIssuesCell(ImportRow row) {
-    final issues = [...row.errors.map((e) => e.message), ...row.warnings.map((w) => w.message)];
+    final issues = [
+      ...row.errors.map((e) => e.message),
+      ...row.warnings.map((w) => w.message),
+    ];
     if (issues.isEmpty) {
-      return const Text('OK', style: TextStyle(fontSize: 12, color: Colors.green));
+      return const Text(
+        'OK',
+        style: TextStyle(fontSize: 12, color: Colors.green),
+      );
     }
     final first = issues.first;
     return Tooltip(
@@ -1255,12 +1543,17 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                   },
                   borderRadius: BorderRadius.circular(8),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          isSelected ? Icons.radio_button_checked : Icons.radio_button_off,
+                          isSelected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_off,
                           size: 18,
                           color: isSelected ? colors.primary : colors.outline,
                         ),
@@ -1268,7 +1561,9 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                         Text(
                           strat.label,
                           style: TextStyle(
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                             fontSize: 13,
                           ),
                         ),
@@ -1306,7 +1601,9 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
 
             if (_isExecuting) ...[
               LinearProgressIndicator(
-                value: _importTotal > 0 ? _importProcessed / _importTotal : null,
+                value: _importTotal > 0
+                    ? _importProcessed / _importTotal
+                    : null,
               ),
               const SizedBox(height: 8),
               Text(
@@ -1359,12 +1656,16 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: isSuccess ? Colors.green.shade50 : Colors.amber.shade50,
+                          color: isSuccess
+                              ? Colors.green.shade50
+                              : Colors.amber.shade50,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
                           isSuccess ? Icons.check_circle : Icons.warning_amber,
-                          color: isSuccess ? Colors.green.shade700 : Colors.amber.shade800,
+                          color: isSuccess
+                              ? Colors.green.shade700
+                              : Colors.amber.shade800,
                           size: 28,
                         ),
                       ),
@@ -1374,15 +1675,19 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              isSuccess ? 'Import Completed Successfully' : 'Import Finished with Issues',
-                              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              isSuccess
+                                  ? 'Import Completed Successfully'
+                                  : 'Import Finished with Issues',
+                              style: Theme.of(context).textTheme.titleLarge
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               'Processed ${summary.totalSourceRows} rows in ${(summary.duration.inMilliseconds / 1000).toStringAsFixed(2)}s',
-                              style: TextStyle(color: colors.onSurfaceVariant, fontSize: 13),
+                              style: TextStyle(
+                                color: colors.onSurfaceVariant,
+                                fontSize: 13,
+                              ),
                             ),
                           ],
                         ),
@@ -1400,13 +1705,33 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                   // Results metrics
                   Row(
                     children: [
-                      _buildMetricCard('Created', '${summary.createdCount}', Colors.green.shade800, Colors.green.shade50),
+                      _buildMetricCard(
+                        'Created',
+                        '${summary.createdCount}',
+                        Colors.green.shade800,
+                        Colors.green.shade50,
+                      ),
                       const SizedBox(width: 10),
-                      _buildMetricCard('Updated', '${summary.updatedCount}', Colors.blue.shade800, Colors.blue.shade50),
+                      _buildMetricCard(
+                        'Updated',
+                        '${summary.updatedCount}',
+                        Colors.blue.shade800,
+                        Colors.blue.shade50,
+                      ),
                       const SizedBox(width: 10),
-                      _buildMetricCard('Skipped', '${summary.skippedCount}', Colors.amber.shade900, Colors.amber.shade50),
+                      _buildMetricCard(
+                        'Skipped',
+                        '${summary.skippedCount}',
+                        Colors.amber.shade900,
+                        Colors.amber.shade50,
+                      ),
                       const SizedBox(width: 10),
-                      _buildMetricCard('Failed', '${summary.failedCount}', Colors.red.shade800, Colors.red.shade50),
+                      _buildMetricCard(
+                        'Failed',
+                        '${summary.failedCount}',
+                        Colors.red.shade800,
+                        Colors.red.shade50,
+                      ),
                     ],
                   ),
 
@@ -1414,26 +1739,54 @@ class _SmartInventoryImportTabState extends State<SmartInventoryImportTab> {
                     const SizedBox(height: 24),
                     const Text(
                       'Failure Details',
-                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 15,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Container(
                       constraints: const BoxConstraints(maxHeight: 260),
                       decoration: BoxDecoration(
-                        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.5)),
+                        border: Border.all(
+                          color: colors.outlineVariant.withValues(alpha: 0.5),
+                        ),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: summary.failures.length,
-                        separatorBuilder: (context, index) => const Divider(height: 1),
+                        separatorBuilder: (context, index) =>
+                            const Divider(height: 1),
                         itemBuilder: (ctx, i) {
                           final f = summary.failures[i];
                           return ListTile(
                             dense: true,
-                            leading: Text('Row ${f.sourceRowNumber}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                            title: Text(f.productName.isNotEmpty ? f.productName : (f.sku.isNotEmpty ? f.sku : 'Row ${f.sourceRowNumber}'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                            subtitle: Text(f.error, style: const TextStyle(fontSize: 11, color: Colors.red)),
+                            leading: Text(
+                              'Row ${f.sourceRowNumber}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                            title: Text(
+                              f.productName.isNotEmpty
+                                  ? f.productName
+                                  : (f.sku.isNotEmpty
+                                        ? f.sku
+                                        : 'Row ${f.sourceRowNumber}'),
+                              style: const TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Text(
+                              f.error,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                color: Colors.red,
+                              ),
+                            ),
                           );
                         },
                       ),

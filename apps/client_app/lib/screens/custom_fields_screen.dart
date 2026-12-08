@@ -101,6 +101,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: type,
                     decoration: const InputDecoration(
                       labelText: 'Field Type',
@@ -228,6 +229,7 @@ class _CustomFieldsScreenState extends State<CustomFieldsScreen> {
                 SizedBox(
                   width: 280,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _entity,
                     decoration: const InputDecoration(
                       labelText: 'Entity',

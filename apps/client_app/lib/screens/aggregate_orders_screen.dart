@@ -633,6 +633,7 @@ class _AggregateOrdersScreenState extends State<AggregateOrdersScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: measurement,
                               decoration: const InputDecoration(
                                 labelText: 'Measurement',
@@ -797,6 +798,7 @@ class _AggregateOrdersScreenState extends State<AggregateOrdersScreen> {
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: freightMode,
                               decoration: const InputDecoration(
                                 labelText: 'Freight',
@@ -1088,6 +1090,7 @@ class _AggregateOrdersScreenState extends State<AggregateOrdersScreen> {
                 SizedBox(
                   width: 190,
                   child: DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     initialValue: _status,
                     isDense: true,
                     decoration: const InputDecoration(labelText: 'Status'),

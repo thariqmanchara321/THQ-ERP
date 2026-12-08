@@ -116,6 +116,7 @@ class _BusinessSettingsScreenState extends State<BusinessSettingsScreen> {
                         ),
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _value('pos.default_payment_method', 'cash'),
                   decoration: const InputDecoration(
                     labelText: 'POS default payment method',

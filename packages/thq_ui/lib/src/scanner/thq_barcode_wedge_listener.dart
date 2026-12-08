@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 /// Callback invoked when a complete barcode is captured by the keyboard wedge listener.
-typedef ThqBarcodeWedgeCallback = void Function(String barcode, ScannerSource source);
+typedef ThqBarcodeWedgeCallback =
+    void Function(String barcode, ScannerSource source);
 
 /// A widget-level listener that intercepts rapid keystrokes emitted by USB and Bluetooth
 /// barcode scanners in keyboard-wedge mode without requiring explicit text field focus,
@@ -69,7 +70,8 @@ class ThqBarcodeWedgeListener extends StatefulWidget {
   });
 
   @override
-  State<ThqBarcodeWedgeListener> createState() => _ThqBarcodeWedgeListenerState();
+  State<ThqBarcodeWedgeListener> createState() =>
+      _ThqBarcodeWedgeListenerState();
 }
 
 class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
@@ -114,7 +116,8 @@ class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
 
   bool _isTerminator(LogicalKeyboardKey key) {
     if (widget.acceptEnterTerminator) {
-      if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.numpadEnter) {
+      if (key == LogicalKeyboardKey.enter ||
+          key == LogicalKeyboardKey.numpadEnter) {
         return true;
       }
     }
@@ -157,7 +160,8 @@ class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
             : Duration.zero;
 
         // If characters arrived rapidly (< timeout), commit barcode
-        if (elapsedSinceLast <= widget.interCharacterTimeout || _buffer.length >= widget.minBarcodeLength) {
+        if (elapsedSinceLast <= widget.interCharacterTimeout ||
+            _buffer.length >= widget.minBarcodeLength) {
           _commitBarcode();
           return true; // Consume terminator
         } else {
@@ -172,7 +176,8 @@ class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
     final character = event.character;
     if (character == null || character.isEmpty) {
       // Non-character key (e.g. Shift, Escape, F-keys)
-      if (key == LogicalKeyboardKey.shiftLeft || key == LogicalKeyboardKey.shiftRight) {
+      if (key == LogicalKeyboardKey.shiftLeft ||
+          key == LogicalKeyboardKey.shiftRight) {
         return false; // Allow shift without resetting buffer
       }
       _resetBuffer();
@@ -200,7 +205,8 @@ class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
     // Reset buffer automatically if no subsequent character arrives within timeout
     _timeoutTimer?.cancel();
     _timeoutTimer = Timer(widget.interCharacterTimeout * 2, () {
-      if (!widget.requireTerminator && _buffer.length >= widget.minBarcodeLength) {
+      if (!widget.requireTerminator &&
+          _buffer.length >= widget.minBarcodeLength) {
         _commitBarcode();
       } else {
         _resetBuffer();
@@ -215,11 +221,9 @@ class _ThqBarcodeWedgeListenerState extends State<ThqBarcodeWedgeListener> {
     final barcode = _buffer.toString().trim();
     _resetBuffer();
 
-    if (barcode.length >= widget.minBarcodeLength && barcode.length <= widget.maxBarcodeLength) {
-      widget.controller?.submitScan(
-        barcode,
-        source: widget.source,
-      );
+    if (barcode.length >= widget.minBarcodeLength &&
+        barcode.length <= widget.maxBarcodeLength) {
+      widget.controller?.submitScan(barcode, source: widget.source);
       widget.onScan?.call(barcode, widget.source);
     }
   }

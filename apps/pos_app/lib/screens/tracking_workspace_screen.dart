@@ -157,36 +157,59 @@ class _TrackingWorkspaceScreenState extends State<TrackingWorkspaceScreen> {
             ),
             const SizedBox(height: 5),
             Container(
-              height: 36,
+              constraints: const BoxConstraints(minHeight: 36),
               decoration: BoxDecoration(
                 color: scheme.surface,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: scheme.outlineVariant),
               ),
               child: const TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 labelStyle: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w600,
                 ),
                 tabs: [
                   Tab(
-                    icon: Icon(Icons.numbers_outlined, size: 15),
-                    text: 'Serials',
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.numbers_outlined, size: 15),
+                        SizedBox(width: 5),
+                        Text('Serials'),
+                      ],
+                    ),
                   ),
                   Tab(
-                    icon: Icon(Icons.inventory_2_outlined, size: 15),
-                    text: 'Batches',
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.inventory_2_outlined, size: 15),
+                        SizedBox(width: 5),
+                        Text('Batches'),
+                      ],
+                    ),
                   ),
                   Tab(
-                    icon: Icon(Icons.verified_user_outlined, size: 15),
-                    text: 'Warranty',
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.verified_user_outlined, size: 15),
+                        SizedBox(width: 5),
+                        Text('Warranty'),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 5),
             Container(
-              height: 40,
+              constraints: const BoxConstraints(minHeight: 40),
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 color: scheme.surface,

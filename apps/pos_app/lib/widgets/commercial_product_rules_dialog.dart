@@ -157,6 +157,7 @@ class _CommercialProductRulesDialogState
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: kind,
                     decoration: const InputDecoration(
                       labelText: 'Charge type',
@@ -372,6 +373,7 @@ class _CommercialProductRulesDialogState
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: orderType,
                     decoration: const InputDecoration(
                       labelText: 'Apply for',
@@ -404,6 +406,7 @@ class _CommercialProductRulesDialogState
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: quantityMode,
                     decoration: const InputDecoration(
                       labelText: 'Quantity calculation',

@@ -143,8 +143,8 @@ class _ReturnCenterScreenState extends State<ReturnCenterScreen>
       child: Column(
         children: [
           Container(
-            height: 46,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            constraints: const BoxConstraints(minHeight: 46),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(
               color: scheme.surface,
               borderRadius: BorderRadius.circular(9),
@@ -162,12 +162,16 @@ class _ReturnCenterScreenState extends State<ReturnCenterScreen>
                 ),
                 const SizedBox(width: 8),
                 Expanded(
+                  flex: 2,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
                         'Returns',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w600,
@@ -175,6 +179,8 @@ class _ReturnCenterScreenState extends State<ReturnCenterScreen>
                       ),
                       Text(
                         "Today's invoices on this POS",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 11,
                           color: scheme.onSurfaceVariant,
@@ -183,14 +189,19 @@ class _ReturnCenterScreenState extends State<ReturnCenterScreen>
                     ],
                   ),
                 ),
-                Text(
-                  'Sales ${_sales.length} | Purchases ${_purchases.length}',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: scheme.onSurfaceVariant,
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Sales ${_sales.length} | Purchases ${_purchases.length}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 4),
                 IconButton(
                   tooltip: 'Refresh',
                   visualDensity: VisualDensity.compact,

@@ -135,3 +135,42 @@ class ThqSearchField extends StatelessWidget {
     );
   }
 }
+
+/// Shared overflow-safe dropdown field that defaults to [isExpanded: true] and
+/// single-line ellipsis truncation when placed inside constrained columns/rows.
+class ThqDropdownField<T> extends StatelessWidget {
+  const ThqDropdownField({
+    required this.items,
+    this.value,
+    this.onChanged,
+    this.label,
+    this.hint,
+    this.isDense = true,
+    this.isExpanded = true,
+    super.key,
+  });
+
+  final T? value;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?>? onChanged;
+  final String? label;
+  final String? hint;
+  final bool isDense;
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<T>(
+      initialValue: value,
+      isDense: isDense,
+      isExpanded: isExpanded,
+      decoration: InputDecoration(
+        labelText: label,
+        hintText: hint,
+        isDense: isDense,
+      ),
+      items: items,
+      onChanged: onChanged,
+    );
+  }
+}

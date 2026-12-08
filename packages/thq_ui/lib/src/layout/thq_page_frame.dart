@@ -159,11 +159,14 @@ class _PageHeader extends StatelessWidget {
       children: [
         Expanded(child: titleBlock),
         const SizedBox(width: ThqTokens.space12),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: ThqTokens.space8,
-          runSpacing: ThqTokens.space8,
-          children: actions,
+        Flexible(
+          fit: FlexFit.loose,
+          child: Wrap(
+            alignment: WrapAlignment.end,
+            spacing: ThqTokens.space8,
+            runSpacing: ThqTokens.space8,
+            children: actions,
+          ),
         ),
       ],
     );

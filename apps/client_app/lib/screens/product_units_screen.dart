@@ -193,6 +193,7 @@ class _ProductUnitsScreenState extends State<ProductUnitsScreen> {
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _units.any((u) => u.code == _baseCode)
                         ? _baseCode
                         : null,
@@ -362,6 +363,7 @@ class _ProductUnitsScreenState extends State<ProductUnitsScreen> {
               children: [
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     key: ValueKey('unit-${row.unitId}-$index'),
                     initialValue: candidates.any((u) => u.id == row.unitId)
                         ? row.unitId
@@ -672,6 +674,7 @@ class _CreateUnitDialogState extends State<_CreateUnitDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _group,
                 decoration: const InputDecoration(labelText: 'Unit group'),
                 items: const [
@@ -697,6 +700,7 @@ class _CreateUnitDialogState extends State<_CreateUnitDialog> {
               ),
               if (_fractional)
                 DropdownButtonFormField<int>(
+                  isExpanded: true,
                   initialValue: _decimals.clamp(1, 6).toInt(),
                   decoration: const InputDecoration(
                     labelText: 'Decimal places',

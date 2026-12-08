@@ -53,11 +53,8 @@ class ThqBusinessLogo extends StatelessWidget {
         imageWidget = Image.memory(
           bytes,
           fit: fit,
-          errorBuilder: (_, _, _) => _wrapFallback(
-            effectiveWidth,
-            effectiveHeight,
-            effectiveRadius,
-          ),
+          errorBuilder: (_, _, _) =>
+              _wrapFallback(effectiveWidth, effectiveHeight, effectiveRadius),
         );
       } catch (_) {
         return _wrapFallback(effectiveWidth, effectiveHeight, effectiveRadius);
@@ -66,11 +63,8 @@ class ThqBusinessLogo extends StatelessWidget {
       imageWidget = Image.network(
         raw,
         fit: fit,
-        errorBuilder: (_, _, _) => _wrapFallback(
-          effectiveWidth,
-          effectiveHeight,
-          effectiveRadius,
-        ),
+        errorBuilder: (_, _, _) =>
+            _wrapFallback(effectiveWidth, effectiveHeight, effectiveRadius),
       );
     } else {
       return _wrapFallback(effectiveWidth, effectiveHeight, effectiveRadius);

@@ -513,6 +513,7 @@ class _DirectPaymentDialogState extends State<_DirectPaymentDialog> {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _method,
             decoration: const InputDecoration(labelText: 'Payment method'),
             items: const [
@@ -659,6 +660,7 @@ class _SupplierExpenseDialogState extends State<_SupplierExpenseDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _categoryId,
               decoration: const InputDecoration(labelText: 'Category'),
               items: widget.categories
@@ -696,6 +698,7 @@ class _SupplierExpenseDialogState extends State<_SupplierExpenseDialog> {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _method,
               decoration: const InputDecoration(labelText: 'Payment method'),
               items: const [

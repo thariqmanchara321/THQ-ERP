@@ -33,9 +33,7 @@ class ThqPairingQrView extends StatelessWidget {
       return SizedBox(
         width: size,
         height: size,
-        child: const Center(
-          child: Text('No pairing data'),
-        ),
+        child: const Center(child: Text('No pairing data')),
       );
     }
 
@@ -59,10 +57,7 @@ class ThqPairingQrView extends StatelessWidget {
       ),
       child: CustomPaint(
         size: Size(size, size),
-        painter: _BarcodeQrPainter(
-          data: data,
-          foregroundColor: fg,
-        ),
+        painter: _BarcodeQrPainter(data: data, foregroundColor: fg),
       ),
     );
   }
@@ -72,10 +67,7 @@ class _BarcodeQrPainter extends CustomPainter {
   final String data;
   final Color foregroundColor;
 
-  _BarcodeQrPainter({
-    required this.data,
-    required this.foregroundColor,
-  });
+  _BarcodeQrPainter({required this.data, required this.foregroundColor});
 
   @override
   void paint(Canvas canvas, Size size) {

@@ -117,6 +117,8 @@ class _TrackingWorkspaceScreenState extends State<TrackingWorkspaceScreen> {
         appBar: AppBar(
           title: const Text('Serial / Batch / Warranty'),
           bottom: const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(icon: Icon(Icons.numbers_outlined), text: 'Serials'),
               Tab(icon: Icon(Icons.inventory_2_outlined), text: 'Batches'),

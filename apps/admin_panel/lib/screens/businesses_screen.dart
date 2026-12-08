@@ -135,6 +135,7 @@ class _BusinessesScreenState extends State<BusinessesScreen> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: locationType,
                         decoration: const InputDecoration(
                           labelText: 'Location type',

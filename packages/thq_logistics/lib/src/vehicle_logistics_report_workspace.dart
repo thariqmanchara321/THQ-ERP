@@ -139,13 +139,21 @@ class _VehicleLogisticsReportWorkspaceState
       title: const Text('Vehicle Logistics'),
       actions: [
         if (widget.legacyTransferBuilder != null)
-          TextButton.icon(
-            onPressed: () => Navigator.of(
-              context,
-            ).push(MaterialPageRoute(builder: widget.legacyTransferBuilder!)),
-            icon: const Icon(Icons.swap_horiz),
-            label: const Text('Transfer Logistics'),
-          ),
+          MediaQuery.sizeOf(context).width < 520
+              ? IconButton(
+                  tooltip: 'Transfer Logistics',
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: widget.legacyTransferBuilder!),
+                  ),
+                  icon: const Icon(Icons.swap_horiz),
+                )
+              : TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(builder: widget.legacyTransferBuilder!),
+                  ),
+                  icon: const Icon(Icons.swap_horiz),
+                  label: const Text('Transfer Logistics'),
+                ),
         IconButton(
           tooltip: 'Date range',
           onPressed: pickRange,

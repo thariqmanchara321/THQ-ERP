@@ -556,6 +556,7 @@ class _TransportServiceScreenState extends State<TransportServiceScreen> {
                   const SizedBox(height: 10),
                   if (job != null)
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: status,
                       decoration: const InputDecoration(
                         labelText: 'Status',
@@ -899,6 +900,7 @@ class _TransportServiceScreenState extends State<TransportServiceScreen> {
                     ),
                     if (paidNow) ...[
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: paymentMethod,
                         decoration: const InputDecoration(
                           labelText: 'Payment method',

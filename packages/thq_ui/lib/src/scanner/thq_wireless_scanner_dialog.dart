@@ -136,17 +136,25 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isConnected = _state == WirelessScannerState.connected ||
+    final isConnected =
+        _state == WirelessScannerState.connected ||
         widget.coordinator.isConnected;
     final payload = widget.coordinator.currentPayload;
 
     return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       elevation: 6,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480, maxHeight: 620),
+        constraints: BoxConstraints(
+          maxWidth: (MediaQuery.sizeOf(context).width - 28).clamp(240.0, 480.0),
+          maxHeight: (MediaQuery.sizeOf(context).height - 36).clamp(
+            240.0,
+            620.0,
+          ),
+        ),
         child: Padding(
-          padding: const EdgeInsets.all(24.0),
+          padding: const EdgeInsets.all(20.0),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -163,9 +171,7 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
-                      isConnected
-                          ? Icons.phone_android
-                          : Icons.qr_code_scanner,
+                      isConnected ? Icons.phone_android : Icons.qr_code_scanner,
                       color: isConnected
                           ? Colors.green
                           : theme.colorScheme.primary,
@@ -214,10 +220,12 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
 
               const SizedBox(height: 16),
               // Footer
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: 12,
+                runSpacing: 8,
                 children: [
-                  if (isConnected) ...[
+                  if (isConnected)
                     ThqSecondaryButton(
                       label: 'Unpair Phone',
                       icon: Icons.link_off,
@@ -226,8 +234,6 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
                         await _initOrRefreshSession();
                       },
                     ),
-                    const SizedBox(width: 12),
-                  ],
                   ThqPrimaryButton(
                     label: 'Done',
                     onPressed: () => Navigator.of(context).pop(),
@@ -242,13 +248,13 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
   }
 
   Widget _buildPairingView(
-      ThemeData theme, WirelessScannerPairingPayload? payload) {
+    ThemeData theme,
+    WirelessScannerPairingPayload? payload,
+  ) {
     if (_isGenerating || payload == null) {
       return const SizedBox(
         height: 280,
-        child: Center(
-          child: CircularProgressIndicator(),
-        ),
+        child: Center(child: CircularProgressIndicator()),
       );
     }
 
@@ -269,13 +275,18 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.timer_off_outlined,
-                    color: Colors.red, size: 48),
+                const Icon(
+                  Icons.timer_off_outlined,
+                  color: Colors.red,
+                  size: 48,
+                ),
                 const SizedBox(height: 8),
                 const Text(
                   'Pairing Session Expired',
                   style: TextStyle(
-                      color: Colors.red, fontWeight: FontWeight.bold),
+                    color: Colors.red,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 ThqPrimaryButton(
@@ -287,10 +298,7 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
             ),
           )
         else
-          ThqPairingQrView(
-            data: payload.toQrString(),
-            size: 210,
-          ),
+          ThqPairingQrView(data: payload.toQrString(), size: 210),
 
         const SizedBox(height: 14),
 
@@ -313,11 +321,14 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
                       : theme.colorScheme.primary,
                 ),
                 const SizedBox(width: 6),
-                Text(
-                  'Valid for ${_formatTimer(_secondsRemaining)}',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: _secondsRemaining < 60 ? Colors.orange : null,
+                Flexible(
+                  child: Text(
+                    'Valid for ${_formatTimer(_secondsRemaining)}',
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: _secondsRemaining < 60 ? Colors.orange : null,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -347,10 +358,16 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
               _buildStepRow(theme, '1', 'Open THQ Mobile on your phone'),
               const SizedBox(height: 4),
               _buildStepRow(
-                  theme, '2', 'Tap "Wireless Scanner" and scan this QR code'),
+                theme,
+                '2',
+                'Tap "Wireless Scanner" and scan this QR code',
+              ),
               const SizedBox(height: 4),
               _buildStepRow(
-                  theme, '3', 'Barcodes scanned on phone appear here instantly'),
+                theme,
+                '3',
+                'Barcodes scanned on phone appear here instantly',
+              ),
             ],
           ),
         ),
@@ -380,12 +397,7 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
           ),
         ),
         const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodySmall,
-          ),
-        ),
+        Expanded(child: Text(text, style: theme.textTheme.bodySmall)),
       ],
     );
   }
@@ -429,10 +441,12 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
             children: [
               _buildInfoRow('Device ID', dev?.deviceId ?? 'Unknown'),
               const Divider(height: 16),
-              _buildInfoRow(
-                  'Scans Received', '${dev?.scansSent ?? 0} items'),
+              _buildInfoRow('Scans Received', '${dev?.scansSent ?? 0} items'),
               const Divider(height: 16),
-              _buildInfoRow('Transport Protocol', 'Supabase Realtime Broadcast'),
+              _buildInfoRow(
+                'Transport Protocol',
+                'Supabase Realtime Broadcast',
+              ),
             ],
           ),
         ),
@@ -468,9 +482,13 @@ class _ThqWirelessScannerDialogState extends State<ThqWirelessScannerDialog> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+        Flexible(
+          flex: 0,
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(

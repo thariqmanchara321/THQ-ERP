@@ -55,6 +55,7 @@ class _TenantSubscriptionScreenState extends State<TenantSubscriptionScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: planId,
                   decoration: const InputDecoration(
                     labelText: 'Plan',
@@ -73,6 +74,7 @@ class _TenantSubscriptionScreenState extends State<TenantSubscriptionScreen> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: status,
                   decoration: const InputDecoration(
                     labelText: 'Status',
@@ -102,6 +104,7 @@ class _TenantSubscriptionScreenState extends State<TenantSubscriptionScreen> {
                 ),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: cycle,
                   decoration: const InputDecoration(
                     labelText: 'Billing cycle',

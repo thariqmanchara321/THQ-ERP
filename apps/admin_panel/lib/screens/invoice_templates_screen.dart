@@ -80,6 +80,7 @@ class _InvoiceTemplatesScreenState extends State<InvoiceTemplatesScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: paper,
                     items: const [
                       DropdownMenuItem(value: 'a4', child: Text('A4 Invoice')),
@@ -95,6 +96,7 @@ class _InvoiceTemplatesScreenState extends State<InvoiceTemplatesScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: sampleLogo,
                     items: const [
                       DropdownMenuItem(

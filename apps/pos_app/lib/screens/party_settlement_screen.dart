@@ -443,6 +443,7 @@ class _PaymentDialogState extends State<_PaymentDialog> {
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _method,
             decoration: const InputDecoration(labelText: 'Payment method'),
             items: const [
@@ -545,6 +546,7 @@ class _SettlementDialogState extends State<_SettlementDialog> {
         mainAxisSize: MainAxisSize.min,
         children: [
           DropdownButtonFormField<String>(
+            isExpanded: true,
             initialValue: _type,
             decoration: const InputDecoration(labelText: 'Adjustment'),
             items: const [

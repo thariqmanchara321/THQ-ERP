@@ -142,12 +142,24 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
         to: newUnit,
       );
 
-      _lenCtrl.text = newL > 0 ? (newL % 1 == 0 ? newL.toInt().toString() : newL.toString()) : '';
-      _lenInCtrl.text = newLIn > 0 ? (newLIn % 1 == 0 ? newLIn.toInt().toString() : newLIn.toString()) : '';
-      _widCtrl.text = newW > 0 ? (newW % 1 == 0 ? newW.toInt().toString() : newW.toString()) : '';
-      _widInCtrl.text = newWIn > 0 ? (newWIn % 1 == 0 ? newWIn.toInt().toString() : newWIn.toString()) : '';
-      _hgtCtrl.text = newH > 0 ? (newH % 1 == 0 ? newH.toInt().toString() : newH.toString()) : '';
-      _hgtInCtrl.text = newHIn > 0 ? (newHIn % 1 == 0 ? newHIn.toInt().toString() : newHIn.toString()) : '';
+      _lenCtrl.text = newL > 0
+          ? (newL % 1 == 0 ? newL.toInt().toString() : newL.toString())
+          : '';
+      _lenInCtrl.text = newLIn > 0
+          ? (newLIn % 1 == 0 ? newLIn.toInt().toString() : newLIn.toString())
+          : '';
+      _widCtrl.text = newW > 0
+          ? (newW % 1 == 0 ? newW.toInt().toString() : newW.toString())
+          : '';
+      _widInCtrl.text = newWIn > 0
+          ? (newWIn % 1 == 0 ? newWIn.toInt().toString() : newWIn.toString())
+          : '';
+      _hgtCtrl.text = newH > 0
+          ? (newH % 1 == 0 ? newH.toInt().toString() : newH.toString())
+          : '';
+      _hgtInCtrl.text = newHIn > 0
+          ? (newHIn % 1 == 0 ? newHIn.toInt().toString() : newHIn.toString())
+          : '';
     }
 
     setState(() {
@@ -352,6 +364,7 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _data.unitCode,
                     decoration: const InputDecoration(
                       labelText: 'Unit',
@@ -387,25 +400,34 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                DropdownButton<String>(
-                  value: _data.dimensionUnit,
-                  underline: const SizedBox(),
-                  items: const [
-                    DropdownMenuItem(value: 'ft', child: Text('Feet (ft)')),
-                    DropdownMenuItem(value: 'in', child: Text('Inches (in)')),
-                    DropdownMenuItem(
-                      value: 'ft_in',
-                      child: Text('Feet & Inches (ft + in)'),
-                    ),
-                    DropdownMenuItem(value: 'm', child: Text('Metres (m)')),
-                    DropdownMenuItem(
-                      value: 'cm',
-                      child: Text('Centimetres (cm)'),
-                    ),
-                  ],
-                  onChanged: (val) {
-                    if (val != null) _onDimensionUnitChanged(val);
-                  },
+                Expanded(
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _data.dimensionUnit,
+                    underline: const SizedBox(),
+                    items: const [
+                      DropdownMenuItem(value: 'ft', child: Text('Feet (ft)')),
+                      DropdownMenuItem(value: 'in', child: Text('Inches (in)')),
+                      DropdownMenuItem(
+                        value: 'ft_in',
+                        child: Text(
+                          'Feet & Inches (ft + in)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      DropdownMenuItem(value: 'm', child: Text('Metres (m)')),
+                      DropdownMenuItem(
+                        value: 'cm',
+                        child: Text(
+                          'Centimetres (cm)',
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                    onChanged: (val) {
+                      if (val != null) _onDimensionUnitChanged(val);
+                    },
+                  ),
                 ),
               ],
             ),
@@ -707,7 +729,10 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
                       style: theme.textTheme.labelMedium,
                     ),
                     Text(
-                      MaterialMeasurementEngine.formatQuantity(_data.physicalQty, _data.unitCode),
+                      MaterialMeasurementEngine.formatQuantity(
+                        _data.physicalQty,
+                        _data.unitCode,
+                      ),
                       style: theme.textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -739,9 +764,7 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
               decoration: BoxDecoration(
                 color: scheme.errorContainer.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: scheme.error.withValues(alpha: 0.4),
-                ),
+                border: Border.all(color: scheme.error.withValues(alpha: 0.4)),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -765,7 +788,8 @@ class _MaterialMeasurementFormState extends State<MaterialMeasurementForm> {
                     controller: _varianceReasonCtrl,
                     decoration: const InputDecoration(
                       labelText: 'Authorized Variance Reason',
-                      hintText: 'e.g. Moisture deduction, customer agreed discount, stone settling',
+                      hintText:
+                          'e.g. Moisture deduction, customer agreed discount, stone settling',
                       isDense: true,
                     ),
                     onChanged: (_) => _recalculate(),

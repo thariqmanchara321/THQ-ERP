@@ -401,6 +401,7 @@ class _PlanDialogState extends State<_PlanDialog> {
             ),
             const SizedBox(height: 8),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               key: ValueKey('module-picker-${_selected.length}'),
               initialValue: null,
               decoration: const InputDecoration(

@@ -101,6 +101,7 @@ class _BankReconciliationV500ScreenState
                   ),
                 ),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: direction,
                   decoration: const InputDecoration(
                     labelText: 'Bank statement direction',

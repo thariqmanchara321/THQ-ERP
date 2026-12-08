@@ -98,6 +98,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                 Text(row['message']?.toString() ?? ''),
                 const SizedBox(height: 14),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: priority,
                   decoration: const InputDecoration(labelText: 'Priority'),
                   items: const [

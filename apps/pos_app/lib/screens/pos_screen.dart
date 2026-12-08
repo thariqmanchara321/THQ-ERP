@@ -57,7 +57,8 @@ class _PosScreenState extends State<PosScreen> {
   final OfflinePosService _offlineLocal = OfflinePosService.instance;
   final OfflinePosSyncService _offlineSync = OfflinePosSyncService();
   final OfflineReceiptService _offlineReceipt = OfflineReceiptService();
-  final PosSmartInventoryService _smartInventory = PosSmartInventoryService.instance;
+  final PosSmartInventoryService _smartInventory =
+      PosSmartInventoryService.instance;
   late final SmartScannerController _scannerController;
   StreamSubscription<SmartScanResult>? _scannerSubscription;
   late final WirelessScannerCoordinator _wirelessScannerCoordinator;
@@ -493,17 +494,22 @@ class _PosScreenState extends State<PosScreen> {
         duplicateSuppressionDuration: Duration(milliseconds: 900),
       ),
     );
-    _scannerSubscription = _scannerController.scans.listen(_onSmartScanReceived);
+    _scannerSubscription = _scannerController.scans.listen(
+      _onSmartScanReceived,
+    );
     _scannerController.start();
 
     if (widget.wirelessCoordinator != null) {
       _wirelessScannerCoordinator = widget.wirelessCoordinator!;
     } else {
       _wirelessScannerCoordinator = WirelessScannerCoordinator(
-        transport: widget.wirelessTransport ?? SupabaseRealtimeScannerTransport(),
+        transport:
+            widget.wirelessTransport ?? SupabaseRealtimeScannerTransport(),
       );
     }
-    _wirelessScanSub = _wirelessScannerCoordinator.scans.listen(_handleWirelessScan);
+    _wirelessScanSub = _wirelessScannerCoordinator.scans.listen(
+      _handleWirelessScan,
+    );
     _wirelessStateSub = _wirelessScannerCoordinator.stateStream.listen((_) {
       if (mounted) setState(() {});
     });
@@ -1103,11 +1109,7 @@ class _PosScreenState extends State<PosScreen> {
 
   void _onSmartScanReceived(SmartScanResult scan) {
     unawaited(
-      _handleScanCode(
-        scan.rawValue,
-        source: scan.source,
-        format: scan.format,
-      ),
+      _handleScanCode(scan.rawValue, source: scan.source, format: scan.format),
     );
   }
 
@@ -1120,10 +1122,12 @@ class _PosScreenState extends State<PosScreen> {
     );
 
     // Provide immediate ACK back to the phone
-    final inCart = _cart.where((l) =>
-        l.product.barcode == code ||
-        l.product.sku == code ||
-        l.product.partNumber == code);
+    final inCart = _cart.where(
+      (l) =>
+          l.product.barcode == code ||
+          l.product.sku == code ||
+          l.product.partNumber == code,
+    );
     if (inCart.isNotEmpty) {
       final line = inCart.first;
       await _wirelessScannerCoordinator.acknowledgeScan(
@@ -1237,7 +1241,8 @@ class _PosScreenState extends State<PosScreen> {
           'Identification error: ${result.errorMessage}',
           success: false,
         );
-      } else if (result.status == ProductIdentificationStatus.invalidIdentifier) {
+      } else if (result.status ==
+          ProductIdentificationStatus.invalidIdentifier) {
         _setScanFeedback(
           'Invalid barcode or identifier: $code',
           success: false,
@@ -2207,7 +2212,9 @@ class _PosScreenState extends State<PosScreen> {
                 decoration: BoxDecoration(
                   color: scheme.errorContainer,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: scheme.error.withValues(alpha: .18)),
+                  border: Border.all(
+                    color: scheme.error.withValues(alpha: .18),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -2406,11 +2413,15 @@ class _PosScreenState extends State<PosScreen> {
                 icon: const Icon(Icons.qr_code_scanner, size: 17),
               ),
               IconButton(
-                tooltip: _isCameraOpen ? 'Close camera scanner' : 'Open camera scanner',
+                tooltip: _isCameraOpen
+                    ? 'Close camera scanner'
+                    : 'Open camera scanner',
                 visualDensity: VisualDensity.compact,
                 onPressed: () => setState(() => _isCameraOpen = !_isCameraOpen),
                 icon: Icon(
-                  _isCameraOpen ? Icons.videocam_off : Icons.camera_alt_outlined,
+                  _isCameraOpen
+                      ? Icons.videocam_off
+                      : Icons.camera_alt_outlined,
                   size: 17,
                   color: _isCameraOpen ? Colors.amber : null,
                 ),
@@ -4419,6 +4430,7 @@ class _PosScreenState extends State<PosScreen> {
               SizedBox(
                 width: 118,
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _orderDiscountType,
                   dropdownColor: scheme.surface,
                   style: TextStyle(color: scheme.onSurface),

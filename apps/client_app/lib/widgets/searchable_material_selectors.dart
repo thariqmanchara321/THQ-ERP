@@ -188,7 +188,9 @@ class _SearchableDriverSelectorState extends State<SearchableDriverSelector> {
                       Expanded(
                         child: TextField(
                           controller: wageCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           decoration: const InputDecoration(
                             labelText: 'Default wage',
                             border: OutlineInputBorder(),
@@ -213,7 +215,9 @@ class _SearchableDriverSelectorState extends State<SearchableDriverSelector> {
                       final name = nameCtrl.text.trim();
                       if (name.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Driver name is required.')),
+                          const SnackBar(
+                            content: Text('Driver name is required.'),
+                          ),
                         );
                         return;
                       }
@@ -226,7 +230,8 @@ class _SearchableDriverSelectorState extends State<SearchableDriverSelector> {
                             'phone': phoneCtrl.text.trim(),
                             'driver_code': codeCtrl.text.trim(),
                             'license_number': licenseCtrl.text.trim(),
-                            'default_wage': double.tryParse(wageCtrl.text.trim()) ?? 0,
+                            'default_wage':
+                                double.tryParse(wageCtrl.text.trim()) ?? 0,
                             'active': true,
                           },
                         );
@@ -344,7 +349,12 @@ class _SearchableDriverSelectorState extends State<SearchableDriverSelector> {
                     style: const TextStyle(fontSize: 11),
                   ),
                   trailing: d['active'] == false
-                      ? const Chip(label: Text('Inactive', style: TextStyle(fontSize: 10)))
+                      ? const Chip(
+                          label: Text(
+                            'Inactive',
+                            style: TextStyle(fontSize: 10),
+                          ),
+                        )
                       : null,
                   onTap: () => _selectDriver(d),
                 );
@@ -399,7 +409,8 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
     _localVehicles = List<Map<String, dynamic>>.from(widget.vehicles);
     if (widget.initialVehicleId != null) {
       final found = _localVehicles.firstWhere(
-        (v) => (v['vehicle_id'] ?? v['id'])?.toString() == widget.initialVehicleId,
+        (v) =>
+            (v['vehicle_id'] ?? v['id'])?.toString() == widget.initialVehicleId,
         orElse: () => const {},
       );
       if (found.isNotEmpty) {
@@ -423,7 +434,8 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
     }
     if (widget.initialVehicleId != oldWidget.initialVehicleId) {
       final found = _localVehicles.firstWhere(
-        (v) => (v['vehicle_id'] ?? v['id'])?.toString() == widget.initialVehicleId,
+        (v) =>
+            (v['vehicle_id'] ?? v['id'])?.toString() == widget.initialVehicleId,
         orElse: () => const {},
       );
       if (found.isNotEmpty &&
@@ -453,12 +465,20 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
     }
 
     final normalized = query.replaceAll(' ', '').toUpperCase();
-    final results = _localVehicles.where((v) {
-      final reg = (v['registration_number'] ?? '').toString().replaceAll(' ', '').toUpperCase();
-      final owner = (v['owner_name'] ?? '').toString().toUpperCase();
-      final type = (v['vehicle_type'] ?? '').toString().toUpperCase();
-      return reg.contains(normalized) || owner.contains(normalized) || type.contains(normalized);
-    }).take(15).toList();
+    final results = _localVehicles
+        .where((v) {
+          final reg = (v['registration_number'] ?? '')
+              .toString()
+              .replaceAll(' ', '')
+              .toUpperCase();
+          final owner = (v['owner_name'] ?? '').toString().toUpperCase();
+          final type = (v['vehicle_type'] ?? '').toString().toUpperCase();
+          return reg.contains(normalized) ||
+              owner.contains(normalized) ||
+              type.contains(normalized);
+        })
+        .take(15)
+        .toList();
 
     setState(() => _filtered = results);
   }
@@ -474,7 +494,9 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
 
     // Suggest default driver if defined on vehicle
     final defaultDriverId = vehicle['default_driver_id']?.toString();
-    if (defaultDriverId != null && defaultDriverId.isNotEmpty && widget.onSuggestDriver != null) {
+    if (defaultDriverId != null &&
+        defaultDriverId.isNotEmpty &&
+        widget.onSuggestDriver != null) {
       widget.onSuggestDriver!(defaultDriverId);
     }
   }
@@ -489,7 +511,9 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
   }
 
   Future<void> _quickCreateTruck() async {
-    final regCtrl = TextEditingController(text: _controller.text.trim().toUpperCase());
+    final regCtrl = TextEditingController(
+      text: _controller.text.trim().toUpperCase(),
+    );
     final makeModelCtrl = TextEditingController();
     final capacityCtrl = TextEditingController();
     final driverNameCtrl = TextEditingController();
@@ -498,7 +522,8 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
     var saving = false;
 
     final tenantId = widget.session?.business.id;
-    final locationId = widget.locationId ??
+    final locationId =
+        widget.locationId ??
         (widget.session != null
             ? LocationScopeService.currentForCreate(widget.session!)
             : null);
@@ -535,29 +560,57 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: vehicleType,
                           decoration: const InputDecoration(
                             labelText: 'Vehicle type',
                             border: OutlineInputBorder(),
                           ),
                           items: const [
-                            DropdownMenuItem(value: 'Truck', child: Text('Truck')),
-                            DropdownMenuItem(value: 'Tipper', child: Text('Tipper')),
-                            DropdownMenuItem(value: 'Taurus', child: Text('Taurus')),
-                            DropdownMenuItem(value: 'Trailer', child: Text('Trailer')),
-                            DropdownMenuItem(value: 'Pickup', child: Text('Pickup')),
-                            DropdownMenuItem(value: 'Dumper', child: Text('Dumper')),
-                            DropdownMenuItem(value: 'Lorry', child: Text('Lorry')),
-                            DropdownMenuItem(value: 'Other', child: Text('Other')),
+                            DropdownMenuItem(
+                              value: 'Truck',
+                              child: Text('Truck'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Tipper',
+                              child: Text('Tipper'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Taurus',
+                              child: Text('Taurus'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Trailer',
+                              child: Text('Trailer'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Pickup',
+                              child: Text('Pickup'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Dumper',
+                              child: Text('Dumper'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Lorry',
+                              child: Text('Lorry'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'Other',
+                              child: Text('Other'),
+                            ),
                           ],
-                          onChanged: (v) => setDlgState(() => vehicleType = v ?? 'Truck'),
+                          onChanged: (v) =>
+                              setDlgState(() => vehicleType = v ?? 'Truck'),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: TextField(
                           controller: capacityCtrl,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           decoration: const InputDecoration(
                             labelText: 'Nominal Capacity (CFT)',
                             hintText: 'e.g. 150',
@@ -617,13 +670,19 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
                       final reg = regCtrl.text.trim().toUpperCase();
                       if (reg.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Registration number is required.')),
+                          const SnackBar(
+                            content: Text('Registration number is required.'),
+                          ),
                         );
                         return;
                       }
                       if (tenantId == null || locationId == null) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(content: Text('Active business store/yard is required.')),
+                          const SnackBar(
+                            content: Text(
+                              'Active business store/yard is required.',
+                            ),
+                          ),
                         );
                         return;
                       }
@@ -793,4 +852,3 @@ class _SearchableTruckSelectorState extends State<SearchableTruckSelector> {
     );
   }
 }
-

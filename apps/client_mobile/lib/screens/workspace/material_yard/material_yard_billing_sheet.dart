@@ -24,7 +24,8 @@ class MobileMaterialBillingSheet extends StatefulWidget {
       _MobileMaterialBillingSheetState();
 }
 
-class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet> {
+class _MobileMaterialBillingSheetState
+    extends State<MobileMaterialBillingSheet> {
   final _invoiceRefCtrl = TextEditingController();
   final _quantityCtrl = TextEditingController();
   final _rateCtrl = TextEditingController();
@@ -40,14 +41,13 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
   bool get isInward =>
       widget.load['direction']?.toString().toLowerCase() == 'inbound';
   String get loadId =>
-      widget.load['load_id']?.toString() ??
-      widget.load['id']?.toString() ??
-      '';
+      widget.load['load_id']?.toString() ?? widget.load['id']?.toString() ?? '';
 
   @override
   void initState() {
     super.initState();
-    final rawRate = widget.load['rate'] ??
+    final rawRate =
+        widget.load['rate'] ??
         widget.load['unit_price'] ??
         widget.load['delivery']?['purchasing_price'] ??
         widget.load['delivery']?['selling_price'];
@@ -78,11 +78,17 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
   }
 
   double get _loadQuantity {
-    final billable = double.tryParse(widget.load['approved_billable_qty']?.toString() ?? '') ?? 0.0;
+    final billable =
+        double.tryParse(
+          widget.load['approved_billable_qty']?.toString() ?? '',
+        ) ??
+        0.0;
     if (billable > 0) return billable;
-    final qty = double.tryParse(widget.load['quantity']?.toString() ?? '') ?? 0.0;
+    final qty =
+        double.tryParse(widget.load['quantity']?.toString() ?? '') ?? 0.0;
     if (qty > 0) return qty;
-    return double.tryParse(widget.load['calculated_cft']?.toString() ?? '') ?? 0.0;
+    return double.tryParse(widget.load['calculated_cft']?.toString() ?? '') ??
+        0.0;
   }
 
   double get _quantity {
@@ -95,33 +101,52 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
 
   double get _rate => double.tryParse(_rateCtrl.text.trim()) ?? 0.0;
   double get _totalAmount => _rate * _quantity;
-  double get _initialPayment => double.tryParse(_initialPaymentCtrl.text.trim()) ?? 0.0;
+  double get _initialPayment =>
+      double.tryParse(_initialPaymentCtrl.text.trim()) ?? 0.0;
 
   Future<void> _postBilling() async {
     if (_quantity <= 0) {
-      ThqNotify.error(context, 'Quantity Required', message: 'Enter a valid invoiced quantity.');
+      ThqNotify.error(
+        context,
+        'Quantity Required',
+        message: 'Enter a valid invoiced quantity.',
+      );
       return;
     }
     if (_rate <= 0) {
-      ThqNotify.error(context, 'Rate Required', message: 'Enter a valid unit price / rate.');
+      ThqNotify.error(
+        context,
+        'Rate Required',
+        message: 'Enter a valid unit price / rate.',
+      );
       return;
     }
 
-    final variantId = widget.load['variant_id']?.toString() ?? widget.load['product_id']?.toString();
+    final variantId =
+        widget.load['variant_id']?.toString() ??
+        widget.load['product_id']?.toString();
     if (variantId == null || variantId.isEmpty) {
-      ThqNotify.error(context, 'Invalid Load', message: 'Load does not have a valid product variant.');
+      ThqNotify.error(
+        context,
+        'Invalid Load',
+        message: 'Load does not have a valid product variant.',
+      );
       return;
     }
 
     setState(() => _submitting = true);
 
     try {
-      final loadUpdatedAt = DateTime.tryParse('${widget.load['updated_at'] ?? widget.load['created_at']}');
+      final loadUpdatedAt = DateTime.tryParse(
+        '${widget.load['updated_at'] ?? widget.load['created_at']}',
+      );
       if (isInward) {
         // Link to Purchase
         final supplierId = widget.load['supplier_id']?.toString();
         if (supplierId == null || supplierId.isEmpty) {
-          throw StateError('This inward load has no linked supplier/quarry. Edit the load first.');
+          throw StateError(
+            'This inward load has no linked supplier/quarry. Edit the load first.',
+          );
         }
 
         final items = [
@@ -130,7 +155,7 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
             'quantity': _quantity,
             'unit_price': _rate,
             'unit_code': _unitCode,
-          }
+          },
         ];
 
         final result = await widget.service.linkMaterialLoadPurchase(
@@ -151,7 +176,8 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
 
         if (!mounted) return;
         setState(() => _submitting = false);
-        final invNum = result['invoice_number'] ?? result['purchase_number'] ?? 'Saved';
+        final invNum =
+            result['invoice_number'] ?? result['purchase_number'] ?? 'Saved';
         ThqNotify.success(
           context,
           'Purchase Created',
@@ -163,7 +189,9 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
         // Link to Sale
         final customerId = widget.load['customer_id']?.toString();
         if (customerId == null || customerId.isEmpty) {
-          throw StateError('This outward load has no linked customer. Edit the load first.');
+          throw StateError(
+            'This outward load has no linked customer. Edit the load first.',
+          );
         }
 
         final items = [
@@ -172,7 +200,7 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
             'quantity': _quantity,
             'unit_price': _rate,
             'unit_code': _unitCode,
-          }
+          },
         ];
 
         final paymentAllocations = <Map<String, dynamic>>[];
@@ -199,7 +227,8 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
 
         if (!mounted) return;
         setState(() => _submitting = false);
-        final invNum = result['invoice_number'] ?? result['sale_number'] ?? 'Saved';
+        final invNum =
+            result['invoice_number'] ?? result['sale_number'] ?? 'Saved';
         ThqNotify.success(
           context,
           'Sales Invoice Created',
@@ -229,7 +258,9 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isInward ? 'Create Purchase Invoice' : 'Create Sales Invoice'),
+        title: Text(
+          isInward ? 'Create Purchase Invoice' : 'Create Sales Invoice',
+        ),
         leading: IconButton(
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.pop(context),
@@ -245,7 +276,9 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,11 +286,21 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(loadNumber, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
+                      Text(
+                        loadNumber,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: (isInward ? Colors.teal : Colors.indigo).withValues(alpha: 0.12),
+                          color: (isInward ? Colors.teal : Colors.indigo)
+                              .withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -272,8 +315,14 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text('$materialName • ${MaterialYardFormat.quantity(_quantity, _unitCode)}', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text('${isInward ? "Supplier" : "Customer"}: $partyName', style: theme.textTheme.bodySmall),
+                  Text(
+                    '$materialName • ${MaterialYardFormat.quantity(_quantity, _unitCode)}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    '${isInward ? "Supplier" : "Customer"}: $partyName',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -300,7 +349,9 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 Expanded(
                   child: TextField(
                     controller: _quantityCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: 'Invoiced Qty ($_unitCode) *',
                       border: const OutlineInputBorder(),
@@ -313,7 +364,9 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 Expanded(
                   child: TextField(
                     controller: _rateCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
                       labelText: 'Final Rate per $_unitCode *',
                       prefixText: '$currency ',
@@ -328,7 +381,10 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
             if ((_quantity - _loadQuantity).abs() > 0.001) ...[
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(6),
@@ -336,7 +392,11 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 ),
                 child: Text(
                   '⚠️ Invoiced quantity ($_quantity $_unitCode) differs from load quantity ($_loadQuantity $_unitCode). Final invoice will post with the edited quantity; physical measurements remain historically traceable.',
-                  style: TextStyle(fontSize: 11, color: Colors.amber.shade900, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Colors.amber.shade900,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -346,15 +406,28 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
               decoration: BoxDecoration(
                 color: scheme.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: scheme.primary.withValues(alpha: 0.3)),
+                border: Border.all(
+                  color: scheme.primary.withValues(alpha: 0.3),
+                ),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('Grand Invoiced Total', style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: scheme.primary)),
+                  Text(
+                    'Grand Invoiced Total',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: scheme.primary,
+                    ),
+                  ),
                   Text(
                     MaterialYardFormat.money(_totalAmount, currency: currency),
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: scheme.primary),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: scheme.primary,
+                    ),
                   ),
                 ],
               ),
@@ -363,7 +436,10 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
             const SizedBox(height: 16),
 
             // Payment Section
-            const Text('Payment Settlement', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            const Text(
+              'Payment Settlement',
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 8),
 
             Row(
@@ -371,9 +447,13 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 Expanded(
                   child: TextField(
                     controller: _initialPaymentCtrl,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
                     decoration: InputDecoration(
-                      labelText: isInward ? 'Amount Paid Now' : 'Amount Received Now',
+                      labelText: isInward
+                          ? 'Amount Paid Now'
+                          : 'Amount Received Now',
                       prefixText: '$currency ',
                       border: const OutlineInputBorder(),
                       isDense: true,
@@ -384,6 +464,7 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 const SizedBox(width: 10),
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _paymentMethod,
                     decoration: const InputDecoration(
                       labelText: 'Payment Mode',
@@ -392,11 +473,15 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                     ),
                     items: const [
                       DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                      DropdownMenuItem(value: 'bank', child: Text('Bank Transfer')),
+                      DropdownMenuItem(
+                        value: 'bank',
+                        child: Text('Bank Transfer'),
+                      ),
                       DropdownMenuItem(value: 'upi', child: Text('UPI / QR')),
                       DropdownMenuItem(value: 'cheque', child: Text('Cheque')),
                     ],
-                    onChanged: (val) => setState(() => _paymentMethod = val ?? 'cash'),
+                    onChanged: (val) =>
+                        setState(() => _paymentMethod = val ?? 'cash'),
                   ),
                 ),
               ],
@@ -419,7 +504,10 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
             // Balance note
             if (_totalAmount > _initialPayment)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade50,
                   borderRadius: BorderRadius.circular(6),
@@ -427,12 +515,19 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 16, color: Colors.amber.shade900),
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: Colors.amber.shade900,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Remaining balance of ${MaterialYardFormat.money(_totalAmount - _initialPayment, currency: currency)} will be added to $partyName\'s ledger.',
-                        style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.amber.shade900,
+                        ),
                       ),
                     ),
                   ],
@@ -459,20 +554,31 @@ class _MobileMaterialBillingSheetState extends State<MobileMaterialBillingSheet>
           decoration: BoxDecoration(
             color: scheme.surface,
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.08), blurRadius: 8, offset: const Offset(0, -3)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.08),
+                blurRadius: 8,
+                offset: const Offset(0, -3),
+              ),
             ],
           ),
           child: FilledButton.icon(
             onPressed: _submitting ? null : _postBilling,
             icon: _submitting
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Icon(Icons.check_circle_rounded),
             label: Text(
               _submitting
                   ? 'Posting Invoice...'
                   : isInward
-                      ? 'Confirm & Post Purchase Bill'
-                      : 'Confirm & Post Sales Invoice',
+                  ? 'Confirm & Post Purchase Bill'
+                  : 'Confirm & Post Sales Invoice',
             ),
             style: FilledButton.styleFrom(
               minimumSize: const Size.fromHeight(48),

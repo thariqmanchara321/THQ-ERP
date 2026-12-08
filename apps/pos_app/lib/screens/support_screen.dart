@@ -98,7 +98,11 @@ class _SupportScreenState extends State<SupportScreen> {
       await showDialog<void>(
         context: context,
         builder: (ctx) => AlertDialog(
-          icon: const Icon(Icons.warning_amber_rounded, color: Colors.orange, size: 36),
+          icon: const Icon(
+            Icons.warning_amber_rounded,
+            color: Colors.orange,
+            size: 36,
+          ),
           title: const Text('Sync Required Before Updating'),
           content: Text(
             'There are $unsynced unsynced offline transactions in the local queue.\n\n'
@@ -138,7 +142,9 @@ class _SupportScreenState extends State<SupportScreen> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Update will install automatically when THQ POS is closed.'),
+                    content: Text(
+                      'Update will install automatically when THQ POS is closed.',
+                    ),
                   ),
                 );
               },
@@ -245,7 +251,10 @@ class _SupportScreenState extends State<SupportScreen> {
                       ValueListenableBuilder<SoftwareUpdateState>(
                         valueListenable: _updateService.stateNotifier,
                         builder: (context, updateState, _) {
-                          return _buildSoftwareUpdatesPanel(context, updateState);
+                          return _buildSoftwareUpdatesPanel(
+                            context,
+                            updateState,
+                          );
                         },
                       ),
                       const SizedBox(height: 6),
@@ -261,7 +270,10 @@ class _SupportScreenState extends State<SupportScreen> {
                           children: [
                             const Text(
                               'Submit Support Request',
-                              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             const SizedBox(height: 8),
                             Wrap(
@@ -301,6 +313,7 @@ class _SupportScreenState extends State<SupportScreen> {
                               children: [
                                 Expanded(
                                   child: DropdownButtonFormField<String>(
+                                    isExpanded: true,
                                     initialValue: _category,
                                     decoration: const InputDecoration(
                                       labelText: 'Category',
@@ -331,13 +344,15 @@ class _SupportScreenState extends State<SupportScreen> {
                                         child: Text('Error / Crash'),
                                       ),
                                     ],
-                                    onChanged: (v) =>
-                                        setState(() => _category = v ?? 'general'),
+                                    onChanged: (v) => setState(
+                                      () => _category = v ?? 'general',
+                                    ),
                                   ),
                                 ),
                                 const SizedBox(width: 5),
                                 Expanded(
                                   child: DropdownButtonFormField<String>(
+                                    isExpanded: true,
                                     initialValue: _priority,
                                     decoration: const InputDecoration(
                                       labelText: 'Priority',
@@ -360,8 +375,9 @@ class _SupportScreenState extends State<SupportScreen> {
                                         child: Text('Urgent'),
                                       ),
                                     ],
-                                    onChanged: (v) =>
-                                        setState(() => _priority = v ?? 'normal'),
+                                    onChanged: (v) => setState(
+                                      () => _priority = v ?? 'normal',
+                                    ),
                                   ),
                                 ),
                               ],
@@ -384,7 +400,9 @@ class _SupportScreenState extends State<SupportScreen> {
                                 onPressed: _saving ? null : _submit,
                                 icon: const Icon(Icons.send_outlined, size: 15),
                                 label: Text(
-                                  _saving ? 'Sending...' : 'Send Support Request',
+                                  _saving
+                                      ? 'Sending...'
+                                      : 'Send Support Request',
                                 ),
                               ),
                             ),
@@ -402,7 +420,10 @@ class _SupportScreenState extends State<SupportScreen> {
     );
   }
 
-  Widget _buildSoftwareUpdatesPanel(BuildContext context, SoftwareUpdateState updateState) {
+  Widget _buildSoftwareUpdatesPanel(
+    BuildContext context,
+    SoftwareUpdateState updateState,
+  ) {
     final scheme = Theme.of(context).colorScheme;
     final rel = updateState.release;
     final isBusy = updateState.status.isBusy;
@@ -458,7 +479,7 @@ class _SupportScreenState extends State<SupportScreen> {
         badgeBg = Colors.amber.shade100;
         badgeFg = Colors.amber.shade900;
         badgeText = 'Restarting App…';
-             case UpdateStatus.succeeded:
+      case UpdateStatus.succeeded:
         badgeBg = Colors.green.shade100;
         badgeFg = Colors.green.shade900;
         badgeText = 'Update Succeeded';
@@ -510,7 +531,11 @@ class _SupportScreenState extends State<SupportScreen> {
         children: [
           Row(
             children: [
-              Icon(Icons.system_update_alt_rounded, color: scheme.primary, size: 18),
+              Icon(
+                Icons.system_update_alt_rounded,
+                color: scheme.primary,
+                size: 18,
+              ),
               const SizedBox(width: 6),
               const Text(
                 'Software Updates',
@@ -540,7 +565,9 @@ class _SupportScreenState extends State<SupportScreen> {
             decoration: BoxDecoration(
               color: scheme.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: scheme.outlineVariant.withValues(alpha: 0.5),
+              ),
             ),
             child: Column(
               children: [
@@ -553,11 +580,14 @@ class _SupportScreenState extends State<SupportScreen> {
                 _infoRow(
                   context,
                   label: 'Latest Eligible Version',
-                  value: (rel != null && rel.latestVersion.isNotEmpty && rel.isUpdateAvailable)
+                  value:
+                      (rel != null &&
+                          rel.latestVersion.isNotEmpty &&
+                          rel.isUpdateAvailable)
                       ? 'v${rel.latestVersion} (Build ${rel.latestBuild})'
                       : (updateState.failedTargetVersion != null
-                          ? 'v${updateState.failedTargetVersion} (Build ${updateState.failedTargetBuild})'
-                          : updateState.latestEligibleVersionDisplay),
+                            ? 'v${updateState.failedTargetVersion} (Build ${updateState.failedTargetBuild})'
+                            : updateState.latestEligibleVersionDisplay),
                 ),
                 if (updateState.pendingUpdateDisplay != null) ...[
                   const Divider(height: 8),
@@ -573,7 +603,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   _infoRow(
                     context,
                     label: 'Last Update Attempt',
-                    value: 'Failed (v${updateState.failedTargetVersion} b${updateState.failedTargetBuild})',
+                    value:
+                        'Failed (v${updateState.failedTargetVersion} b${updateState.failedTargetBuild})',
                     valueColor: scheme.error,
                   ),
                 ] else if (updateState.lastSuccessfulUpdate != null) ...[
@@ -581,7 +612,8 @@ class _SupportScreenState extends State<SupportScreen> {
                   _infoRow(
                     context,
                     label: 'Last Update Attempt',
-                    value: 'Success at ${formatDateTime(updateState.lastSuccessfulUpdate)}',
+                    value:
+                        'Success at ${formatDateTime(updateState.lastSuccessfulUpdate)}',
                     valueColor: Colors.green.shade700,
                   ),
                 ],
@@ -617,7 +649,11 @@ class _SupportScreenState extends State<SupportScreen> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.error_outline_rounded, color: scheme.error, size: 16),
+                      Icon(
+                        Icons.error_outline_rounded,
+                        color: scheme.error,
+                        size: 16,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
@@ -634,7 +670,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   const SizedBox(height: 4),
                   Text(
                     'Reason: ${updateState.lastAttemptReason ?? "Installation could not complete. Original application was preserved safely."}',
-                    style: TextStyle(fontSize: 11, color: scheme.onErrorContainer),
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: scheme.onErrorContainer,
+                    ),
                   ),
                   if (updateState.lastAttemptTimestamp != null) ...[
                     const SizedBox(height: 2),
@@ -665,14 +704,19 @@ class _SupportScreenState extends State<SupportScreen> {
                   Expanded(
                     child: Text(
                       updateState.errorMessage!,
-                      style: TextStyle(fontSize: 11, color: scheme.onErrorContainer),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.onErrorContainer,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
           ],
-          if (rel != null && rel.releaseNotes.isNotEmpty && rel.isUpdateAvailable) ...[
+          if (rel != null &&
+              rel.releaseNotes.isNotEmpty &&
+              rel.isUpdateAvailable) ...[
             const SizedBox(height: 8),
             const Text(
               'Release Notes:',
@@ -703,11 +747,17 @@ class _SupportScreenState extends State<SupportScreen> {
                   children: [
                     Text(
                       updateState.downloadProgress!.statusText,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     Text(
                       updateState.downloadProgress!.percentageText,
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -724,7 +774,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   alignment: Alignment.centerRight,
                   child: Text(
                     updateState.downloadProgress!.downloadedFormatted,
-                    style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ],
@@ -739,14 +792,15 @@ class _SupportScreenState extends State<SupportScreen> {
                 onPressed: isBusy
                     ? null
                     : () => _updateService.checkForUpdate(
-                          tenantId: widget.session.business.id,
-                          deviceId: widget.session.device?.deviceId,
-                          locationId: widget.session.device?.locationId,
-                        ),
+                        tenantId: widget.session.business.id,
+                        deviceId: widget.session.device?.deviceId,
+                        locationId: widget.session.device?.locationId,
+                      ),
                 icon: const Icon(Icons.refresh_rounded, size: 14),
                 label: const Text('Check for Updates'),
               ),
-              if (updateState.status == UpdateStatus.available && !updateState.status.canInstall)
+              if (updateState.status == UpdateStatus.available &&
+                  !updateState.status.canInstall)
                 FilledButton.icon(
                   onPressed: () => _updateService.downloadRelease(
                     tenantId: widget.session.business.id,
@@ -778,10 +832,10 @@ class _SupportScreenState extends State<SupportScreen> {
                   onPressed: isBusy
                       ? null
                       : () => _updateService.retryUpdate(
-                            tenantId: widget.session.business.id,
-                            deviceId: widget.session.device?.deviceId,
-                            locationId: widget.session.device?.locationId,
-                          ),
+                          tenantId: widget.session.business.id,
+                          deviceId: widget.session.device?.deviceId,
+                          locationId: widget.session.device?.locationId,
+                        ),
                   icon: const Icon(Icons.replay_rounded, size: 14),
                   label: const Text('Retry Update'),
                 ),
@@ -803,7 +857,10 @@ class _SupportScreenState extends State<SupportScreen> {
     );
   }
 
-  void _showErrorDetailsModal(BuildContext context, SoftwareUpdateState updateState) {
+  void _showErrorDetailsModal(
+    BuildContext context,
+    SoftwareUpdateState updateState,
+  ) {
     showThqDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -850,7 +907,8 @@ class _SupportScreenState extends State<SupportScreen> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: SelectableText(
@@ -861,7 +919,10 @@ class _SupportScreenState extends State<SupportScreen> {
                     'Attempt ID: ${updateState.lastAttemptId ?? "None"}\n'
                     'Timestamp: ${updateState.lastAttemptTimestamp?.toIso8601String() ?? "None"}\n'
                     'Raw Error: ${updateState.lastAttemptRawError ?? updateState.errorMessage ?? "None"}',
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 10),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 10,
+                    ),
                   ),
                 ),
               ],
@@ -878,7 +939,9 @@ class _SupportScreenState extends State<SupportScreen> {
               Clipboard.setData(ClipboardData(text: report));
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Diagnostic report copied to clipboard.')),
+                const SnackBar(
+                  content: Text('Diagnostic report copied to clipboard.'),
+                ),
               );
             },
             icon: const Icon(Icons.copy, size: 14),
@@ -914,7 +977,10 @@ class _SupportScreenState extends State<SupportScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+        ),
         Text(
           value,
           style: TextStyle(
@@ -932,4 +998,3 @@ class _SupportScreenState extends State<SupportScreen> {
     label: Text(value.isEmpty ? 'Unknown' : value),
   );
 }
-

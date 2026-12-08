@@ -286,6 +286,7 @@ class _ProductUnitEditorState extends State<ProductUnitEditor> {
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           key: ValueKey<String>('product-base-${c.baseCode}'),
           initialValue: c.units.any((unit) => unit.code == c.baseCode)
               ? c.baseCode
@@ -422,6 +423,7 @@ class _ProductUnitEditorState extends State<ProductUnitEditor> {
               children: <Widget>[
                 Expanded(
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     key: ValueKey<String>('alt-unit-${row.unitId}-$index'),
                     initialValue:
                         candidates.any(

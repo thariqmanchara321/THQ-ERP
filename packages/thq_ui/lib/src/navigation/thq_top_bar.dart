@@ -35,11 +35,12 @@ class ThqTopBar extends StatelessWidget implements PreferredSizeWidget {
         ),
         child: SafeArea(
           bottom: false,
-          child: SizedBox(
-            height: height,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: height),
             child: Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: ThqTokens.space12,
+                vertical: ThqTokens.space4,
               ),
               child: Row(
                 children: [
@@ -48,9 +49,11 @@ class ThqTopBar extends StatelessWidget implements PreferredSizeWidget {
                     const SizedBox(width: ThqTokens.space8),
                   ],
                   Expanded(
+                    flex: 2,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
                           title,
@@ -69,12 +72,21 @@ class ThqTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ),
                   ),
                   if (scope != null) ...[
-                    const SizedBox(width: ThqTokens.space12),
+                    const SizedBox(width: ThqTokens.space8),
                     Flexible(child: scope!),
                   ],
                   if (actions.isNotEmpty) ...[
                     const SizedBox(width: ThqTokens.space8),
-                    ...actions,
+                    Flexible(
+                      fit: FlexFit.loose,
+                      child: Wrap(
+                        spacing: 4,
+                        runSpacing: 4,
+                        alignment: WrapAlignment.end,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: actions,
+                      ),
+                    ),
                   ],
                 ],
               ),

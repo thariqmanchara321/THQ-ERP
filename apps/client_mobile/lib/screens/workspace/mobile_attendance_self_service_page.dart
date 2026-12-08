@@ -61,7 +61,10 @@ class _MobileAttendanceSelfServicePageState
 
   Future<void> _submitLeaveDialog(List<Map<String, dynamic>> leaveTypes) async {
     if (leaveTypes.isEmpty) {
-      ThqNotify.info(context, 'No active leave types configured by your business.');
+      ThqNotify.info(
+        context,
+        'No active leave types configured by your business.',
+      );
       return;
     }
     var leaveTypeId = leaveTypes.first['id'].toString();
@@ -83,27 +86,51 @@ class _MobileAttendanceSelfServicePageState
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: leaveTypeId,
                   decoration: const InputDecoration(labelText: 'Leave Type'),
                   items: leaveTypes
-                      .map((lt) => DropdownMenuItem(value: lt['id'].toString(), child: Text('${lt['name']}')))
+                      .map(
+                        (lt) => DropdownMenuItem(
+                          value: lt['id'].toString(),
+                          child: Text('${lt['name']}'),
+                        ),
+                      )
                       .toList(),
-                  onChanged: (v) => setLocal(() => leaveTypeId = v ?? leaveTypeId),
+                  onChanged: (v) =>
+                      setLocal(() => leaveTypeId = v ?? leaveTypeId),
                 ),
-                TextField(controller: fromCtrl, decoration: const InputDecoration(labelText: 'From Date (YYYY-MM-DD)')),
-                TextField(controller: toCtrl, decoration: const InputDecoration(labelText: 'To Date (YYYY-MM-DD)')),
+                TextField(
+                  controller: fromCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'From Date (YYYY-MM-DD)',
+                  ),
+                ),
+                TextField(
+                  controller: toCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'To Date (YYYY-MM-DD)',
+                  ),
+                ),
                 SwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: isHalfDay,
                   title: const Text('Half Day'),
                   onChanged: (v) => setLocal(() => isHalfDay = v),
                 ),
-                TextField(controller: reasonCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Reason *')),
+                TextField(
+                  controller: reasonCtrl,
+                  maxLines: 2,
+                  decoration: const InputDecoration(labelText: 'Reason *'),
+                ),
               ],
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () {
                 if (reasonCtrl.text.trim().isEmpty) return;
@@ -159,21 +186,43 @@ class _MobileAttendanceSelfServicePageState
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: kind,
                 decoration: const InputDecoration(labelText: 'Request Kind'),
                 items: const [
-                  DropdownMenuItem(value: 'missing_in', child: Text('Missing Check-In')),
-                  DropdownMenuItem(value: 'missing_out', child: Text('Missing Check-Out')),
-                  DropdownMenuItem(value: 'time_correction', child: Text('Time Correction')),
+                  DropdownMenuItem(
+                    value: 'missing_in',
+                    child: Text('Missing Check-In'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'missing_out',
+                    child: Text('Missing Check-Out'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'time_correction',
+                    child: Text('Time Correction'),
+                  ),
                 ],
                 onChanged: (v) => setLocal(() => kind = v ?? kind),
               ),
-              TextField(controller: dateCtrl, decoration: const InputDecoration(labelText: 'Work Date (YYYY-MM-DD)')),
-              TextField(controller: reasonCtrl, maxLines: 2, decoration: const InputDecoration(labelText: 'Reason *')),
+              TextField(
+                controller: dateCtrl,
+                decoration: const InputDecoration(
+                  labelText: 'Work Date (YYYY-MM-DD)',
+                ),
+              ),
+              TextField(
+                controller: reasonCtrl,
+                maxLines: 2,
+                decoration: const InputDecoration(labelText: 'Reason *'),
+              ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () {
                 if (reasonCtrl.text.trim().isEmpty) return;
@@ -215,10 +264,15 @@ class _MobileAttendanceSelfServicePageState
       appBar: AppBar(
         title: const Text('My Attendance & Leave'),
         actions: [
-          IconButton(onPressed: _refresh, icon: const Icon(Icons.refresh_rounded)),
+          IconButton(
+            onPressed: _refresh,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
         ],
         bottom: TabBar(
           controller: _tabs,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: const [
             Tab(text: 'History & Shift'),
             Tab(text: 'Leave'),
@@ -241,7 +295,10 @@ class _MobileAttendanceSelfServicePageState
                   children: [
                     Text('${snapshot.error}', textAlign: TextAlign.center),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: _refresh, child: const Text('Retry')),
+                    FilledButton(
+                      onPressed: _refresh,
+                      child: const Text('Retry'),
+                    ),
                   ],
                 ),
               ),
@@ -249,13 +306,32 @@ class _MobileAttendanceSelfServicePageState
           }
 
           final data = snapshot.data ?? const {};
-          final emp = Map<String, dynamic>.from(data['employee'] as Map? ?? const {});
-          final shift = Map<String, dynamic>.from(data['current_shift'] as Map? ?? const {});
-          final summaries = (data['summaries'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-          final leaveTypes = (data['leave_types'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-          final leaveBalances = (data['leave_balances'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-          final leaveRequests = (data['leave_requests'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
-          final corrections = (data['correction_requests'] as List? ?? const []).whereType<Map>().map((e) => Map<String, dynamic>.from(e)).toList();
+          final emp = Map<String, dynamic>.from(
+            data['employee'] as Map? ?? const {},
+          );
+          final shift = Map<String, dynamic>.from(
+            data['current_shift'] as Map? ?? const {},
+          );
+          final summaries = (data['summaries'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          final leaveTypes = (data['leave_types'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          final leaveBalances = (data['leave_balances'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          final leaveRequests = (data['leave_requests'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
+          final corrections = (data['correction_requests'] as List? ?? const [])
+              .whereType<Map>()
+              .map((e) => Map<String, dynamic>.from(e))
+              .toList();
 
           return TabBarView(
             controller: _tabs,
@@ -266,7 +342,9 @@ class _MobileAttendanceSelfServicePageState
                   Card(
                     child: ListTile(
                       leading: const Icon(Icons.store_mall_directory_outlined),
-                      title: Text('${emp['name'] ?? widget.session.username} • ${emp['staff_code'] ?? ''}'),
+                      title: Text(
+                        '${emp['name'] ?? widget.session.username} • ${emp['staff_code'] ?? ''}',
+                      ),
                       subtitle: Text(
                         'Shift: ${shift['name'] ?? 'Flexible / Unassigned'}'
                         '${shift['start_time'] != null ? ' (${shift['start_time']} - ${shift['end_time']})' : ''}\n'
@@ -277,13 +355,20 @@ class _MobileAttendanceSelfServicePageState
                   ),
                   const SizedBox(height: 8),
                   if (summaries.isEmpty)
-                    const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('No attendance records yet.')))
+                    const Center(
+                      child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: Text('No attendance records yet.'),
+                      ),
+                    )
                   else
                     ...summaries.map(
                       (s) => Card(
                         child: ListTile(
                           dense: true,
-                          title: Text('${s['work_date']} • ${s['attendance_status']}'),
+                          title: Text(
+                            '${s['work_date']} • ${s['attendance_status']}',
+                          ),
                           subtitle: Text(
                             'Net: ${_fmtMins(s['net_work_minutes'])} • Late: ${s['late_minutes'] ?? 0}m • OT: ${s['approved_overtime_minutes'] ?? 0}m (${s['overtime_approval_status'] ?? 'none'})',
                           ),
@@ -301,21 +386,31 @@ class _MobileAttendanceSelfServicePageState
                     label: const Text('Apply for Leave'),
                   ),
                   const SizedBox(height: 12),
-                  const Text('Leave Balances', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Leave Balances',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   ...leaveBalances.map(
                     (b) => ListTile(
                       dense: true,
                       title: Text('${b['leave_type_name']}'),
-                      trailing: Text('Used ${b['used_days']} / ${b['allocated_days']} (Pending ${b['pending_days']})'),
+                      trailing: Text(
+                        'Used ${b['used_days']} / ${b['allocated_days']} (Pending ${b['pending_days']})',
+                      ),
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text('My Leave Requests', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'My Leave Requests',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   ...leaveRequests.map(
                     (r) => Card(
                       child: ListTile(
                         dense: true,
-                        title: Text('${r['leave_type_name']} (${r['from_date']} → ${r['to_date']})'),
+                        title: Text(
+                          '${r['leave_type_name']} (${r['from_date']} → ${r['to_date']})',
+                        ),
                         subtitle: Text('${r['reason']}'),
                         trailing: Chip(label: Text('${r['status']}')),
                       ),

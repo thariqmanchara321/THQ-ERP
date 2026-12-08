@@ -381,6 +381,7 @@ class _UserEditorState extends State<_UserEditor> {
                 const SizedBox(height: 10),
               ],
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _role,
                 decoration: const InputDecoration(labelText: 'Role'),
                 items: widget.data.roles
@@ -413,6 +414,7 @@ class _UserEditorState extends State<_UserEditor> {
               const Divider(),
               if (!isOwner) ...[
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _accessLevel,
                   decoration: const InputDecoration(
                     labelText: 'Location Access Level',

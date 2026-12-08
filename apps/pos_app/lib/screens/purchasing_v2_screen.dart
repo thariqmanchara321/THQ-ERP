@@ -429,7 +429,9 @@ class _PurchasingV2ScreenState extends State<PurchasingV2Screen>
                             children: [
                               Text(
                                 '${cards[i].$2 ?? 0}',
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -849,6 +851,7 @@ class _PurchasingV2ScreenState extends State<PurchasingV2Screen>
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _ledgerSupplierId,
                 decoration: const InputDecoration(labelText: 'Supplier'),
                 items: _suppliers
@@ -1192,6 +1195,7 @@ class _PurchasingV2ScreenState extends State<PurchasingV2Screen>
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: priority,
                           decoration: const InputDecoration(
                             labelText: 'Priority',
@@ -1211,6 +1215,7 @@ class _PurchasingV2ScreenState extends State<PurchasingV2Screen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: supplierId,
                           decoration: const InputDecoration(
                             labelText: 'Preferred supplier (optional)',
@@ -2295,6 +2300,7 @@ class _PurchasingV2ScreenState extends State<PurchasingV2Screen>
                       const SizedBox(width: 8),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: method,
                           decoration: const InputDecoration(
                             labelText: 'Method',
@@ -2706,6 +2712,8 @@ class _PurchaseWorkflowDetail extends StatelessWidget {
           _summaryHeader(context),
           const SizedBox(height: 10),
           const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: [
               Tab(text: 'Overview'),
               Tab(text: 'Items'),

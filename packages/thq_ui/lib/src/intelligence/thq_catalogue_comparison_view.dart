@@ -33,10 +33,12 @@ class ThqCatalogueComparisonView extends StatefulWidget {
   });
 
   @override
-  State<ThqCatalogueComparisonView> createState() => _ThqCatalogueComparisonViewState();
+  State<ThqCatalogueComparisonView> createState() =>
+      _ThqCatalogueComparisonViewState();
 }
 
-class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView> {
+class _ThqCatalogueComparisonViewState
+    extends State<ThqCatalogueComparisonView> {
   late final CatalogueComparison _comparison;
 
   @override
@@ -54,7 +56,10 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
   void _selectAllNonConflicting() {
     setState(() {
       for (final f in _comparison.fields) {
-        if (!f.isProtected && !f.isConflict && f.externalValue != null && f.externalValue!.trim().isNotEmpty) {
+        if (!f.isProtected &&
+            !f.isConflict &&
+            f.externalValue != null &&
+            f.externalValue!.trim().isNotEmpty) {
           f.isAccepted = true;
         }
       }
@@ -64,7 +69,9 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
   void _selectAll() {
     setState(() {
       for (final f in _comparison.fields) {
-        if (!f.isProtected && f.externalValue != null && f.externalValue!.trim().isNotEmpty) {
+        if (!f.isProtected &&
+            f.externalValue != null &&
+            f.externalValue!.trim().isNotEmpty) {
           f.isAccepted = true;
         }
       }
@@ -125,7 +132,10 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
     );
   }
 
-  Widget _buildHeaderCard(BuildContext context, ExternalProductCandidate candidate) {
+  Widget _buildHeaderCard(
+    BuildContext context,
+    ExternalProductCandidate candidate,
+  ) {
     final theme = Theme.of(context);
     final isGs1 = candidate.isGs1Verified;
 
@@ -134,7 +144,9 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
         side: BorderSide(
-          color: isGs1 ? Colors.blue.withAlpha(120) : theme.dividerColor.withAlpha(80),
+          color: isGs1
+              ? Colors.blue.withAlpha(120)
+              : theme.dividerColor.withAlpha(80),
           width: isGs1 ? 1.5 : 1,
         ),
       ),
@@ -151,7 +163,8 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
                 width: 72,
                 height: 72,
                 color: theme.colorScheme.surfaceContainerHighest,
-                child: candidate.imageUrl != null && candidate.imageUrl!.isNotEmpty
+                child:
+                    candidate.imageUrl != null && candidate.imageUrl!.isNotEmpty
                     ? Image.network(
                         candidate.imageUrl!,
                         fit: BoxFit.cover,
@@ -175,43 +188,69 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       // Source Provider Badge
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
-                          color: isGs1 ? Colors.blue.shade700 : theme.colorScheme.primaryContainer,
-                          borderRadius: BorderRadius.circular(ThqTokens.radiusPill),
+                          color: isGs1
+                              ? Colors.blue.shade700
+                              : theme.colorScheme.primaryContainer,
+                          borderRadius: BorderRadius.circular(
+                            ThqTokens.radiusPill,
+                          ),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
-                              isGs1 ? Icons.verified : Icons.cloud_done_outlined,
+                              isGs1
+                                  ? Icons.verified
+                                  : Icons.cloud_done_outlined,
                               size: 13,
-                              color: isGs1 ? Colors.white : theme.colorScheme.onPrimaryContainer,
+                              color: isGs1
+                                  ? Colors.white
+                                  : theme.colorScheme.onPrimaryContainer,
                             ),
                             const SizedBox(width: 4),
-                            Text(
-                              candidate.sourceName,
-                              style: theme.textTheme.labelSmall?.copyWith(
-                                color: isGs1 ? Colors.white : theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.bold,
+                            Flexible(
+                              child: Text(
+                                candidate.sourceName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: isGs1
+                                      ? Colors.white
+                                      : theme.colorScheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
 
                       // Match Confidence Pill
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.green.withAlpha(30),
-                          borderRadius: BorderRadius.circular(ThqTokens.radiusPill),
-                          border: Border.all(color: Colors.green.withAlpha(100)),
+                          borderRadius: BorderRadius.circular(
+                            ThqTokens.radiusPill,
+                          ),
+                          border: Border.all(
+                            color: Colors.green.withAlpha(100),
+                          ),
                         ),
                         child: Text(
                           '${(candidate.matchConfidence * 100).toInt()}% Match',
@@ -233,26 +272,40 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
                   ),
                   const SizedBox(height: 4),
 
-                  Row(
+                  Wrap(
+                    spacing: 10,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(Icons.qr_code_2, size: 15, color: theme.colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 4),
-                      Text(
-                        'GTIN / Barcode: ${candidate.barcode}',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontFamily: 'monospace',
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.qr_code_2,
+                            size: 15,
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              'GTIN / Barcode: ${candidate.barcode}',
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                fontFamily: 'monospace',
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                      if (candidate.brand != null && candidate.brand!.isNotEmpty) ...[
-                        const SizedBox(width: 12),
+                      if (candidate.brand != null &&
+                          candidate.brand!.isNotEmpty)
                         Text(
                           '•  Brand: ${candidate.brand}',
                           style: theme.textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w500,
                           ),
                         ),
-                      ],
                     ],
                   ),
                 ],
@@ -281,7 +334,11 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
             ),
             child: Row(
               children: [
-                Icon(Icons.warning_amber_rounded, size: 20, color: Colors.amber.shade900),
+                Icon(
+                  Icons.warning_amber_rounded,
+                  size: 20,
+                  color: Colors.amber.shade900,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -305,7 +362,11 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
             ),
             child: Row(
               children: [
-                Icon(Icons.check_circle_outline, size: 20, color: Colors.green.shade700),
+                Icon(
+                  Icons.check_circle_outline,
+                  size: 20,
+                  color: Colors.green.shade700,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
@@ -330,7 +391,11 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
           ),
           child: Row(
             children: [
-              Icon(Icons.lock_outline, size: 16, color: theme.colorScheme.onSurfaceVariant),
+              Icon(
+                Icons.lock_outline,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -402,49 +467,98 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
       clipBehavior: Clip.antiAlias,
       child: Column(
         children: [
-          // Header Row
-          Container(
-            color: theme.colorScheme.surfaceContainerHighest.withAlpha(120),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                const SizedBox(
-                  width: 140,
-                  child: Text('Catalogue Field', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text('Current THQ Value', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text('External Suggestion', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-                const SizedBox(width: 12),
-                const SizedBox(
-                  width: 80,
-                  child: Text('Accept', textAlign: TextAlign.center, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-              ],
-            ),
+          // Header Row (desktop >=600px) & Compact Stacked List (<600px)
+          LayoutBuilder(
+            builder: (context, tableConstraints) {
+              final compact = tableConstraints.maxWidth < 600;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (!compact) ...[
+                    Container(
+                      color: theme.colorScheme.surfaceContainerHighest
+                          .withAlpha(120),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 10,
+                      ),
+                      child: const Row(
+                        children: [
+                          SizedBox(
+                            width: 140,
+                            child: Text(
+                              'Catalogue Field',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Current THQ Value',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'External Suggestion',
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: 12),
+                          SizedBox(
+                            width: 80,
+                            child: Text(
+                              'Accept',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                  ],
+                  for (int i = 0; i < _comparison.fields.length; i++) ...[
+                    _buildFieldRow(
+                      context,
+                      _comparison.fields[i],
+                      compact: compact,
+                    ),
+                    if (i < _comparison.fields.length - 1)
+                      const Divider(height: 1),
+                  ],
+                ],
+              );
+            },
           ),
-          const Divider(height: 1),
-
-          // Field Rows
-          for (int i = 0; i < _comparison.fields.length; i++) ...[
-            _buildFieldRow(context, _comparison.fields[i]),
-            if (i < _comparison.fields.length - 1) const Divider(height: 1),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildFieldRow(BuildContext context, CatalogueComparisonField field) {
+  Widget _buildFieldRow(
+    BuildContext context,
+    CatalogueComparisonField field, {
+    bool compact = false,
+  }) {
     final theme = Theme.of(context);
     final isProtected = field.isProtected;
     final isConflict = field.isConflict;
-    final hasExternal = field.externalValue != null && field.externalValue!.trim().isNotEmpty;
+    final hasExternal =
+        field.externalValue != null && field.externalValue!.trim().isNotEmpty;
 
     Color rowColor = Colors.transparent;
     if (isConflict) {
@@ -453,120 +567,173 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
       rowColor = Colors.green.withAlpha(12);
     }
 
+    final fieldLabelCol = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          field.fieldLabel,
+          style: theme.textTheme.bodySmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        if (isConflict)
+          Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: Colors.amber.shade800,
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: const Text(
+              'CONFLICT',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          )
+        else if (isProtected)
+          Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(
+              color: Colors.blueGrey.shade700,
+              borderRadius: BorderRadius.circular(3),
+            ),
+            child: const Text(
+              'PROTECTED',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+      ],
+    );
+
+    final currentText = Text(
+      field.currentValue != null && field.currentValue!.trim().isNotEmpty
+          ? field.currentValue!
+          : '— (Empty)',
+      style: theme.textTheme.bodySmall?.copyWith(
+        color:
+            field.currentValue != null && field.currentValue!.trim().isNotEmpty
+            ? theme.colorScheme.onSurface
+            : theme.colorScheme.onSurfaceVariant.withAlpha(130),
+        fontStyle: field.currentValue == null
+            ? FontStyle.italic
+            : FontStyle.normal,
+      ),
+    );
+
+    final externalWidget = isProtected
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.lock,
+                size: 13,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  'Ledger Invariant',
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontStyle: FontStyle.italic,
+                  ),
+                ),
+              ),
+            ],
+          )
+        : Text(
+            hasExternal ? field.externalValue! : '—',
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: hasExternal
+                  ? theme.colorScheme.onSurface
+                  : theme.colorScheme.onSurfaceVariant,
+              fontWeight: isConflict ? FontWeight.w600 : FontWeight.normal,
+            ),
+          );
+
+    final actionWidget = isProtected
+        ? Tooltip(
+            message: 'Protected accounting invariant',
+            child: Icon(
+              Icons.lock_outline,
+              size: 18,
+              color: theme.colorScheme.onSurfaceVariant.withAlpha(120),
+            ),
+          )
+        : Checkbox(
+            value: field.isAccepted,
+            onChanged: hasExternal
+                ? (v) => _toggleField(field.fieldKey, v ?? false)
+                : null,
+            visualDensity: VisualDensity.compact,
+          );
+
+    if (compact) {
+      return Container(
+        color: rowColor,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(child: fieldLabelCol),
+                actionWidget,
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Current: ',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            currentText,
+            const SizedBox(height: 4),
+            Text(
+              'Suggestion: ',
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            externalWidget,
+          ],
+        ),
+      );
+    }
+
     return Container(
       color: rowColor,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Field Label & Conflict Badge
-          SizedBox(
-            width: 140,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  field.fieldLabel,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (isConflict)
-                  Container(
-                    margin: const EdgeInsets.only(top: 2),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: Colors.amber.shade800,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: const Text(
-                      'CONFLICT',
-                      style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                    ),
-                  )
-                else if (isProtected)
-                  Container(
-                    margin: const EdgeInsets.only(top: 2),
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                    decoration: BoxDecoration(
-                      color: Colors.blueGrey.shade700,
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                    child: const Text(
-                      'PROTECTED',
-                      style: TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
-                    ),
-                  ),
-              ],
-            ),
-          ),
+          SizedBox(width: 140, child: fieldLabelCol),
           const SizedBox(width: 12),
-
-          // Current Value
-          Expanded(
-            child: Text(
-              field.currentValue != null && field.currentValue!.trim().isNotEmpty
-                  ? field.currentValue!
-                  : '— (Empty)',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: field.currentValue != null && field.currentValue!.trim().isNotEmpty
-                    ? theme.colorScheme.onSurface
-                    : theme.colorScheme.onSurfaceVariant.withAlpha(130),
-                fontStyle: field.currentValue == null ? FontStyle.italic : FontStyle.normal,
-              ),
-            ),
-          ),
+          Expanded(child: currentText),
           const SizedBox(width: 12),
-
-          // External Suggestion
-          Expanded(
-            child: isProtected
-                ? Row(
-                    children: [
-                      Icon(Icons.lock, size: 13, color: theme.colorScheme.onSurfaceVariant),
-                      const SizedBox(width: 4),
-                      Text(
-                        'Ledger Invariant',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ],
-                  )
-                : Text(
-                    hasExternal ? field.externalValue! : '—',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: hasExternal ? theme.colorScheme.onSurface : theme.colorScheme.onSurfaceVariant,
-                      fontWeight: isConflict ? FontWeight.w600 : FontWeight.normal,
-                    ),
-                  ),
-          ),
+          Expanded(child: externalWidget),
           const SizedBox(width: 12),
-
-          // Accept Action Checkbox / Lock Icon
-          SizedBox(
-            width: 80,
-            child: Center(
-              child: isProtected
-                  ? Tooltip(
-                      message: 'Protected accounting invariant',
-                      child: Icon(Icons.lock_outline, size: 18, color: theme.colorScheme.onSurfaceVariant.withAlpha(120)),
-                    )
-                  : Checkbox(
-                      value: field.isAccepted,
-                      onChanged: hasExternal ? (v) => _toggleField(field.fieldKey, v ?? false) : null,
-                      visualDensity: VisualDensity.compact,
-                    ),
-            ),
-          ),
+          SizedBox(width: 80, child: Center(child: actionWidget)),
         ],
       ),
     );
   }
 
-  Widget _buildSpecCard(BuildContext context, ExternalProductCandidate candidate) {
+  Widget _buildSpecCard(
+    BuildContext context,
+    ExternalProductCandidate candidate,
+  ) {
     final theme = Theme.of(context);
 
     return Card(
@@ -582,12 +749,20 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
           children: [
             Row(
               children: [
-                Icon(Icons.list_alt, size: 16, color: theme.colorScheme.primary),
+                Icon(
+                  Icons.list_alt,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 6),
-                Text(
-                  'Additional Specifications Discovered',
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                Expanded(
+                  child: Text(
+                    'Additional Specifications Discovered',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
@@ -599,7 +774,8 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
               children: candidate.specifications.entries.map((entry) {
                 return Chip(
                   label: Text('${entry.key}: ${entry.value}'),
-                  backgroundColor: theme.colorScheme.surfaceContainerHighest.withAlpha(90),
+                  backgroundColor: theme.colorScheme.surfaceContainerHighest
+                      .withAlpha(90),
                   labelStyle: theme.textTheme.bodySmall?.copyWith(fontSize: 11),
                   visualDensity: VisualDensity.compact,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -643,14 +819,17 @@ class _ThqCatalogueComparisonViewState extends State<ThqCatalogueComparisonView>
         // Primary Approval Button
         Tooltip(
           message: !widget.canManage
-              ? (widget.permissionTooltip ?? 'Permission required: inventory.manage')
+              ? (widget.permissionTooltip ??
+                    'Permission required: inventory.manage')
               : '',
           child: ThqPrimaryButton(
             label: isExisting
                 ? 'Enrich Product ($acceptedCount Selected)'
                 : 'Create Product Draft ($acceptedCount Selected)',
             icon: Icons.auto_awesome,
-            onPressed: (widget.canManage && acceptedCount > 0) ? _applyChanges : null,
+            onPressed: (widget.canManage && acceptedCount > 0)
+                ? _applyChanges
+                : null,
           ),
         ),
       ],

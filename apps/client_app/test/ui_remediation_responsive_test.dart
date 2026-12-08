@@ -3,8 +3,11 @@ import 'package:client_app/features/audit_intelligence/audit_intelligence_servic
 import 'package:client_app/features/audit_intelligence/integrity_reconciliation_view.dart';
 import 'package:client_app/features/audit_intelligence/models/audit_integrity_models.dart';
 import 'package:client_app/models/client_session.dart';
+import 'package:client_app/screens/returns_register_screen.dart';
 import 'package:client_app/screens/transport_logistics_hub_screen.dart';
+import 'package:client_app/services/operations_intelligence_service.dart';
 import 'package:client_app/services/transport_trip_hub_service.dart';
+import 'package:client_app/widgets/intelligence/thq_business_dna_explorer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +16,7 @@ const _targetViewports = <Size>[
   Size(1440, 900),
   Size(1366, 768),
   Size(1024, 768),
+  Size(1024, 600), // short-height desktop check
   Size(834, 1194),
   Size(768, 1024),
   Size(430, 932),
@@ -45,6 +49,20 @@ ClientSession _testSession() => const ClientSession(
       description: '',
       category: 'Operations',
       sortOrder: 2,
+    ),
+    ClientModule(
+      key: 'returns',
+      name: 'Returns Register',
+      description: '',
+      category: 'Operations',
+      sortOrder: 3,
+    ),
+    ClientModule(
+      key: 'operations_intelligence',
+      name: 'Intelligence',
+      description: '',
+      category: 'Intelligence',
+      sortOrder: 4,
     ),
   ],
   roles: {'owner'},
@@ -195,7 +213,143 @@ class _FakeAuditService extends AuditIntelligenceService {
   }
 }
 
+class _FakeDnaOiService extends OperationsIntelligenceService {
+  @override
+  Future<Map<String, dynamic>> dnaDetectiveList({
+    required String tenantId,
+    String? locationId,
+    String status = 'open',
+    int limit = 100,
+  }) async {
+    return {
+      'issues': [
+        {
+          'id': 'issue-1',
+          'title': 'Duplicate HSN Mapping Detected on Aggregate SKU',
+          'severity': 'warning',
+          'issue_code': 'DNA_HSN_DUP',
+          'description': 'Two SKUs share conflicting GST tax slab metadata.',
+        },
+      ],
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> dnaEntityProfile({
+    required String tenantId,
+    required String entityType,
+    required String entityId,
+    String? locationId,
+  }) async {
+    return {
+      'title': 'Butterfly Portal Customer #1',
+      'metrics': {'Revenue': '₹1,45,000', 'Receivable': '₹12,000'},
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> dnaRelationshipGraph({
+    required String tenantId,
+    required String entityType,
+    required String entityId,
+    String? locationId,
+    int depth = 2,
+  }) async {
+    return {
+      'nodes': [
+        {
+          'entity_type': 'customer',
+          'entity_id': 'c1',
+          'label': 'Acme Builders Pvt Ltd',
+        },
+        {'entity_type': 'sale', 'entity_id': 's1', 'label': 'INV-2026-0042'},
+      ],
+      'edges': [
+        {'from': 'c1', 'to': 's1'},
+      ],
+    };
+  }
+
+  @override
+  Future<Map<String, dynamic>> dnaTransactionLineage({
+    required String tenantId,
+    required String entityType,
+    required String entityId,
+    String? locationId,
+  }) async {
+    return {
+      'timeline': [
+        {
+          'relation_type': 'INVOICED',
+          'entity_ref': 'INV-2026-0042',
+          'doc_date': '2026-12-01',
+          'amount': 24500,
+        },
+      ],
+    };
+  }
+}
+
+Future<void> _pumpWithOverflowCapture(
+  WidgetTester tester,
+  Size size,
+  Widget child,
+) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+
+  final errors = <FlutterErrorDetails>[];
+  final prevOnError = FlutterError.onError;
+  FlutterError.onError = (details) {
+    errors.add(details);
+  };
+  try {
+    await tester.pumpWidget(child);
+    await tester.pumpAndSettle();
+    expect(
+      tester.takeException(),
+      isNull,
+      reason: 'Uncaught exception on $size',
+    );
+    expect(
+      errors,
+      isEmpty,
+      reason:
+          'FlutterError on $size: ${errors.map((e) => e.exceptionAsString()).join('\n')}',
+    );
+  } finally {
+    FlutterError.onError = prevOnError;
+  }
+}
+
 void main() {
+  testWidgets(
+    'ReturnsRegisterScreen dropdown and metrics render with zero overflow across all viewports',
+    (tester) async {
+      final session = _testSession();
+
+      for (final size in _targetViewports) {
+        await _pumpWithOverflowCapture(
+          tester,
+          size,
+          MaterialApp(home: ReturnsRegisterScreen(session: session)),
+        );
+        expect(find.text('Returns Register'), findsOneWidget);
+        expect(find.text('All Returns'), findsOneWidget);
+        expect(find.text('Purchase Returns'), findsOneWidget);
+      }
+
+      // Open the Type dropdown and select "Purchase Returns" at tight desktop/mobile widths
+      await tester.tap(find.text('All Returns'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Purchase Returns').last);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'TransportLogisticsHubScreen keeps trips visible and dialog responsive across all 9 viewports',
     (tester) async {
@@ -203,12 +357,9 @@ void main() {
       final service = _FakeTripHubService();
 
       for (final size in _targetViewports) {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-
-        await tester.pumpWidget(
+        await _pumpWithOverflowCapture(
+          tester,
+          size,
           MaterialApp(
             home: TransportLogisticsHubScreen(
               session: session,
@@ -216,9 +367,6 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-
-        expect(tester.takeException(), isNull, reason: 'No error on $size');
         expect(find.text('TRP-2026-001'), findsOneWidget);
         expect(find.text('Visible trips'), findsOneWidget);
       }
@@ -232,7 +380,7 @@ void main() {
   );
 
   testWidgets(
-    'Audit Center & IntegrityReconciliationView wrap category chips cleanly across all 9 viewports',
+    'Audit Center & IntegrityReconciliationView wrap category chips cleanly across all viewports',
     (tester) async {
       final session = _testSession();
       final auditService = _FakeAuditService();
@@ -240,12 +388,9 @@ void main() {
       final to = DateTime(2026, 12, 1);
 
       for (final size in _targetViewports) {
-        tester.view.physicalSize = size;
-        tester.view.devicePixelRatio = 1.0;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-
-        await tester.pumpWidget(
+        await _pumpWithOverflowCapture(
+          tester,
+          size,
           MaterialApp(
             home: Scaffold(
               body: IntegrityReconciliationView(
@@ -258,12 +403,11 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-
-        expect(tester.takeException(), isNull, reason: 'Integrity ok at $size');
         expect(find.byType(ChoiceChip), findsWidgets);
 
-        await tester.pumpWidget(
+        await _pumpWithOverflowCapture(
+          tester,
+          size,
           MaterialApp(
             home: Scaffold(
               body: AuditIntelligenceScreen(
@@ -273,13 +417,40 @@ void main() {
             ),
           ),
         );
-        await tester.pumpAndSettle();
-        expect(
-          tester.takeException(),
-          isNull,
-          reason: 'Audit screen ok at $size',
-        );
       }
+    },
+  );
+
+  testWidgets(
+    'ThqBusinessDnaExplorer renders entity DNA & Data Detective cleanly across all viewports',
+    (tester) async {
+      final session = _testSession();
+      final dnaService = _FakeDnaOiService();
+
+      for (final size in _targetViewports) {
+        await _pumpWithOverflowCapture(
+          tester,
+          size,
+          MaterialApp(
+            home: Scaffold(
+              body: ThqBusinessDnaExplorer(
+                session: session,
+                service: dnaService,
+                initialEntityType: 'customer',
+                initialEntityId: 'c1',
+                initialEntityTitle: 'Acme Builders Pvt Ltd',
+              ),
+            ),
+          ),
+        );
+        expect(find.textContaining('Acme Builders'), findsWidgets);
+      }
+
+      // Switch to Data Quality Detective view at 360x800
+      await tester.tap(find.text('Data Quality Detective'));
+      await tester.pumpAndSettle();
+      expect(find.text('Create Task'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 }

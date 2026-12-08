@@ -420,6 +420,7 @@ class _WorkshopScreenState extends State<WorkshopScreen>
                 SizedBox(
                   width: 190,
                   child: DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _status,
                     decoration: const InputDecoration(
                       labelText: 'Status',

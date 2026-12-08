@@ -1282,6 +1282,7 @@ class _MobileCustomerPaymentPageState extends State<MobileCustomerPaymentPage> {
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _method,
               decoration: const InputDecoration(
                 labelText: 'Payment method',

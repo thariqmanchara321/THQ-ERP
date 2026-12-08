@@ -255,6 +255,7 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: status,
                     decoration: const InputDecoration(
                       labelText: 'Status',
@@ -280,6 +281,7 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: code,
                     decoration: const InputDecoration(
                       labelText: 'Resolution / action',
@@ -417,6 +419,7 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: type,
                   decoration: const InputDecoration(
                     labelText: 'Proof type',
@@ -681,24 +684,34 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
             children: [
               const Text('Show'),
               const SizedBox(width: 10),
-              DropdownButton<String>(
-                value: _exceptionFilter,
-                items: const [
-                  DropdownMenuItem(value: 'active', child: Text('Active')),
-                  DropdownMenuItem(value: 'all', child: Text('All')),
-                  DropdownMenuItem(value: 'open', child: Text('Open')),
-                  DropdownMenuItem(
-                    value: 'investigating',
-                    child: Text('Investigating'),
-                  ),
-                  DropdownMenuItem(value: 'resolved', child: Text('Resolved')),
-                  DropdownMenuItem(value: 'waived', child: Text('Waived')),
-                ],
-                onChanged: (value) {
-                  if (value != null) {
-                    setState(() => _exceptionFilter = value);
-                  }
-                },
+              SizedBox(
+                width: 145,
+                child: DropdownButton<String>(
+                  isExpanded: true,
+                  value: _exceptionFilter,
+                  items: const [
+                    DropdownMenuItem(value: 'active', child: Text('Active')),
+                    DropdownMenuItem(value: 'all', child: Text('All')),
+                    DropdownMenuItem(value: 'open', child: Text('Open')),
+                    DropdownMenuItem(
+                      value: 'investigating',
+                      child: Text(
+                        'Investigating',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    DropdownMenuItem(
+                      value: 'resolved',
+                      child: Text('Resolved'),
+                    ),
+                    DropdownMenuItem(value: 'waived', child: Text('Waived')),
+                  ],
+                  onChanged: (value) {
+                    if (value != null) {
+                      setState(() => _exceptionFilter = value);
+                    }
+                  },
+                ),
               ),
               const Spacer(),
               Text('${rows.length} item(s)'),
@@ -825,6 +838,7 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
             children: [
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _evidenceTripId,
                   decoration: const InputDecoration(
                     labelText: 'Trip',
@@ -976,6 +990,8 @@ class _LogisticsOperationsScreenState extends State<LogisticsOperationsScreen>
                   const SizedBox(height: 8),
                   TabBar(
                     controller: _tabs,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
                     tabs: const [
                       Tab(icon: Icon(Icons.schedule), text: 'Overdue'),
                       Tab(

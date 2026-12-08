@@ -173,7 +173,7 @@ class ThqStickyActionBar extends StatelessWidget {
                   else
                     const Spacer(),
                   const SizedBox(width: ThqTokens.space12),
-                  actions,
+                  Flexible(fit: FlexFit.loose, child: actions),
                 ],
               );
             },

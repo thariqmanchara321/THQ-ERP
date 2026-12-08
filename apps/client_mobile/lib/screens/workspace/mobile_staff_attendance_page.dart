@@ -73,23 +73,33 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
             children: [
               TextField(
                 controller: amountCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: 'Payment Amount *',
                   prefixText: '${widget.session.currency} ',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: method,
                 decoration: InputDecoration(
                   labelText: 'Payment Mode',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 items: const [
                   DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                  DropdownMenuItem(value: 'bank_transfer', child: Text('Bank Transfer')),
+                  DropdownMenuItem(
+                    value: 'bank_transfer',
+                    child: Text('Bank Transfer'),
+                  ),
                   DropdownMenuItem(value: 'upi', child: Text('UPI')),
                 ],
                 onChanged: (v) {
@@ -102,18 +112,27 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                 decoration: InputDecoration(
                   labelText: 'Notes / Purpose',
                   hintText: 'Advance, wage settlement, etc.',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () {
                 final amt = double.tryParse(amountCtrl.text.trim()) ?? 0;
                 if (amt <= 0) {
-                  ThqNotify.error(context, 'Validation', message: 'Enter a valid amount.');
+                  ThqNotify.error(
+                    context,
+                    'Validation',
+                    message: 'Enter a valid amount.',
+                  );
                   return;
                 }
                 Navigator.pop(ctx, true);
@@ -138,11 +157,16 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
             'amount': amt,
             'payment_method': method,
             'notes': noteCtrl.text.trim(),
-            'payment_date': '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}',
+            'payment_date':
+                '${DateTime.now().year}-${DateTime.now().month.toString().padLeft(2, '0')}-${DateTime.now().day.toString().padLeft(2, '0')}',
           },
         );
         if (!mounted) return;
-        ThqNotify.success(context, 'Payment Recorded', message: 'Staff payment recorded.');
+        ThqNotify.success(
+          context,
+          'Payment Recorded',
+          message: 'Staff payment recorded.',
+        );
         _refresh();
       } catch (e) {
         if (!mounted) return;
@@ -167,7 +191,10 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
           controller: _tabController,
           tabs: const [
             Tab(icon: Icon(Icons.badge_outlined), text: 'Staff Directory'),
-            Tab(icon: Icon(Icons.how_to_reg_outlined), text: 'Daily Attendance'),
+            Tab(
+              icon: Icon(Icons.how_to_reg_outlined),
+              text: 'Daily Attendance',
+            ),
           ],
         ),
       ),
@@ -184,18 +211,31 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline_rounded, size: 40, color: Theme.of(context).colorScheme.error),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 40,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     const SizedBox(height: 10),
-                    Text('Failed to load staff: ${snapshot.error}', textAlign: TextAlign.center),
+                    Text(
+                      'Failed to load staff: ${snapshot.error}',
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 12),
-                    FilledButton(onPressed: _refresh, child: const Text('Try Again')),
+                    FilledButton(
+                      onPressed: _refresh,
+                      child: const Text('Try Again'),
+                    ),
                   ],
                 ),
               ),
             );
           }
 
-          final rawStaff = (snapshot.data?['staff'] as List? ?? const []).whereType<Map>().map((r) => Map<String, dynamic>.from(r)).toList();
+          final rawStaff = (snapshot.data?['staff'] as List? ?? const [])
+              .whereType<Map>()
+              .map((r) => Map<String, dynamic>.from(r))
+              .toList();
 
           return TabBarView(
             controller: _tabController,
@@ -214,9 +254,13 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
     final filtered = staffList.where((s) {
       if (query.isEmpty) return true;
       final name = (s['name'] ?? '').toString().toLowerCase();
-      final role = (s['designation'] ?? s['role'] ?? '').toString().toLowerCase();
+      final role = (s['designation'] ?? s['role'] ?? '')
+          .toString()
+          .toLowerCase();
       final phone = (s['phone'] ?? '').toString().toLowerCase();
-      return name.contains(query) || role.contains(query) || phone.contains(query);
+      return name.contains(query) ||
+          role.contains(query) ||
+          phone.contains(query);
     }).toList();
 
     return Column(
@@ -228,8 +272,13 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
             decoration: InputDecoration(
               hintText: 'Search staff by name, role or phone...',
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -240,11 +289,13 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
               : ListView.separated(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
                   itemCount: filtered.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, i) {
                     final item = filtered[i];
                     final name = item['name'] ?? 'Staff Member';
-                    final role = item['designation'] ?? item['role'] ?? 'Worker';
+                    final role =
+                        item['designation'] ?? item['role'] ?? 'Worker';
                     final phone = item['phone'] ?? '';
                     final advance = item['advance_balance'] ?? 0;
                     final currency = widget.session.currency;
@@ -253,7 +304,11 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                        side: BorderSide(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
@@ -261,12 +316,16 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                           children: [
                             CircleAvatar(
                               radius: 20,
-                              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                              backgroundColor: Theme.of(
+                                context,
+                              ).colorScheme.primaryContainer,
                               child: Text(
                                 name.isNotEmpty ? name[0].toUpperCase() : 'S',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onPrimaryContainer,
                                 ),
                               ),
                             ),
@@ -275,19 +334,33 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                                  Text(
+                                    name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 14,
+                                    ),
+                                  ),
                                   const SizedBox(height: 2),
                                   Text(
                                     '$role${phone.isNotEmpty ? " • $phone" : ""}',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
                                         ),
                                   ),
                                   if ((advance as num) > 0) ...[
                                     const SizedBox(height: 4),
                                     Text(
                                       'Advance: $currency ${(advance).toStringAsFixed(2)}',
-                                      style: TextStyle(fontSize: 11, color: Theme.of(context).colorScheme.error),
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.error,
+                                      ),
                                     ),
                                   ],
                                 ],
@@ -299,7 +372,9 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                               label: const Text('Pay'),
                               style: FilledButton.styleFrom(
                                 visualDensity: VisualDensity.compact,
-                                padding: const EdgeInsets.symmetric(horizontal: 10),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                ),
                               ),
                             ),
                           ],
@@ -330,7 +405,10 @@ class _MobileStaffAttendancePageState extends State<MobileStaffAttendancePage>
                     Expanded(
                       child: Text(
                         'Kiosk-Only Attendance Policy Active',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],

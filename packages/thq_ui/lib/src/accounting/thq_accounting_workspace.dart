@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../components/thq_dialog.dart';
 import 'thq_accounting_models.dart';
 
 const thqAccountingSections = <String, String>{
@@ -243,7 +244,7 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
       }
     }
 
-    final accepted = await showDialog<bool>(
+    final accepted = await showThqDialog<bool>(
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, update) {
@@ -261,7 +262,11 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     ...values.map(
                       (x) => DropdownMenuItem(
                         value: x,
-                        child: Text(x.replaceAll('_', ' ')),
+                        child: Text(
+                          x.replaceAll('_', ' '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ],
@@ -270,8 +275,9 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               );
           return AlertDialog(
             title: const Text('Filter / Sort'),
-            content: SizedBox(
-              width: 480,
+            content: ThqResponsiveDialogFrame(
+              maxWidth: 480,
+              maxHeight: 620,
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -485,7 +491,7 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
   Widget _selector(String key, List<Map<String, dynamic>> items, String label) {
     final selected = _query.filters[key];
     return SizedBox(
-      width: 260,
+      width: (MediaQuery.sizeOf(context).width - 40).clamp(160.0, 260.0),
       child: DropdownButtonFormField<String>(
         key: ValueKey('$key:${selected ?? ''}:$label'),
         initialValue: items.any((x) => x['id'] == selected) ? selected : '',
@@ -1020,19 +1026,21 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
       child: Text(
         label,
         textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: fg,
-        ),
+        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: fg),
       ),
     );
   }
 
   Widget _journalExpandedDetails(Map<String, dynamic> r, ColorScheme colors) {
     final lines = accountingMaps(r['lines']);
-    final num totalDebit = lines.fold(0, (sum, l) => sum + (l['debit'] as num? ?? 0));
-    final num totalCredit = lines.fold(0, (sum, l) => sum + (l['credit'] as num? ?? 0));
+    final num totalDebit = lines.fold(
+      0,
+      (sum, l) => sum + (l['debit'] as num? ?? 0),
+    );
+    final num totalCredit = lines.fold(
+      0,
+      (sum, l) => sum + (l['credit'] as num? ?? 0),
+    );
     final bool balanced = (totalDebit - totalCredit).abs() <= 0.005;
 
     return Container(
@@ -1054,119 +1062,284 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
             ),
             child: const Row(
               children: [
-                Expanded(flex: 5, child: Text('Account', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
-                SizedBox(width: 90, child: Text('Debit', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
-                SizedBox(width: 90, child: Text('Credit', textAlign: TextAlign.right, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600))),
-                Expanded(flex: 4, child: Padding(padding: EdgeInsets.only(left: 12), child: Text('Narration', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)))),
-              ],
-            ),
-          ),
-          const SizedBox(height: 2),
-          ...lines.map((l) {
-            final code = l['account_code']?.toString() ?? '';
-            final name = l['account_name']?.toString() ?? '';
-            final label = code.isNotEmpty ? '$code · $name' : name;
-            final narration = (l['description'] ?? r['description'] ?? '—').toString();
-            return InkWell(
-              onTap: l['account_id'] != null
-                  ? () => _section(
-                        'general_ledger',
-                        filters: {'account_id': l['account_id'].toString()},
-                        drill: true,
-                      )
-                  : null,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Row(
-                  children: [
-                    Expanded(
-                      flex: 5,
-                      child: Text(
-                        label,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          color: l['account_id'] != null ? colors.primary : colors.onSurface,
-                          decoration: l['account_id'] != null ? TextDecoration.underline : null,
-                        ),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 90,
-                      child: Text(
-                        _money(l['debit']),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 11.5),
-                      ),
-                    ),
-                    SizedBox(
-                      width: 90,
-                      child: Text(
-                        _money(l['credit']),
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontSize: 11.5),
-                      ),
-                    ),
-                    Expanded(
-                      flex: 4,
-                      child: Padding(
-                        padding: const EdgeInsets.only(left: 12),
-                        child: Text(
-                          narration,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }),
-          const Divider(height: 12),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 6),
-            child: Row(
-              children: [
-                const Expanded(
+                Expanded(
                   flex: 5,
                   child: Text(
-                    'Total',
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
+                    'Account',
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
                 SizedBox(
                   width: 90,
                   child: Text(
-                    _money(totalDebit),
+                    'Debit',
                     textAlign: TextAlign.right,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
                 SizedBox(
                   width: 90,
                   child: Text(
-                    _money(totalCredit),
+                    'Credit',
                     textAlign: TextAlign.right,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11.5),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
                   ),
                 ),
                 Expanded(
                   flex: 4,
                   child: Padding(
-                    padding: const EdgeInsets.only(left: 12),
+                    padding: EdgeInsets.only(left: 12),
                     child: Text(
-                      balanced ? 'Balanced ✓ (DR = CR)' : '⚠️ Unbalanced (Diff: ${_money(totalDebit - totalCredit)})',
+                      'Narration',
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: balanced ? colors.primary : colors.error,
                       ),
                     ),
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 2),
+          LayoutBuilder(
+            builder: (context, detailConstraints) {
+              final narrowDetails = detailConstraints.maxWidth < 560;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ...lines.map((l) {
+                    final code = l['account_code']?.toString() ?? '';
+                    final name = l['account_name']?.toString() ?? '';
+                    final label = code.isNotEmpty ? '$code · $name' : name;
+                    final narration =
+                        (l['description'] ?? r['description'] ?? '—')
+                            .toString();
+                    final onTapLine = l['account_id'] != null
+                        ? () => _section(
+                            'general_ledger',
+                            filters: {'account_id': l['account_id'].toString()},
+                            drill: true,
+                          )
+                        : null;
+                    if (narrowDetails) {
+                      return InkWell(
+                        onTap: onTapLine,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 5,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w600,
+                                  color: l['account_id'] != null
+                                      ? colors.primary
+                                      : colors.onSurface,
+                                  decoration: l['account_id'] != null
+                                      ? TextDecoration.underline
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 2,
+                                children: [
+                                  Text(
+                                    'DR ${_money(l['debit'])}',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  Text(
+                                    'CR ${_money(l['credit'])}',
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                  if (narration != '—')
+                                    Text(
+                                      narration,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    return InkWell(
+                      onTap: onTapLine,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              flex: 5,
+                              child: Text(
+                                label,
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  color: l['account_id'] != null
+                                      ? colors.primary
+                                      : colors.onSurface,
+                                  decoration: l['account_id'] != null
+                                      ? TextDecoration.underline
+                                      : null,
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 90,
+                              child: Text(
+                                _money(l['debit']),
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(fontSize: 11.5),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 90,
+                              child: Text(
+                                _money(l['credit']),
+                                textAlign: TextAlign.right,
+                                style: const TextStyle(fontSize: 11.5),
+                              ),
+                            ),
+                            Expanded(
+                              flex: 4,
+                              child: Padding(
+                                padding: const EdgeInsets.only(left: 12),
+                                child: Text(
+                                  narration,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  const Divider(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    child: narrowDetails
+                        ? Wrap(
+                            spacing: 10,
+                            runSpacing: 4,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              const Text(
+                                'Total',
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              Text(
+                                'DR ${_money(totalDebit)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              Text(
+                                'CR ${_money(totalCredit)}',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                              Text(
+                                balanced
+                                    ? 'Balanced ✓ (DR = CR)'
+                                    : '⚠️ Unbalanced (Diff: ${_money(totalDebit - totalCredit)})',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  color: balanced
+                                      ? colors.primary
+                                      : colors.error,
+                                ),
+                              ),
+                            ],
+                          )
+                        : Row(
+                            children: [
+                              const Expanded(
+                                flex: 5,
+                                child: Text(
+                                  'Total',
+                                  style: TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 90,
+                                child: Text(
+                                  _money(totalDebit),
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(
+                                width: 90,
+                                child: Text(
+                                  _money(totalCredit),
+                                  textAlign: TextAlign.right,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 11.5,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 4,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(left: 12),
+                                  child: Text(
+                                    balanced
+                                        ? 'Balanced ✓ (DR = CR)'
+                                        : '⚠️ Unbalanced (Diff: ${_money(totalDebit - totalCredit)})',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: balanced
+                                          ? colors.primary
+                                          : colors.error,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 6),
           Wrap(
@@ -1177,19 +1350,30 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               if (r['created_at'] != null)
                 Text(
                   'Posted: ${r['created_at']}',
-                  style: TextStyle(fontSize: 10.5, color: colors.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               if (r['location'] != null && r['location'].toString().isNotEmpty)
                 Text(
                   'Store: ${r['location']}',
-                  style: TextStyle(fontSize: 10.5, color: colors.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               if (r['document_id'] != null)
                 TextButton.icon(
                   onPressed: () => _openOriginal(r),
                   icon: const Icon(Icons.description_outlined, size: 14),
-                  label: const Text('Original document', style: TextStyle(fontSize: 11)),
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  label: const Text(
+                    'Original document',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               if (widget.openHistory != null)
                 TextButton.icon(
@@ -1199,14 +1383,21 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     } catch (e) {
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Could not load audit history: $e')),
+                          SnackBar(
+                            content: Text('Could not load audit history: $e'),
+                          ),
                         );
                       }
                     }
                   },
                   icon: const Icon(Icons.history, size: 14),
-                  label: const Text('Audit history', style: TextStyle(fontSize: 11)),
-                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  label: const Text(
+                    'Audit history',
+                    style: TextStyle(fontSize: 11),
+                  ),
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
               if (r['reversal_of'] != null)
                 TextButton(
@@ -1216,7 +1407,10 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     drill: true,
                     from: DateTime(1900),
                   ),
-                  child: Text('Reversal of ${r['reversal_of']}', style: const TextStyle(fontSize: 11)),
+                  child: Text(
+                    'Reversal of ${r['reversal_of']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
                 ),
               for (final rev in accountingMaps(r['reversals']))
                 TextButton(
@@ -1226,11 +1420,17 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     drill: true,
                     from: DateTime(1900),
                   ),
-                  child: Text('Reversed by ${rev['reference']}', style: const TextStyle(fontSize: 11)),
+                  child: Text(
+                    'Reversed by ${rev['reference']}',
+                    style: const TextStyle(fontSize: 11),
+                  ),
                 ),
               TextButton(
                 onPressed: () => _details(r),
-                child: const Text('All audit fields…', style: TextStyle(fontSize: 11)),
+                child: const Text(
+                  'All audit fields…',
+                  style: TextStyle(fontSize: 11),
+                ),
               ),
             ],
           ),
@@ -1253,10 +1453,17 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
           itemCount: rows.length,
           itemBuilder: (ctx, i) {
             final r = rows[i];
-            final jid = (r['journal_id'] ?? r['id'] ?? r['entry_number'] ?? i).toString();
+            final jid = (r['journal_id'] ?? r['id'] ?? r['entry_number'] ?? i)
+                .toString();
             final expanded = _expandedJournals.contains(jid);
-            final entryNumber = r['entry_number']?.toString() ?? r['reference']?.toString() ?? '—';
-            final sourceRef = r['source_reference']?.toString() ?? r['reference']?.toString() ?? '—';
+            final entryNumber =
+                r['entry_number']?.toString() ??
+                r['reference']?.toString() ??
+                '—';
+            final sourceRef =
+                r['source_reference']?.toString() ??
+                r['reference']?.toString() ??
+                '—';
             final type = (r['type'] ?? r['source_type'] ?? '').toString();
             final party = (r['party'] ?? '').toString();
             final debit = r['debit'] ?? r['amount'] ?? 0;
@@ -1267,7 +1474,9 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
-                side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
+                side: BorderSide(
+                  color: colors.outlineVariant.withValues(alpha: 0.6),
+                ),
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(8),
@@ -1287,7 +1496,18 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     children: [
                       Row(
                         children: [
-                          Text(entryNumber, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+                          Flexible(
+                            flex: 0,
+                            child: Text(
+                              entryNumber,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -1296,19 +1516,54 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                               style: const TextStyle(fontSize: 11.5),
                             ),
                           ),
-                          _journalStatusBadge(r),
+                          const SizedBox(width: 6),
+                          Flexible(flex: 0, child: _journalStatusBadge(r)),
                         ],
                       ),
                       const SizedBox(height: 6),
                       Row(
                         children: [
-                          Text(_day(r['date']), style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant)),
-                          const Spacer(),
-                          Text('DR ${_money(debit)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
-                          const SizedBox(width: 10),
-                          Text('CR ${_money(credit)}', style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)),
+                          Expanded(
+                            child: Text(
+                              _day(r['date']),
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
                           const SizedBox(width: 6),
-                          Icon(expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down, size: 18),
+                          Flexible(
+                            flex: 0,
+                            child: Text(
+                              'DR ${_money(debit)}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            flex: 0,
+                            child: Text(
+                              'CR ${_money(credit)}',
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Icon(
+                            expanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            size: 18,
+                          ),
                         ],
                       ),
                       if (expanded) _journalExpandedDetails(r, colors),
@@ -1323,8 +1578,18 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
 
       final headers = [
         {'key': 'date', 'label': 'Date', 'flex': 2, 'numeric': false},
-        {'key': 'entry_number', 'label': 'Journal No.', 'flex': 2, 'numeric': false},
-        {'key': 'reference', 'label': 'Source Reference', 'flex': 3, 'numeric': false},
+        {
+          'key': 'entry_number',
+          'label': 'Journal No.',
+          'flex': 2,
+          'numeric': false,
+        },
+        {
+          'key': 'reference',
+          'label': 'Source Reference',
+          'flex': 3,
+          'numeric': false,
+        },
         {'key': 'source_type', 'label': 'Type', 'flex': 2, 'numeric': false},
         {'key': 'debit', 'label': 'Debit', 'flex': 2, 'numeric': true},
         {'key': 'credit', 'label': 'Credit', 'flex': 2, 'numeric': true},
@@ -1351,7 +1616,9 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                       _change(
                         _query.copyWith(
                           sortKey: k,
-                          descending: _query.sortKey == k ? !_query.descending : false,
+                          descending: _query.sortKey == k
+                              ? !_query.descending
+                              : false,
                           offset: 0,
                         ),
                       );
@@ -1360,8 +1627,13 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                       message: 'Sort by ${h['label']}',
                       child: Text(
                         '${h['label']}${_query.sortKey == h['key'] ? (_query.descending ? ' ↓' : ' ↑') : ''}',
-                        textAlign: (h['numeric'] as bool) ? TextAlign.right : TextAlign.left,
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                        textAlign: (h['numeric'] as bool)
+                            ? TextAlign.right
+                            : TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -1381,18 +1653,36 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               itemCount: rows.length,
               itemBuilder: (ctx, i) {
                 final r = rows[i];
-                final jid = (r['journal_id'] ?? r['id'] ?? r['entry_number'] ?? i).toString();
+                final jid =
+                    (r['journal_id'] ?? r['id'] ?? r['entry_number'] ?? i)
+                        .toString();
                 final expanded = _expandedJournals.contains(jid);
-                final entryNumber = r['entry_number']?.toString() ?? r['reference']?.toString() ?? '—';
-                final sourceRef = r['source_reference']?.toString() ?? r['reference']?.toString() ?? '—';
-                final type = (r['type'] ?? (r['source_type'] ?? '').toString().replaceAll('_', ' ')).toString();
+                final entryNumber =
+                    r['entry_number']?.toString() ??
+                    r['reference']?.toString() ??
+                    '—';
+                final sourceRef =
+                    r['source_reference']?.toString() ??
+                    r['reference']?.toString() ??
+                    '—';
+                final type =
+                    (r['type'] ??
+                            (r['source_type'] ?? '').toString().replaceAll(
+                              '_',
+                              ' ',
+                            ))
+                        .toString();
                 final party = (r['party'] ?? '').toString();
                 final debit = r['debit'] ?? r['amount'] ?? 0;
                 final credit = r['credit'] ?? r['amount'] ?? 0;
 
                 return Container(
                   decoration: BoxDecoration(
-                    border: Border(bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5))),
+                    border: Border(
+                      bottom: BorderSide(
+                        color: colors.outlineVariant.withValues(alpha: 0.5),
+                      ),
+                    ),
                   ),
                   child: Column(
                     children: [
@@ -1407,20 +1697,54 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                           });
                         },
                         child: Container(
-                          height: 38,
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          constraints: const BoxConstraints(minHeight: 38),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
                           child: Row(
                             children: [
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_day(r['date']), style: const TextStyle(fontSize: 11.5)))),
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(entryNumber, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)))),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    _day(r['date']),
+                                    style: const TextStyle(fontSize: 11.5),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    entryNumber,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
                               Expanded(
                                 flex: 3,
                                 child: Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
                                   child: Tooltip(
-                                    message: party.isNotEmpty ? '$sourceRef · $party' : sourceRef,
+                                    message: party.isNotEmpty
+                                        ? '$sourceRef · $party'
+                                        : sourceRef,
                                     child: Text(
-                                      party.isNotEmpty ? '$sourceRef · $party' : sourceRef,
+                                      party.isNotEmpty
+                                          ? '$sourceRef · $party'
+                                          : sourceRef,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(fontSize: 11.5),
@@ -1428,14 +1752,70 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                                   ),
                                 ),
                               ),
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(type, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5)))),
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_money(debit), textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)))),
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Text(_money(credit), textAlign: TextAlign.right, style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600)))),
-                              Expanded(flex: 2, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Align(alignment: Alignment.centerLeft, child: _journalStatusBadge(r)))),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    type,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(fontSize: 11.5),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    _money(debit),
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Text(
+                                    _money(credit),
+                                    textAlign: TextAlign.right,
+                                    style: const TextStyle(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                flex: 2,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  child: Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: _journalStatusBadge(r),
+                                  ),
+                                ),
+                              ),
                               SizedBox(
                                 width: 28,
                                 child: Icon(
-                                  expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                                  expanded
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
                                   size: 18,
                                   color: colors.onSurfaceVariant,
                                 ),
@@ -1487,7 +1867,8 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
         0;
 
     final allSectionKeys = groups.keys.toList();
-    final allCollapsed = allSectionKeys.isNotEmpty &&
+    final allCollapsed =
+        allSectionKeys.isNotEmpty &&
         allSectionKeys.every((k) => _collapsedStatementSections.contains(k));
 
     void toggleAll() {
@@ -1513,13 +1894,22 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
           });
         },
         child: Container(
-          height: isSubgroup ? 32 : 36,
-          padding: EdgeInsets.only(left: isSubgroup ? 18 : 8, right: 12),
+          constraints: BoxConstraints(minHeight: isSubgroup ? 32 : 36),
+          padding: EdgeInsets.only(
+            left: isSubgroup ? 18 : 8,
+            right: 12,
+            top: 4,
+            bottom: 4,
+          ),
           decoration: BoxDecoration(
             color: isSubgroup
                 ? colors.surfaceContainerLow.withValues(alpha: 0.5)
                 : colors.surfaceContainerHighest.withValues(alpha: 0.5),
-            border: Border(bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.4))),
+            border: Border(
+              bottom: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.4),
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -1552,10 +1942,12 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
     }
 
     Widget accountRow(Map<String, dynamic> r, {double indent = 28}) {
-      final name = r['account_name']?.toString() ?? r['reference']?.toString() ?? '';
+      final name =
+          r['account_name']?.toString() ?? r['reference']?.toString() ?? '';
       final desc = r['description']?.toString() ?? '';
       final amt = (r['amount'] as num? ?? 0);
-      final hasAccount = r['account_id'] != null && _query.report != 'cash_flow';
+      final hasAccount =
+          r['account_id'] != null && _query.report != 'cash_flow';
 
       return InkWell(
         onTap: () => hasAccount
@@ -1567,10 +1959,14 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               )
             : _details(r),
         child: Container(
-          height: 32,
-          padding: EdgeInsets.only(left: indent, right: 12),
+          constraints: const BoxConstraints(minHeight: 32),
+          padding: EdgeInsets.only(left: indent, right: 12, top: 4, bottom: 4),
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.25))),
+            border: Border(
+              bottom: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.25),
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -1595,33 +1991,44 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                           desc,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 10.5, color: colors.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            color: colors.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
                   ],
                 ),
               ),
-              Text(
-                _money(amt),
-                style: const TextStyle(fontSize: 11.5),
-              ),
+              Text(_money(amt), style: const TextStyle(fontSize: 11.5)),
             ],
           ),
         ),
       );
     }
 
-    Widget subtotalRow(String title, num amount, {bool isPrimary = false, String? subtitle}) => Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+    Widget subtotalRow(
+      String title,
+      num amount, {
+      bool isPrimary = false,
+      String? subtitle,
+    }) => Container(
+      constraints: const BoxConstraints(minHeight: 38),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
       decoration: BoxDecoration(
         color: isPrimary
             ? colors.primaryContainer.withValues(alpha: 0.45)
             : colors.surfaceContainerHighest.withValues(alpha: 0.7),
         border: Border(
-          top: BorderSide(color: isPrimary ? colors.primary : colors.outlineVariant, width: isPrimary ? 1.5 : 1),
-          bottom: BorderSide(color: isPrimary ? colors.primary : colors.outlineVariant, width: isPrimary ? 1.5 : 1),
+          top: BorderSide(
+            color: isPrimary ? colors.primary : colors.outlineVariant,
+            width: isPrimary ? 1.5 : 1,
+          ),
+          bottom: BorderSide(
+            color: isPrimary ? colors.primary : colors.outlineVariant,
+            width: isPrimary ? 1.5 : 1,
+          ),
         ),
       ),
       child: Row(
@@ -1636,13 +2043,18 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                   style: TextStyle(
                     fontSize: isPrimary ? 13 : 12,
                     fontWeight: FontWeight.w800,
-                    color: isPrimary ? colors.onPrimaryContainer : colors.onSurface,
+                    color: isPrimary
+                        ? colors.onPrimaryContainer
+                        : colors.onSurface,
                   ),
                 ),
                 if (subtitle != null)
                   Text(
                     subtitle,
-                    style: TextStyle(fontSize: 10, color: colors.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
               ],
             ),
@@ -1670,15 +2082,28 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
         ),
         child: Row(
           children: [
-            Text(
-              thqAccountingSections[_query.report] ?? 'Financial Statement',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+            Expanded(
+              child: Text(
+                thqAccountingSections[_query.report] ?? 'Financial Statement',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 8),
             TextButton.icon(
               onPressed: toggleAll,
-              icon: Icon(allCollapsed ? Icons.unfold_more : Icons.unfold_less, size: 16),
-              label: Text(allCollapsed ? 'Expand all' : 'Collapse all', style: const TextStyle(fontSize: 11.5)),
+              icon: Icon(
+                allCollapsed ? Icons.unfold_more : Icons.unfold_less,
+                size: 16,
+              ),
+              label: Text(
+                allCollapsed ? 'Expand all' : 'Collapse all',
+                style: const TextStyle(fontSize: 11.5),
+              ),
               style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
             ),
           ],
@@ -1692,8 +2117,22 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
       final grossProfit = revenue - cogs;
       final expenses = groupTotal('Operating Expenses');
       final other = groups.entries
-          .where((e) => !['Revenue', 'Cost of Goods Sold', 'Operating Expenses'].contains(e.key))
-          .fold<num>(0, (s, e) => s + e.value.fold<num>(0, (s2, r) => s2 + (r['amount'] as num? ?? 0)));
+          .where(
+            (e) => ![
+              'Revenue',
+              'Cost of Goods Sold',
+              'Operating Expenses',
+            ].contains(e.key),
+          )
+          .fold<num>(
+            0,
+            (s, e) =>
+                s +
+                e.value.fold<num>(
+                  0,
+                  (s2, r) => s2 + (r['amount'] as num? ?? 0),
+                ),
+          );
       final netProfit = grossProfit - expenses + other;
 
       items.add(sectionHeader('Revenue', revenue));
@@ -1710,7 +2149,13 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
         }
       }
 
-      items.add(subtotalRow('Gross Profit', grossProfit, subtitle: 'Revenue − Cost of Goods Sold'));
+      items.add(
+        subtotalRow(
+          'Gross Profit',
+          grossProfit,
+          subtitle: 'Revenue − Cost of Goods Sold',
+        ),
+      );
 
       items.add(sectionHeader('Operating Expenses', expenses));
       if (!_collapsedStatementSections.contains('Operating Expenses')) {
@@ -1720,7 +2165,11 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
       }
 
       for (final e in groups.entries) {
-        if (!['Revenue', 'Cost of Goods Sold', 'Operating Expenses'].contains(e.key)) {
+        if (![
+          'Revenue',
+          'Cost of Goods Sold',
+          'Operating Expenses',
+        ].contains(e.key)) {
           final amt = groupTotal(e.key);
           items.add(sectionHeader(e.key, amt));
           if (!_collapsedStatementSections.contains(e.key)) {
@@ -1731,12 +2180,22 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
         }
       }
 
-      items.add(subtotalRow(netProfit >= 0 ? 'Net Profit' : 'Net Loss', netProfit, isPrimary: true));
-
+      items.add(
+        subtotalRow(
+          netProfit >= 0 ? 'Net Profit' : 'Net Loss',
+          netProfit,
+          isPrimary: true,
+        ),
+      );
     } else if (_query.report == 'balance_sheet') {
       final assets = groupTotal('Assets');
       final liabilities = groupTotal('Liabilities');
-      final equity = groups['Equity']?.fold<num>(0, (s, r) => s + (r['amount'] as num? ?? 0)) ?? groupTotal('Equity');
+      final equity =
+          groups['Equity']?.fold<num>(
+            0,
+            (s, r) => s + (r['amount'] as num? ?? 0),
+          ) ??
+          groupTotal('Equity');
       final totalLiabEquity = liabilities + equity;
       final diff = assets - totalLiabEquity;
       final balanced = diff.abs() <= 0.005;
@@ -1746,10 +2205,14 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
         final assetRows = groups['Assets'] ?? [];
         final subs = <String, List<Map<String, dynamic>>>{};
         for (final r in assetRows) {
-          subs.putIfAbsent(r['subgroup']?.toString() ?? 'Assets', () => []).add(r);
+          subs
+              .putIfAbsent(r['subgroup']?.toString() ?? 'Assets', () => [])
+              .add(r);
         }
         for (final sub in subs.entries) {
-          final subTotal = accountingMap(result.data['subgroup_totals'])['Assets:${sub.key}'] as num? ??
+          final subTotal =
+              accountingMap(result.data['subgroup_totals'])['Assets:${sub.key}']
+                  as num? ??
               sub.value.fold<num>(0, (n, r) => n + (r['amount'] as num? ?? 0));
           if (subs.length > 1) {
             items.add(sectionHeader(sub.key, subTotal, isSubgroup: true));
@@ -1803,7 +2266,9 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
           child: Row(
             children: [
               Icon(
-                balanced ? Icons.check_circle_outline : Icons.warning_amber_rounded,
+                balanced
+                    ? Icons.check_circle_outline
+                    : Icons.warning_amber_rounded,
                 size: 20,
                 color: balanced ? colors.primary : colors.error,
               ),
@@ -1826,7 +2291,10 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
                     if (!balanced)
                       Text(
                         'Total Assets ${_money(assets)} ≠ Total Liabilities & Equity ${_money(totalLiabEquity)}. Statement does not manufacture artificial balancing entries.',
-                        style: TextStyle(fontSize: 10.5, color: colors.onErrorContainer),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: colors.onErrorContainer,
+                        ),
                       ),
                   ],
                 ),
@@ -1835,7 +2303,6 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
           ),
         ),
       );
-
     } else {
       for (final e in groups.entries) {
         final total = groupTotal(e.key);
@@ -1848,15 +2315,13 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
       }
       final netMovement = groups.values.fold<num>(
         0,
-        (sum, list) => sum + list.fold<num>(0, (s, r) => s + (r['amount'] as num? ?? 0)),
+        (sum, list) =>
+            sum + list.fold<num>(0, (s, r) => s + (r['amount'] as num? ?? 0)),
       );
       items.add(subtotalRow('Net Cash Movement', netMovement, isPrimary: true));
     }
 
-    return ListView(
-      controller: _scroll,
-      children: items,
-    );
+    return ListView(controller: _scroll, children: items);
   }
 
   Widget _table(
@@ -1911,8 +2376,8 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
           ? 1
           : 2;
       Widget row(Map<String, dynamic> r, {bool header = false}) => Container(
-        height: header ? 34 : 40,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        constraints: BoxConstraints(minHeight: header ? 34 : 40),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(
           color: header
               ? Theme.of(ctx).colorScheme.surfaceContainerHighest
@@ -1989,7 +2454,7 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
     },
   );
   Future<void> _details(Map<String, dynamic> row) async {
-    await showDialog<void>(
+    await showThqDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(
@@ -1997,8 +2462,9 @@ class _ThqAccountingWorkspaceState extends State<ThqAccountingWorkspace> {
               row['account_name']?.toString() ??
               'Accounting details',
         ),
-        content: SizedBox(
-          width: 650,
+        content: ThqResponsiveDialogFrame(
+          maxWidth: 650,
+          maxHeight: 580,
           child: SingleChildScrollView(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

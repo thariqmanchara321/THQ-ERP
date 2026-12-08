@@ -12,7 +12,8 @@ import '../status/thq_status.dart';
 enum ThqWorkspacePreset {
   owner(
     name: 'Business Owner / Executive',
-    description: 'Comprehensive business oversight, analytics, approvals, and core operations.',
+    description:
+        'Comprehensive business oversight, analytics, approvals, and core operations.',
     icon: Icons.shield_outlined,
     defaultLanding: 'dashboard',
     density: 'compact',
@@ -30,7 +31,8 @@ enum ThqWorkspacePreset {
   ),
   cashier(
     name: 'Cashier / POS Operator',
-    description: 'Fast-paced billing, cash drawer management, shifts, and customer lookups.',
+    description:
+        'Fast-paced billing, cash drawer management, shifts, and customer lookups.',
     icon: Icons.point_of_sale_outlined,
     defaultLanding: 'pos',
     density: 'compact',
@@ -53,7 +55,8 @@ enum ThqWorkspacePreset {
   ),
   accountant(
     name: 'Accountant / Tax Auditor',
-    description: 'Ledgers, double-entry journals, GST compliance, statements, and reconciliations.',
+    description:
+        'Ledgers, double-entry journals, GST compliance, statements, and reconciliations.',
     icon: Icons.account_balance_outlined,
     defaultLanding: 'accounting',
     density: 'compact',
@@ -68,15 +71,12 @@ enum ThqWorkspacePreset {
       'reports',
       'loans',
     },
-    hidden: {
-      'pos',
-      'restaurant',
-      'workshop',
-    },
+    hidden: {'pos', 'restaurant', 'workshop'},
   ),
   yardOperator(
     name: 'Material Yard / Quarry Operator',
-    description: 'Weighbridge loads, outward/inward dispatches, vehicle fleets, and daily rate boards.',
+    description:
+        'Weighbridge loads, outward/inward dispatches, vehicle fleets, and daily rate boards.',
     icon: Icons.landscape_outlined,
     defaultLanding: 'aggregate_yard',
     density: 'compact',
@@ -88,17 +88,12 @@ enum ThqWorkspacePreset {
       'aggregate_direct_supply',
       'logistics_operations',
     },
-    hidden: {
-      'accounting',
-      'pos',
-      'restaurant',
-      'audit_center',
-      'loans',
-    },
+    hidden: {'accounting', 'pos', 'restaurant', 'audit_center', 'loans'},
   ),
   storekeeper(
     name: 'Storekeeper / Inventory Manager',
-    description: 'Stock inward, stock transfers, barcode tracking, batches, and reorder points.',
+    description:
+        'Stock inward, stock transfers, barcode tracking, batches, and reorder points.',
     icon: Icons.inventory_2_outlined,
     defaultLanding: 'inventory',
     density: 'compact',
@@ -110,13 +105,7 @@ enum ThqWorkspacePreset {
       'barcode',
       'tracking',
     },
-    hidden: {
-      'accounting',
-      'pos',
-      'restaurant',
-      'audit_center',
-      'loans',
-    },
+    hidden: {'accounting', 'pos', 'restaurant', 'audit_center', 'loans'},
   );
 
   final String name;
@@ -194,7 +183,8 @@ class ThqModuleIcons {
     'vehicle_logistics' => Icons.directions_boat_outlined,
     'transport_service' => Icons.commute_outlined,
     'stock_transfers' || 'swap_horiz' => Icons.swap_horiz_outlined,
-    'loans' || 'account_balance_wallet' => Icons.account_balance_wallet_outlined,
+    'loans' ||
+    'account_balance_wallet' => Icons.account_balance_wallet_outlined,
     'pricing' || 'sell' => Icons.sell_outlined,
     'barcode' || 'qr_code_scanner' => Icons.qr_code_scanner_outlined,
     'staff' || 'badge' => Icons.badge_outlined,
@@ -202,7 +192,8 @@ class ThqModuleIcons {
     'approvals' || 'approval' => Icons.approval_outlined,
     'notifications' => Icons.notifications_outlined,
     'settings' || 'tune' => Icons.tune_outlined,
-    'locations' || 'store_mall_directory' => Icons.store_mall_directory_outlined,
+    'locations' ||
+    'store_mall_directory' => Icons.store_mall_directory_outlined,
     'users' || 'manage_accounts' => Icons.manage_accounts_outlined,
     'backup' => Icons.backup_outlined,
     'logs' || 'bug_report' => Icons.bug_report_outlined,
@@ -210,7 +201,8 @@ class ThqModuleIcons {
     'invoice_templates' || 'description' => Icons.description_outlined,
     'restaurant' => Icons.restaurant_outlined,
     'workshop' || 'build' => Icons.build_outlined,
-    'operations_intelligence' || 'monitor_heart' => Icons.monitor_heart_outlined,
+    'operations_intelligence' ||
+    'monitor_heart' => Icons.monitor_heart_outlined,
     'support' => Icons.support_agent_outlined,
     'production' || 'factory' => Icons.factory_outlined,
     'warranty' => Icons.verified_user_outlined,
@@ -239,9 +231,9 @@ class ThqWorkspaceCustomizationController extends ChangeNotifier {
     required List<ThqNavigationNode> allNodes,
     required this.initialPreferences,
     List<ThqModuleDefinition> availableModules = const [],
-  })  : appScope = ThqAppScope.canonicalKey(appScope),
-        _allNodes = List.unmodifiable(allNodes),
-        _availableModules = List.unmodifiable(availableModules) {
+  }) : appScope = ThqAppScope.canonicalKey(appScope),
+       _allNodes = List.unmodifiable(allNodes),
+       _availableModules = List.unmodifiable(availableModules) {
     _preferences = initialPreferences.copyWith();
     _recomputeOrderedNodes();
   }
@@ -257,7 +249,8 @@ class ThqWorkspaceCustomizationController extends ChangeNotifier {
   bool get hasUnsavedChanges {
     return _preferences.appScope != initialPreferences.appScope ||
         _preferences.tableDensity != initialPreferences.tableDensity ||
-        _preferences.defaultLandingModule != initialPreferences.defaultLandingModule ||
+        _preferences.defaultLandingModule !=
+            initialPreferences.defaultLandingModule ||
         !_setEquals(_preferences.favorites, initialPreferences.favorites) ||
         !_setEquals(_preferences.hiddenNodes, initialPreferences.hiddenNodes) ||
         !_mapEquals(_preferences.sortOrder, initialPreferences.sortOrder);
@@ -311,25 +304,43 @@ class ThqWorkspaceCustomizationController extends ChangeNotifier {
     }
     // Heuristic categorization based on key
     final k = node.moduleKey ?? node.nodeKey;
-    if (k.contains('sale') || k.contains('pos') || k.contains('customer') || k == 'returns') {
+    if (k.contains('sale') ||
+        k.contains('pos') ||
+        k.contains('customer') ||
+        k == 'returns') {
       return 'Sales & POS';
     }
     if (k.contains('purchase') || k.contains('supplier')) {
       return 'Purchases';
     }
-    if (k.contains('inventory') || k.contains('stock') || k.contains('barcode')) {
+    if (k.contains('inventory') ||
+        k.contains('stock') ||
+        k.contains('barcode')) {
       return 'Inventory & Stock';
     }
-    if (k.contains('account') || k.contains('gst') || k.contains('expense') || k.contains('loan') || k.contains('payment')) {
+    if (k.contains('account') ||
+        k.contains('gst') ||
+        k.contains('expense') ||
+        k.contains('loan') ||
+        k.contains('payment')) {
       return 'Finance & Accounts';
     }
-    if (k.contains('aggregate') || k.contains('yard') || k.contains('logistics') || k.contains('transport')) {
+    if (k.contains('aggregate') ||
+        k.contains('yard') ||
+        k.contains('logistics') ||
+        k.contains('transport')) {
       return 'Material Yard & Fleet';
     }
-    if (k.contains('report') || k.contains('audit') || k.contains('intelligence')) {
+    if (k.contains('report') ||
+        k.contains('audit') ||
+        k.contains('intelligence')) {
       return 'Reports & Audit';
     }
-    if (k.contains('setting') || k.contains('location') || k.contains('user') || k.contains('backup') || k.contains('log')) {
+    if (k.contains('setting') ||
+        k.contains('location') ||
+        k.contains('user') ||
+        k.contains('backup') ||
+        k.contains('log')) {
       return 'Administration';
     }
     return 'General';
@@ -364,13 +375,19 @@ class ThqWorkspaceCustomizationController extends ChangeNotifier {
 
   void setTableDensity(String density) {
     if (_preferences.tableDensity == density) return;
-    _preferences = _preferences.copyWith(tableDensity: density, isDefault: false);
+    _preferences = _preferences.copyWith(
+      tableDensity: density,
+      isDefault: false,
+    );
     notifyListeners();
   }
 
   void setDefaultLandingModule(String? moduleKey) {
     if (_preferences.defaultLandingModule == moduleKey) return;
-    _preferences = _preferences.copyWith(defaultLandingModule: moduleKey, isDefault: false);
+    _preferences = _preferences.copyWith(
+      defaultLandingModule: moduleKey,
+      isDefault: false,
+    );
     notifyListeners();
   }
 
@@ -389,16 +406,26 @@ class ThqWorkspaceCustomizationController extends ChangeNotifier {
     if (actualOld == -1) return;
 
     _orderedNodes.removeAt(actualOld);
-    final targetNode = newIndex < currentList.length ? currentList[newIndex] : null;
-    final actualNew = targetNode != null ? _orderedNodes.indexOf(targetNode) : _orderedNodes.length;
-    _orderedNodes.insert(actualNew < 0 ? _orderedNodes.length : actualNew, item);
+    final targetNode = newIndex < currentList.length
+        ? currentList[newIndex]
+        : null;
+    final actualNew = targetNode != null
+        ? _orderedNodes.indexOf(targetNode)
+        : _orderedNodes.length;
+    _orderedNodes.insert(
+      actualNew < 0 ? _orderedNodes.length : actualNew,
+      item,
+    );
 
     // Update sort order map
     final newSortMap = Map<String, int>.from(_preferences.sortOrder);
     for (int i = 0; i < _orderedNodes.length; i++) {
       newSortMap[_orderedNodes[i].nodeKey] = (i + 1) * 10;
     }
-    _preferences = _preferences.copyWith(sortOrder: newSortMap, isDefault: false);
+    _preferences = _preferences.copyWith(
+      sortOrder: newSortMap,
+      isDefault: false,
+    );
     notifyListeners();
   }
 
@@ -506,10 +533,13 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                ThqStatusBadge(
-                  status: ThqStatus.neutral,
-                  label: scopeEnum.displayName,
-                  compact: true,
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: ThqStatusBadge(
+                    status: ThqStatus.neutral,
+                    label: scopeEnum.displayName,
+                    compact: true,
+                  ),
                 ),
               ],
             ),
@@ -529,15 +559,25 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                 Container(
                   width: double.infinity,
                   color: scheme.errorContainer,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
                   child: Row(
                     children: [
-                      Icon(Icons.error_outline, color: scheme.onErrorContainer, size: 18),
+                      Icon(
+                        Icons.error_outline,
+                        color: scheme.onErrorContainer,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           controller.errorMessage!,
-                          style: TextStyle(color: scheme.onErrorContainer, fontSize: 12),
+                          style: TextStyle(
+                            color: scheme.onErrorContainer,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
                     ],
@@ -558,9 +598,7 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
               _buildStatsBar(context, scheme),
 
               // Reorderable / Filtered Node List
-              Expanded(
-                child: _buildNodesList(context, scheme),
-              ),
+              Expanded(child: _buildNodesList(context, scheme)),
 
               const Divider(height: 1),
 
@@ -575,25 +613,27 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
   Widget _buildTopControls(BuildContext context, ColorScheme scheme) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       color: scheme.surfaceContainerLowest,
       child: Wrap(
-        spacing: 12,
-        runSpacing: 8,
+        spacing: 10,
+        runSpacing: 6,
         crossAxisAlignment: WrapCrossAlignment.center,
         alignment: WrapAlignment.spaceBetween,
         children: [
           // Table Density Selector
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 'Table Density:',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
               ),
-              const SizedBox(width: 8),
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(
@@ -613,7 +653,8 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                   ),
                 ],
                 selected: {controller.preferences.tableDensity},
-                onSelectionChanged: (val) => controller.setTableDensity(val.first),
+                onSelectionChanged: (val) =>
+                    controller.setTableDensity(val.first),
                 style: const ButtonStyle(
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -628,15 +669,18 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
             children: [
               Text(
                 'Role Preset:',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
               ),
               const SizedBox(width: 8),
               PopupMenuButton<ThqWorkspacePreset>(
                 tooltip: 'Apply role preset',
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 5,
+                  ),
                   decoration: BoxDecoration(
                     border: Border.all(color: scheme.outlineVariant),
                     borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
@@ -649,7 +693,10 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                       const SizedBox(width: 6),
                       const Text(
                         'Choose Preset',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(width: 4),
                       const Icon(Icons.arrow_drop_down, size: 18),
@@ -667,8 +714,14 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                       dense: true,
                       contentPadding: EdgeInsets.zero,
                       leading: Icon(p.icon, size: 18),
-                      title: Text(p.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      subtitle: Text(p.description, style: const TextStyle(fontSize: 11)),
+                      title: Text(
+                        p.name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        p.description,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                     ),
                   );
                 }).toList(),
@@ -682,7 +735,7 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
   Widget _buildFilterBar(BuildContext context, ColorScheme scheme) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -703,9 +756,14 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                               onPressed: () => controller.setSearch(''),
                             )
                           : null,
-                      contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 10),
+                      contentPadding: const EdgeInsets.symmetric(
+                        vertical: 0,
+                        horizontal: 10,
+                      ),
                       border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
+                        borderRadius: BorderRadius.circular(
+                          ThqTokens.radiusMedium,
+                        ),
                       ),
                     ),
                     style: const TextStyle(fontSize: 13),
@@ -716,14 +774,20 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
               const SizedBox(width: 10),
               // Filter Favorites toggle button
               FilterChip(
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 selected: controller.showOnlyFavorites,
                 label: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
-                      controller.showOnlyFavorites ? Icons.star_rounded : Icons.star_border_rounded,
+                      controller.showOnlyFavorites
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
                       size: 16,
-                      color: controller.showOnlyFavorites ? Colors.amber[700] : null,
+                      color: controller.showOnlyFavorites
+                          ? Colors.amber[700]
+                          : null,
                     ),
                     const SizedBox(width: 4),
                     const Text('Pinned Only', style: TextStyle(fontSize: 12)),
@@ -735,28 +799,30 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           // Category chips
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: const Text('All Categories', style: TextStyle(fontSize: 11)),
-                  selected: controller.selectedCategory == null,
-                  onSelected: (val) => controller.setCategory(null),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              ChoiceChip(
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                label: const Text(
+                  'All Categories',
+                  style: TextStyle(fontSize: 11),
                 ),
-                const SizedBox(width: 6),
-                ...controller.categories.map((cat) {
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6),
-                    child: ChoiceChip(
-                      label: Text(cat, style: const TextStyle(fontSize: 11)),
-                      selected: controller.selectedCategory == cat,
-                      onSelected: (val) => controller.setCategory(val ? cat : null),
-                    ),
-                  );
-                }),
-              ],
-            ),
+                selected: controller.selectedCategory == null,
+                onSelected: (val) => controller.setCategory(null),
+              ),
+              ...controller.categories.map((cat) {
+                return ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  label: Text(cat, style: const TextStyle(fontSize: 11)),
+                  selected: controller.selectedCategory == cat,
+                  onSelected: (val) => controller.setCategory(val ? cat : null),
+                );
+              }),
+            ],
           ),
         ],
       ),
@@ -765,33 +831,35 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
   Widget _buildStatsBar(BuildContext context, ColorScheme scheme) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
       color: scheme.surfaceContainerLow,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            Text(
-              '${controller.filteredNodes.length} items shown',
-              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant, fontWeight: FontWeight.w600),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text(
+            '${controller.filteredNodes.length} items shown',
+            style: TextStyle(
+              fontSize: 11,
+              color: scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(width: 12),
-            Text(
-              '•  ${controller.favoritesCount} pinned to favorites',
-              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 12),
-            Text(
-              '•  ${controller.hiddenCount} hidden from menu',
-              style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
-            ),
-            const SizedBox(width: 24),
-            const Text(
-              'Drag handle on left to reorder navigation',
-              style: TextStyle(fontSize: 10, fontStyle: FontStyle.italic),
-            ),
-          ],
-        ),
+          ),
+          Text(
+            '•  ${controller.favoritesCount} pinned to favorites',
+            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+          ),
+          Text(
+            '•  ${controller.hiddenCount} hidden from menu',
+            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+          ),
+          const Text(
+            'Drag handle on left to reorder navigation',
+            style: TextStyle(fontSize: 10, fontStyle: FontStyle.italic),
+          ),
+        ],
       ),
     );
   }
@@ -829,8 +897,13 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
         final node = nodes[index];
         final isFavorite = controller.preferences.isFavorite(node.nodeKey);
         final isHidden = controller.preferences.isHidden(node.nodeKey);
-        final isDefaultLanding = controller.preferences.defaultLandingModule == (node.moduleKey ?? node.nodeKey);
-        final icon = ThqModuleIcons.resolve(node.moduleKey ?? node.nodeKey, node.iconKey);
+        final isDefaultLanding =
+            controller.preferences.defaultLandingModule ==
+            (node.moduleKey ?? node.nodeKey);
+        final icon = ThqModuleIcons.resolve(
+          node.moduleKey ?? node.nodeKey,
+          node.iconKey,
+        );
 
         return Container(
           key: ValueKey(node.nodeKey),
@@ -838,7 +911,11 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
             color: isHidden
                 ? scheme.surfaceContainerHighest.withValues(alpha: 0.35)
                 : scheme.surface,
-            border: Border(bottom: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.4))),
+            border: Border(
+              bottom: BorderSide(
+                color: scheme.outlineVariant.withValues(alpha: 0.4),
+              ),
+            ),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -849,7 +926,11 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                   index: index,
                   child: Container(
                     padding: const EdgeInsets.all(8),
-                    child: Icon(Icons.drag_indicator_rounded, size: 18, color: scheme.outline),
+                    child: Icon(
+                      Icons.drag_indicator_rounded,
+                      size: 18,
+                      color: scheme.outline,
+                    ),
                   ),
                 ),
 
@@ -884,8 +965,12 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                decoration: isHidden ? TextDecoration.lineThrough : null,
-                                color: isHidden ? scheme.onSurfaceVariant : scheme.onSurface,
+                                decoration: isHidden
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                                color: isHidden
+                                    ? scheme.onSurfaceVariant
+                                    : scheme.onSurface,
                               ),
                             ),
                           ),
@@ -900,23 +985,30 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 2),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 2,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             node.nodeKey,
+                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               fontSize: 10,
                               fontFamily: 'monospace',
                               color: scheme.onSurfaceVariant,
                             ),
                           ),
-                          if (node.moduleKey != null && node.moduleKey != node.nodeKey) ...[
-                            const SizedBox(width: 6),
+                          if (node.moduleKey != null &&
+                              node.moduleKey != node.nodeKey)
                             Text(
                               '→ ${node.moduleKey}',
-                              style: TextStyle(fontSize: 10, color: scheme.outline),
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 10,
+                                color: scheme.outline,
+                              ),
                             ),
-                          ],
                         ],
                       ),
                     ],
@@ -925,7 +1017,9 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
                 // Default Landing Page Selector
                 IconButton(
-                  tooltip: isDefaultLanding ? 'Current Landing Screen' : 'Set as Startup Screen',
+                  tooltip: isDefaultLanding
+                      ? 'Current Landing Screen'
+                      : 'Set as Startup Screen',
                   icon: Icon(
                     isDefaultLanding ? Icons.home_rounded : Icons.home_outlined,
                     size: 19,
@@ -938,7 +1032,9 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
                 // Favorite / Pin button
                 IconButton(
-                  tooltip: isFavorite ? 'Unpin from Favorites' : 'Pin to Favorites',
+                  tooltip: isFavorite
+                      ? 'Unpin from Favorites'
+                      : 'Pin to Favorites',
                   icon: Icon(
                     isFavorite ? Icons.star_rounded : Icons.star_border_rounded,
                     size: 20,
@@ -949,9 +1045,13 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
                 // Visibility toggle button
                 IconButton(
-                  tooltip: isHidden ? 'Show in navigation' : 'Hide from navigation',
+                  tooltip: isHidden
+                      ? 'Show in navigation'
+                      : 'Hide from navigation',
                   icon: Icon(
-                    isHidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                    isHidden
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
                     size: 20,
                     color: isHidden ? scheme.error : scheme.primary,
                   ),
@@ -967,9 +1067,14 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
 
   Widget _buildBottomActions(BuildContext context, ColorScheme scheme) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       color: scheme.surfaceContainerLowest,
-      child: Row(
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           // Reset button
           TextButton.icon(
@@ -977,34 +1082,41 @@ class ThqWorkspaceCustomizationView extends StatelessWidget {
             label: const Text('Reset Defaults'),
             onPressed: controller.isSaving ? null : controller.resetToDefaults,
           ),
-          const Spacer(),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              // Cancel if modal
+              if (isModal)
+                ThqSecondaryButton(
+                  label: 'Cancel',
+                  onPressed: onDismiss ?? () => Navigator.of(context).pop(),
+                ),
 
-          // Cancel if modal
-          if (isModal) ...[
-            ThqSecondaryButton(
-              label: 'Cancel',
-              onPressed: onDismiss ?? () => Navigator.of(context).pop(),
-            ),
-            const SizedBox(width: 8),
-          ],
-
-          // Save Button
-          ThqPrimaryButton(
-            label: 'Save Workspace',
-            busyLabel: 'Saving...',
-            busy: controller.isSaving,
-            icon: Icons.save_rounded,
-            onPressed: controller.isSaving
-                ? null
-                : () async {
-                    final ok = await controller.save(onSave);
-                    if (ok && context.mounted) {
-                      ThqNotify.success(context, 'Workspace saved', message: 'Workspace preferences updated.');
-                      if (isModal) {
-                        Navigator.of(context).pop(true);
-                      }
-                    }
-                  },
+              // Save Button
+              ThqPrimaryButton(
+                label: 'Save Workspace',
+                busyLabel: 'Saving...',
+                busy: controller.isSaving,
+                icon: Icons.save_rounded,
+                onPressed: controller.isSaving
+                    ? null
+                    : () async {
+                        final ok = await controller.save(onSave);
+                        if (ok && context.mounted) {
+                          ThqNotify.success(
+                            context,
+                            'Workspace saved',
+                            message: 'Workspace preferences updated.',
+                          );
+                          if (isModal) {
+                            Navigator.of(context).pop(true);
+                          }
+                        }
+                      },
+              ),
+            ],
           ),
         ],
       ),
@@ -1021,11 +1133,15 @@ Future<bool?> showThqWorkspaceCustomizationDialog({
   return showThqDialog<bool>(
     context: context,
     builder: (ctx) => Dialog(
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(ThqTokens.radiusLarge)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(ThqTokens.radiusLarge),
+      ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 820, maxHeight: 720),
+        constraints: BoxConstraints(
+          maxWidth: (MediaQuery.sizeOf(ctx).width - 28).clamp(240.0, 820.0),
+          maxHeight: (MediaQuery.sizeOf(ctx).height - 36).clamp(240.0, 720.0),
+        ),
         child: ThqWorkspaceCustomizationView(
           controller: controller,
           onSave: onSave,

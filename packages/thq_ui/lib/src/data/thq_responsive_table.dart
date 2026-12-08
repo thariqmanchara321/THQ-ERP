@@ -79,7 +79,13 @@ class ThqResponsiveTable extends StatelessWidget {
             borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
           ),
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600, maxHeight: 650),
+            constraints: BoxConstraints(
+              maxWidth: (MediaQuery.sizeOf(ctx).width - 28).clamp(240.0, 600.0),
+              maxHeight: (MediaQuery.sizeOf(ctx).height - 40).clamp(
+                240.0,
+                650.0,
+              ),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Column(
@@ -88,11 +94,17 @@ class ThqResponsiveTable extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Text(
-                        'Record Details',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                      const Expanded(
+                        child: Text(
+                          'Record Details',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
                       ),
-                      const Spacer(),
                       IconButton(
                         icon: const Icon(Icons.close, size: 20),
                         onPressed: () => Navigator.of(ctx).pop(),
@@ -149,15 +161,21 @@ class ThqResponsiveTable extends StatelessWidget {
               final row = rows[index];
               return Card(
                 elevation: 0,
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.35,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
-                  side: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                  side: BorderSide(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: InkWell(
-                  onTap: row.onTap ?? (row.detailsBuilder != null || row.onViewDetails != null
-                      ? () => _showRecordDetails(context, row)
-                      : null),
+                  onTap:
+                      row.onTap ??
+                      (row.detailsBuilder != null || row.onViewDetails != null
+                          ? () => _showRecordDetails(context, row)
+                          : null),
                   borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
@@ -169,8 +187,11 @@ class ThqResponsiveTable extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: row.cardTitle ??
-                                  (row.cells.isNotEmpty ? row.cells.first : const SizedBox.shrink()),
+                              child:
+                                  row.cardTitle ??
+                                  (row.cells.isNotEmpty
+                                      ? row.cells.first
+                                      : const SizedBox.shrink()),
                             ),
                             if (row.cardBadge != null) ...[
                               const SizedBox(width: 8),
@@ -182,53 +203,74 @@ class ThqResponsiveTable extends StatelessWidget {
                         // Card Key-Value fields
                         if (row.cardFields.isNotEmpty) ...[
                           const SizedBox(height: 10),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 6,
-                            children: row.cardFields.map((field) {
-                              return SizedBox(
-                                width: (constraints.maxWidth - 48) / 2 > 130
-                                    ? (constraints.maxWidth - 48) / 2
-                                    : constraints.maxWidth - 36,
-                                child: Row(
-                                  children: [
-                                    Text(
-                                      '${field.$1}: ',
-                                      style: TextStyle(
-                                        fontSize: 11.5,
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Text(
-                                        field.$2,
-                                        style: const TextStyle(
-                                          fontSize: 11.5,
-                                          fontWeight: FontWeight.w600,
+                          LayoutBuilder(
+                            builder: (context, cardConstraints) {
+                              final halfWidth =
+                                  (cardConstraints.maxWidth - 12) / 2;
+                              final tileWidth = halfWidth > 130
+                                  ? halfWidth
+                                  : cardConstraints.maxWidth;
+                              return Wrap(
+                                spacing: 12,
+                                runSpacing: 6,
+                                children: row.cardFields.map((field) {
+                                  return SizedBox(
+                                    width: tileWidth,
+                                    child: Row(
+                                      children: [
+                                        Flexible(
+                                          flex: 0,
+                                          child: Text(
+                                            '${field.$1}: ',
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              color:
+                                                  colorScheme.onSurfaceVariant,
+                                            ),
+                                          ),
                                         ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
+                                        Expanded(
+                                          child: Text(
+                                            field.$2,
+                                            style: const TextStyle(
+                                              fontSize: 11.5,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
+                                  );
+                                }).toList(),
                               );
-                            }).toList(),
+                            },
                           ),
                         ],
 
                         // Actions
-                        if (row.detailsBuilder != null || row.onViewDetails != null) ...[
+                        if (row.detailsBuilder != null ||
+                            row.onViewDetails != null) ...[
                           const SizedBox(height: 8),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               TextButton.icon(
-                                onPressed: () => _showRecordDetails(context, row),
+                                onPressed: () =>
+                                    _showRecordDetails(context, row),
                                 icon: const Icon(Icons.info_outline, size: 14),
-                                label: const Text('View Details', style: TextStyle(fontSize: 11.5)),
+                                label: const Text(
+                                  'View Details',
+                                  style: TextStyle(fontSize: 11.5),
+                                ),
                                 style: TextButton.styleFrom(
                                   visualDensity: VisualDensity.compact,
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
                                 ),
                               ),
                             ],
@@ -246,7 +288,9 @@ class ThqResponsiveTable extends StatelessWidget {
         // Desktop View: Proportional flex columns table (Fits 100% width, no horizontal scroll)
         return DecoratedBox(
           decoration: BoxDecoration(
-            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+            ),
             borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
           ),
           child: ClipRRect(
@@ -256,9 +300,14 @@ class ThqResponsiveTable extends StatelessWidget {
               children: [
                 // Header Row
                 Container(
-                  height: headerHeight,
-                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.65),
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  constraints: BoxConstraints(minHeight: headerHeight),
+                  color: colorScheme.surfaceContainerHighest.withValues(
+                    alpha: 0.65,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
                   child: Row(
                     children: [
                       for (final col in columns)
@@ -286,19 +335,30 @@ class ThqResponsiveTable extends StatelessWidget {
                   shrinkWrap: true,
                   physics: const ClampingScrollPhysics(),
                   itemCount: rows.length,
-                  separatorBuilder: (_, __) => Divider(height: 1, color: dividerColor),
+                  separatorBuilder: (_, __) =>
+                      Divider(height: 1, color: dividerColor),
                   itemBuilder: (context, index) {
                     final row = rows[index];
                     return InkWell(
-                      onTap: row.onTap ?? (row.detailsBuilder != null || row.onViewDetails != null
-                          ? () => _showRecordDetails(context, row)
-                          : null),
+                      onTap:
+                          row.onTap ??
+                          (row.detailsBuilder != null ||
+                                  row.onViewDetails != null
+                              ? () => _showRecordDetails(context, row)
+                              : null),
                       child: Container(
-                        height: rowHeight,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        constraints: BoxConstraints(minHeight: rowHeight),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
                         child: Row(
                           children: [
-                            for (var colIdx = 0; colIdx < columns.length; colIdx++)
+                            for (
+                              var colIdx = 0;
+                              colIdx < columns.length;
+                              colIdx++
+                            )
                               Expanded(
                                 flex: columns[colIdx].flex,
                                 child: Align(

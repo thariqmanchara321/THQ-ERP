@@ -85,20 +85,21 @@ class ThqFilterBar extends StatelessWidget {
                   spacing: ThqTokens.space8,
                   runSpacing: ThqTokens.space4,
                   crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    ...filters,
-                    if (clear != null) clear,
-                  ],
+                  children: [...filters, if (clear != null) clear],
                 ),
               ),
             ] else
               const Spacer(),
             if (actions.isNotEmpty) ...[
               const SizedBox(width: ThqTokens.space12),
-              Wrap(
-                spacing: ThqTokens.space8,
-                runSpacing: ThqTokens.space8,
-                children: actions,
+              Flexible(
+                fit: FlexFit.loose,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: ThqTokens.space8,
+                  runSpacing: ThqTokens.space8,
+                  children: actions,
+                ),
               ),
             ],
           ],

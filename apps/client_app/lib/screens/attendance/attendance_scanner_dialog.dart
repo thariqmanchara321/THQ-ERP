@@ -94,7 +94,11 @@ class AttendanceBadgeResolver {
         );
       }
       final checkNow = (nowUtc ?? DateTime.now()).toUtc();
-      final staffEntry = _findStaff(signed.staffId, staffList, credentialsStaff);
+      final staffEntry = _findStaff(
+        signed.staffId,
+        staffList,
+        credentialsStaff,
+      );
       Map<String, dynamic>? matchedCred;
       for (final s in credentialsStaff) {
         for (final c in _rows(s['credentials'])) {
@@ -112,7 +116,8 @@ class AttendanceBadgeResolver {
           staffName: staffEntry?['name']?.toString(),
           staffCode: staffEntry?['staff_code']?.toString(),
           credentialType: 'qr_badge',
-          credentialIdentifier: matchedCred['credential_identifier']?.toString(),
+          credentialIdentifier: matchedCred['credential_identifier']
+              ?.toString(),
           credentialStatus: status,
           message: 'QR credential is $status and cannot be used.',
         );
@@ -124,7 +129,8 @@ class AttendanceBadgeResolver {
           staffName: staffEntry?['name']?.toString(),
           staffCode: staffEntry?['staff_code']?.toString(),
           credentialType: 'qr_badge',
-          credentialIdentifier: matchedCred?['credential_identifier']?.toString(),
+          credentialIdentifier: matchedCred?['credential_identifier']
+              ?.toString(),
           credentialStatus: 'expired',
           message: 'Dynamic QR token has expired.',
         );
@@ -135,10 +141,12 @@ class AttendanceBadgeResolver {
         staffName: staffEntry?['name']?.toString() ?? 'Employee',
         staffCode: staffEntry?['staff_code']?.toString() ?? '',
         credentialType: 'qr_badge',
-        credentialIdentifier: matchedCred?['credential_identifier']?.toString() ??
+        credentialIdentifier:
+            matchedCred?['credential_identifier']?.toString() ??
             signed.credentialId,
         credentialStatus: status == 'unknown' ? 'active' : status,
-        message: 'Verified dynamic QR credential (${matchedCred == null ? 'signed token' : 'active'}).',
+        message:
+            'Verified dynamic QR credential (${matchedCred == null ? 'signed token' : 'active'}).',
       );
     }
 
@@ -320,7 +328,9 @@ class _AttendanceScannerDialogState extends State<_AttendanceScannerDialog>
     if (msg.contains('permission') || msg.contains('notallowed')) {
       return 'Camera permission was denied. Allow camera access in Chrome/Edge site settings and try again.';
     }
-    if (msg.contains('notfound') || msg.contains('no device') || msg.contains('requested device not found')) {
+    if (msg.contains('notfound') ||
+        msg.contains('no device') ||
+        msg.contains('requested device not found')) {
       return 'No webcam or camera device was detected on this laptop. Use USB HID Scanner / Manual Lookup instead.';
     }
     return 'Unable to start browser camera: $error';
@@ -402,6 +412,8 @@ class _AttendanceScannerDialogState extends State<_AttendanceScannerDialog>
               const SizedBox(height: 10),
               TabBar(
                 controller: _tabController,
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 onTap: (idx) {
                   setState(() => _activeTab = idx);
                   if (idx == 0 && _cameraActive) {
@@ -409,18 +421,21 @@ class _AttendanceScannerDialogState extends State<_AttendanceScannerDialog>
                   }
                 },
                 tabs: const [
-                  Tab(icon: Icon(Icons.barcode_reader, size: 16), text: 'USB HID / Manual Input'),
-                  Tab(icon: Icon(Icons.qr_code_2, size: 16), text: 'Laptop Camera QR'),
+                  Tab(
+                    icon: Icon(Icons.barcode_reader, size: 16),
+                    text: 'USB HID / Manual Input',
+                  ),
+                  Tab(
+                    icon: Icon(Icons.qr_code_2, size: 16),
+                    text: 'Laptop Camera QR',
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
               if (_activeTab == 0)
                 _buildHidTab(theme)
               else
-                SizedBox(
-                  height: 220,
-                  child: _buildCameraTab(theme),
-                ),
+                SizedBox(height: 220, child: _buildCameraTab(theme)),
               if (_match != null) ...[
                 const SizedBox(height: 10),
                 _buildMatchResultCard(context, _match!),
@@ -576,7 +591,9 @@ class _AttendanceScannerDialogState extends State<_AttendanceScannerDialog>
                 padding: const EdgeInsets.all(12),
                 alignment: Alignment.center,
                 child: Text(
-                  _friendlyCameraError(error.errorDetails?.message ?? error.errorCode.name),
+                  _friendlyCameraError(
+                    error.errorDetails?.message ?? error.errorCode.name,
+                  ),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 12,
@@ -708,7 +725,10 @@ class _AttendanceScannerDialogState extends State<_AttendanceScannerDialog>
         children: [
           Icon(icon, size: 14),
           const SizedBox(width: 5),
-          Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+          Text(
+            label,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+          ),
         ],
       ),
     );

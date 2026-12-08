@@ -200,6 +200,7 @@ class _BusinessLocationsDevicesScreenState
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: hierarchyRole,
                               decoration: const InputDecoration(
                                 labelText: 'Hierarchy role',
@@ -265,6 +266,7 @@ class _BusinessLocationsDevicesScreenState
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: type,
                               decoration: const InputDecoration(
                                 labelText: 'Type',
@@ -322,6 +324,7 @@ class _BusinessLocationsDevicesScreenState
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButtonFormField<String?>(
+                              isExpanded: true,
                               initialValue: parentLocationId,
                               decoration: const InputDecoration(
                                 labelText: 'Parent location',
@@ -624,6 +627,7 @@ class _BusinessLocationsDevicesScreenState
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: appType,
                           decoration: const InputDecoration(
                             labelText: 'Application',
@@ -660,6 +664,7 @@ class _BusinessLocationsDevicesScreenState
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: platformHint,
                           decoration: const InputDecoration(
                             labelText: 'Expected platform',
@@ -690,6 +695,7 @@ class _BusinessLocationsDevicesScreenState
                   if (appType == 'client') ...[
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: systemRole,
                       decoration: const InputDecoration(
                         labelText: 'System role',
@@ -967,6 +973,7 @@ class _BusinessLocationsDevicesScreenState
                   if (!isPos) ...[
                     const SizedBox(height: 12),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: systemRole,
                       decoration: const InputDecoration(
                         labelText: 'System role',

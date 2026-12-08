@@ -148,6 +148,7 @@ class _AggregateVehiclesScreenState extends State<AggregateVehiclesScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<String>(
+                            isExpanded: true,
                             initialValue: vehicleType,
                             decoration: const InputDecoration(
                               labelText: 'Type',
@@ -193,6 +194,7 @@ class _AggregateVehiclesScreenState extends State<AggregateVehiclesScreen> {
                     ),
                     const SizedBox(height: 10),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: locationId,
                       decoration: const InputDecoration(
                         labelText: 'Yard / store',
@@ -457,6 +459,7 @@ class _AggregateVehiclesScreenState extends State<AggregateVehiclesScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: ownership,
                         decoration: const InputDecoration(
                           labelText: 'Ownership',

@@ -341,6 +341,7 @@ class _AggregateDirectSupplyScreenState
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: measurement,
                               decoration: const InputDecoration(
                                 labelText: 'Measurement',
@@ -371,6 +372,7 @@ class _AggregateDirectSupplyScreenState
                           const SizedBox(width: 10),
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               key: ValueKey(
                                 'direct-unit-$variantId-$unitCode-$measurement',
                               ),
@@ -600,6 +602,7 @@ class _AggregateDirectSupplyScreenState
                         children: [
                           Expanded(
                             child: DropdownButtonFormField<String>(
+                              isExpanded: true,
                               initialValue: freightMode,
                               decoration: const InputDecoration(
                                 labelText: 'Freight mode',
@@ -1172,6 +1175,7 @@ class _AggregateDirectSupplyScreenState
                 SizedBox(
                   width: 160,
                   child: DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     initialValue: _status,
                     isDense: true,
                     decoration: const InputDecoration(labelText: 'Status'),

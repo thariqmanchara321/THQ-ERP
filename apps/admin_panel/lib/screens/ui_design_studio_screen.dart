@@ -512,6 +512,7 @@ class _DesignTemplateDialogState extends State<_DesignTemplateDialog> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: appKey,
                       decoration: const InputDecoration(labelText: 'App'),
                       items: const [
@@ -556,6 +557,7 @@ class _DesignTemplateDialogState extends State<_DesignTemplateDialog> {
                 children: [
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: density,
                       decoration: const InputDecoration(labelText: 'Density'),
                       items: const [
@@ -575,6 +577,7 @@ class _DesignTemplateDialogState extends State<_DesignTemplateDialog> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: posLayout,
                         decoration: const InputDecoration(
                           labelText: 'POS layout',
@@ -783,6 +786,7 @@ class _BusinessBrandingPanelState extends State<_BusinessBrandingPanel> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: tenantId,
                 decoration: const InputDecoration(labelText: 'Business'),
                 items: widget.businesses
@@ -800,6 +804,7 @@ class _BusinessBrandingPanelState extends State<_BusinessBrandingPanel> {
             SizedBox(
               width: 190,
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: appKey,
                 decoration: const InputDecoration(labelText: 'App design'),
                 items: const [
@@ -819,6 +824,7 @@ class _BusinessBrandingPanelState extends State<_BusinessBrandingPanel> {
         ),
         const SizedBox(height: 5),
         DropdownButtonFormField<String>(
+          isExpanded: true,
           key: ValueKey('$appKey:$templateId'),
           initialValue: options.any((e) => e['id']?.toString() == templateId)
               ? templateId
@@ -871,6 +877,7 @@ class _BusinessBrandingPanelState extends State<_BusinessBrandingPanel> {
           children: [
             Expanded(
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: densityOverride,
                 decoration: const InputDecoration(
                   labelText: 'Density override',
@@ -893,6 +900,7 @@ class _BusinessBrandingPanelState extends State<_BusinessBrandingPanel> {
               const SizedBox(width: 12),
               Expanded(
                 child: DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: posLayoutOverride,
                   decoration: const InputDecoration(
                     labelText: 'POS layout override',

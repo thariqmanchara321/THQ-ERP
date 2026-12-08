@@ -359,6 +359,7 @@ class _AccountingControlsScreenState extends State<AccountingControlsScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: type,
                   decoration: const InputDecoration(labelText: 'Account type'),
                   items: const [

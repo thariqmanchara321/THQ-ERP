@@ -275,6 +275,7 @@ class _ProductTrackingPolicyScreenState
                               ),
                               const SizedBox(height: 14),
                               DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _mode,
                                 decoration: const InputDecoration(
                                   labelText: 'Tracking mode',

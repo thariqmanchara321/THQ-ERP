@@ -171,6 +171,7 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: _selectedCategory,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
@@ -202,6 +203,7 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String?>(
+                isExpanded: true,
                 initialValue: _selectedPaymentMethod,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(
@@ -616,6 +618,8 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
 
               // Tabs
               TabBar(
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   Tab(text: 'Register (${filteredExpenses.length})'),
                   Tab(text: 'Categories (${categoryAnalysis.length})'),

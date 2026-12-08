@@ -88,9 +88,7 @@ Future<void> showDayInspectorDialog(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: Theme.of(ctx).dividerColor,
-                        ),
+                        border: Border.all(color: Theme.of(ctx).dividerColor),
                       ),
                       child: Wrap(
                         spacing: 16,
@@ -100,7 +98,9 @@ Future<void> showDayInspectorDialog(
                             'Effective Status: ${summary['attendance_status'] ?? '-'}',
                             style: const TextStyle(fontWeight: FontWeight.w700),
                           ),
-                          Text('Source: ${summary['source_summary'] ?? 'kiosk'}'),
+                          Text(
+                            'Source: ${summary['source_summary'] ?? 'kiosk'}',
+                          ),
                           Text(
                             'In: ${AttendanceService.formatTimeLocal(summary['first_check_in'])}',
                           ),
@@ -131,9 +131,7 @@ Future<void> showDayInspectorDialog(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
-                          color: Theme.of(ctx)
-                              .colorScheme
-                              .secondaryContainer
+                          color: Theme.of(ctx).colorScheme.secondaryContainer
                               .withValues(alpha: 0.4),
                         ),
                         child: Column(
@@ -141,10 +139,14 @@ Future<void> showDayInspectorDialog(
                           children: [
                             Text(
                               'Original vs Adjustment: Original Status=${summary['original_status'] ?? '-'}, Original Net=${AttendanceService.formatMinutes(summary['original_net_work_minutes'] ?? 0)}, Override Status=${summary['override_status'] ?? 'None'}',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             if (summary['override_reason'] != null)
-                              Text('Override Reason: ${summary['override_reason']}'),
+                              Text(
+                                'Override Reason: ${summary['override_reason']}',
+                              ),
                             if (summary['manual_notes'] != null)
                               Text('Manager Notes: ${summary['manual_notes']}'),
                           ],
@@ -199,8 +201,9 @@ Future<void> showDayInspectorDialog(
                         title: Text(
                           '${e['event_type']} • ${AttendanceService.formatTimeLocal(e['event_timestamp'])} • ${e['registration_method']}${voided ? ' [VOIDED / PRESERVED]' : ''}',
                           style: TextStyle(
-                            decoration:
-                                voided ? TextDecoration.lineThrough : null,
+                            decoration: voided
+                                ? TextDecoration.lineThrough
+                                : null,
                           ),
                         ),
                         subtitle: Text(
@@ -232,13 +235,15 @@ Future<void> showDayInspectorDialog(
                       'Recent Audit Trail',
                       style: TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    ...audits.take(8).map(
-                      (a) => ListTile(
-                        dense: true,
-                        title: Text('${a['action']} • ${a['created_at']}'),
-                        subtitle: Text('${a['entity_type']}'),
-                      ),
-                    ),
+                    ...audits
+                        .take(8)
+                        .map(
+                          (a) => ListTile(
+                            dense: true,
+                            title: Text('${a['action']} • ${a['created_at']}'),
+                            subtitle: Text('${a['entity_type']}'),
+                          ),
+                        ),
                   ],
                 ],
               ),
@@ -449,7 +454,9 @@ Future<void> showEmployeeAttendanceDetailDialog(
                             },
                           ),
                     events.isEmpty
-                        ? const Center(child: Text('No attendance events recorded.'))
+                        ? const Center(
+                            child: Text('No attendance events recorded.'),
+                          )
                         : ListView.separated(
                             itemCount: events.length,
                             separatorBuilder: (_, _) =>
@@ -517,7 +524,9 @@ Future<void> showEmployeeAttendanceDetailDialog(
                       ],
                     ),
                     auditLogs.isEmpty
-                        ? const Center(child: Text('No audit entries in range.'))
+                        ? const Center(
+                            child: Text('No audit entries in range.'),
+                          )
                         : ListView.separated(
                             itemCount: auditLogs.length,
                             separatorBuilder: (_, _) =>
@@ -527,7 +536,9 @@ Future<void> showEmployeeAttendanceDetailDialog(
                               return ListTile(
                                 dense: true,
                                 title: Text('${a['action']}'),
-                                subtitle: Text('${a['created_at']} • ${a['entity_type']}'),
+                                subtitle: Text(
+                                  '${a['created_at']} • ${a['entity_type']}',
+                                ),
                               );
                             },
                           ),
@@ -637,6 +648,7 @@ class _CorrectionSubmitDialogState extends State<_CorrectionSubmitDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _kind,
               decoration: const InputDecoration(labelText: 'Correction Type'),
               items: const [
@@ -719,8 +731,9 @@ class _CorrectionSubmitDialogState extends State<_CorrectionSubmitDialog> {
                     await widget.service.workspace(
                       tenantId: widget.session.business.id,
                       action: 'correction_submit',
-                      locationId:
-                          LocationScopeService.currentForCreate(widget.session),
+                      locationId: LocationScopeService.currentForCreate(
+                        widget.session,
+                      ),
                       data: {
                         'staff_id': widget.staffId,
                         'work_date': _dateCtrl.text.trim(),

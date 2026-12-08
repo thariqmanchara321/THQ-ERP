@@ -128,6 +128,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: priority,
                           decoration: const InputDecoration(
                             labelText: 'Priority',
@@ -155,6 +156,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: status,
                           decoration: const InputDecoration(
                             labelText: 'Status',

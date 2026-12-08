@@ -11,11 +11,9 @@ class _ManualBreakDraft {
   final TextEditingController endCtrl;
   bool nextDay = false;
 
-  _ManualBreakDraft({
-    String start = '13:00',
-    String end = '13:30',
-  }) : startCtrl = TextEditingController(text: start),
-       endCtrl = TextEditingController(text: end);
+  _ManualBreakDraft({String start = '13:00', String end = '13:30'})
+    : startCtrl = TextEditingController(text: start),
+      endCtrl = TextEditingController(text: end);
 
   void dispose() {
     startCtrl.dispose();
@@ -200,13 +198,16 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
         .where((s) => s['active'] != false && s['id'] != null)
         .toList();
     _writableLocs = LocationScopeService.writableLocations(widget.session);
-    _staffId = widget.preselectedStaffId ??
+    _staffId =
+        widget.preselectedStaffId ??
         widget.existingSummary?['staff_id']?.toString() ??
         (_activeStaff.isNotEmpty ? _activeStaff.first['id']?.toString() : null);
-    _locId = widget.existingSummary?['location_id']?.toString() ??
+    _locId =
+        widget.existingSummary?['location_id']?.toString() ??
         LocationScopeService.currentForCreate(widget.session);
 
-    _workDate = widget.preselectedDate ??
+    _workDate =
+        widget.preselectedDate ??
         widget.existingSummary?['work_date']?.toString() ??
         AttendanceService.dateIso(DateTime.now());
     _dateCtrl = TextEditingController(text: _workDate);
@@ -231,17 +232,22 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
       final outDt = DateTime.tryParse(existingOutIso)?.toLocal();
       if (inDt != null &&
           outDt != null &&
-          DateTime(outDt.year, outDt.month, outDt.day)
-              .isAfter(DateTime(inDt.year, inDt.month, inDt.day))) {
+          DateTime(
+            outDt.year,
+            outDt.month,
+            outDt.day,
+          ).isAfter(DateTime(inDt.year, inDt.month, inDt.day))) {
         _outNextDay = true;
       }
     }
 
     final activeBreaks = widget.existingEvents
-        .where((e) =>
-            e['is_voided'] != true &&
-            (e['event_type'] == 'BREAK_START' ||
-                e['event_type'] == 'BREAK_END'))
+        .where(
+          (e) =>
+              e['is_voided'] != true &&
+              (e['event_type'] == 'BREAK_START' ||
+                  e['event_type'] == 'BREAK_END'),
+        )
         .toList();
     String? openStart;
     for (final ev in activeBreaks) {
@@ -260,9 +266,11 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
 
     // Populate additional work sessions if editing a split/multi-session day
     final activeWork = widget.existingEvents
-        .where((e) =>
-            e['is_voided'] != true &&
-            (e['event_type'] == 'CHECK_IN' || e['event_type'] == 'CHECK_OUT'))
+        .where(
+          (e) =>
+              e['is_voided'] != true &&
+              (e['event_type'] == 'CHECK_IN' || e['event_type'] == 'CHECK_OUT'),
+        )
         .toList();
     final sessionPairs = <(String?, String?)>[];
     String? sessIn;
@@ -297,7 +305,8 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
       }
     }
 
-    _statusOnlyMode = widget.isEdit &&
+    _statusOnlyMode =
+        widget.isEdit &&
         widget.existingSummary != null &&
         widget.existingSummary!['first_check_in'] == null &&
         widget.existingSummary!['last_check_out'] == null &&
@@ -314,7 +323,8 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
         'present';
 
     _payDaysCtrl = TextEditingController(
-      text: widget.existingSummary?['override_payable_day_fraction']
+      text:
+          widget.existingSummary?['override_payable_day_fraction']
               ?.toString() ??
           '',
     );
@@ -572,17 +582,27 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
           final siRaw = s.startCtrl.text.trim();
           final soRaw = s.endCtrl.text.trim();
           if (siRaw.isEmpty && soRaw.isEmpty) {
-            setState(() => _formError = 'Extra session needs Start or End (HH:MM).');
+            setState(
+              () => _formError = 'Extra session needs Start or End (HH:MM).',
+            );
             return;
           }
-          final si = siRaw.isNotEmpty ? _tryParseHhMmDate(d, siRaw, nextDay: s.nextDay) : null;
-          final so = soRaw.isNotEmpty ? _tryParseHhMmDate(d, soRaw, nextDay: s.nextDay) : null;
-          if ((siRaw.isNotEmpty && si == null) || (soRaw.isNotEmpty && so == null)) {
+          final si = siRaw.isNotEmpty
+              ? _tryParseHhMmDate(d, siRaw, nextDay: s.nextDay)
+              : null;
+          final so = soRaw.isNotEmpty
+              ? _tryParseHhMmDate(d, soRaw, nextDay: s.nextDay)
+              : null;
+          if ((siRaw.isNotEmpty && si == null) ||
+              (soRaw.isNotEmpty && so == null)) {
             setState(() => _formError = 'Extra session times must be HH:MM.');
             return;
           }
           if (si != null && so != null && !so.isAfter(si)) {
-            setState(() => _formError = 'Extra session Check-Out must follow Check-In.');
+            setState(
+              () =>
+                  _formError = 'Extra session Check-Out must follow Check-In.',
+            );
             return;
           }
           sessionsPayload.add({
@@ -630,15 +650,16 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
       }
     }
 
-    if (widget.canStatusChange &&
-        (_applyStatusOverride || _statusOnlyMode)) {
+    if (widget.canStatusChange && (_applyStatusOverride || _statusOnlyMode)) {
       payload['clear_override'] = _clearOverride;
       if (!_clearOverride) {
         payload['override_status'] = _overrideStatus;
         if (_payDaysCtrl.text.trim().isNotEmpty) {
           final pd = double.tryParse(_payDaysCtrl.text.trim());
           if (pd == null || pd < 0 || pd > 1.0) {
-            setState(() => _formError = 'Payable Days must be between 0 and 1.0.');
+            setState(
+              () => _formError = 'Payable Days must be between 0 and 1.0.',
+            );
             return;
           }
           payload['override_payable_day_fraction'] = pd;
@@ -646,7 +667,9 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
         if (_payHoursCtrl.text.trim().isNotEmpty) {
           final ph = double.tryParse(_payHoursCtrl.text.trim());
           if (ph == null || ph < 0 || ph > 24.0) {
-            setState(() => _formError = 'Payable Hours must be between 0 and 24.');
+            setState(
+              () => _formError = 'Payable Hours must be between 0 and 24.',
+            );
             return;
           }
           payload['override_payable_hours'] = ph;
@@ -754,8 +777,8 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
                       initialValue: _writableLocs.any((l) => l.id == _locId)
                           ? _locId
                           : (_writableLocs.isNotEmpty
-                              ? _writableLocs.first.id
-                              : null),
+                                ? _writableLocs.first.id
+                                : null),
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Branch',
@@ -790,7 +813,10 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
                         suffixIcon: widget.isEdit
                             ? null
                             : IconButton(
-                                icon: const Icon(Icons.calendar_today, size: 16),
+                                icon: const Icon(
+                                  Icons.calendar_today,
+                                  size: 16,
+                                ),
                                 onPressed: () async {
                                   final init =
                                       DateTime.tryParse(_dateCtrl.text) ??
@@ -826,9 +852,9 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
                     selected: {_statusOnlyMode},
                     onSelectionChanged: widget.canStatusChange
                         ? (s) => setState(() {
-                              _statusOnlyMode = s.first;
-                              if (_statusOnlyMode) _applyStatusOverride = true;
-                            })
+                            _statusOnlyMode = s.first;
+                            if (_statusOnlyMode) _applyStatusOverride = true;
+                          })
                         : null,
                   ),
                 ],
@@ -1063,6 +1089,7 @@ class _ManualAttendanceDialogState extends State<_ManualAttendanceDialog> {
                     children: [
                       Expanded(
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue:
                               _attendanceStatuses.contains(_overrideStatus)
                               ? _overrideStatus
@@ -1411,9 +1438,8 @@ class _BulkAttendanceDialogState extends State<_BulkAttendanceDialog> {
   Widget build(BuildContext context) {
     final filtered = _activeStaff.where((s) {
       if (_search.isEmpty) return true;
-      final hay =
-          '${s['name']} ${s['staff_code']} ${s['department'] ?? ''}'
-              .toLowerCase();
+      final hay = '${s['name']} ${s['staff_code']} ${s['department'] ?? ''}'
+          .toLowerCase();
       return hay.contains(_search);
     }).toList();
 
@@ -1475,7 +1501,9 @@ class _BulkAttendanceDialogState extends State<_BulkAttendanceDialog> {
                           ? 'Mode: Status Override -> ${_statusLabel(_overrideStatus)}'
                           : 'Punches: ${_inCtrl.text.trim()} -> ${_outCtrl.text.trim()}${_outNextDay ? ' (+1 day)' : ''}${_includeBreak ? ' (Break ${_breakStartCtrl.text.trim()}-${_breakEndCtrl.text.trim()})' : ''}',
                     ),
-                    Text('Replace Existing: ${_replaceExisting ? 'Yes' : 'No'}'),
+                    Text(
+                      'Replace Existing: ${_replaceExisting ? 'Yes' : 'No'}',
+                    ),
                     Text('Reason: ${_reasonCtrl.text.trim()}'),
                     const SizedBox(height: 8),
                     const Text(
@@ -1522,6 +1550,7 @@ class _BulkAttendanceDialogState extends State<_BulkAttendanceDialog> {
                     const SizedBox(height: 8),
                     if (_statusOnly)
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: _overrideStatus,
                         decoration: const InputDecoration(
                           labelText: 'Assign Status *',
@@ -1735,7 +1764,9 @@ class _BulkAttendanceDialogState extends State<_BulkAttendanceDialog> {
                 child: Text(
                   _running
                       ? 'Applying...'
-                      : (_previewStep ? 'Confirm & Apply Bulk' : 'Preview Bulk'),
+                      : (_previewStep
+                            ? 'Confirm & Apply Bulk'
+                            : 'Preview Bulk'),
                 ),
               ),
             ],
@@ -2003,22 +2034,25 @@ class _StatusOverrideDialogState extends State<_StatusOverrideDialog> {
         widget.summary?['status']?.toString() ??
         'present';
     _daysCtrl = TextEditingController(
-      text: (widget.summary?['override_payable_day_fraction'] ??
-              widget.summary?['payable_day_fraction'] ??
-              '')
-          .toString(),
+      text:
+          (widget.summary?['override_payable_day_fraction'] ??
+                  widget.summary?['payable_day_fraction'] ??
+                  '')
+              .toString(),
     );
     _hoursCtrl = TextEditingController(
-      text: (widget.summary?['override_payable_hours'] ??
-              widget.summary?['payable_hours'] ??
-              '')
-          .toString(),
+      text:
+          (widget.summary?['override_payable_hours'] ??
+                  widget.summary?['payable_hours'] ??
+                  '')
+              .toString(),
     );
     _otCtrl = TextEditingController(
-      text: (widget.summary?['override_overtime_minutes'] ??
-              widget.summary?['approved_overtime_minutes'] ??
-              '')
-          .toString(),
+      text:
+          (widget.summary?['override_overtime_minutes'] ??
+                  widget.summary?['approved_overtime_minutes'] ??
+                  '')
+              .toString(),
     );
     _notesCtrl = TextEditingController(
       text: widget.summary?['manual_notes']?.toString() ?? '',
@@ -2080,7 +2114,8 @@ class _StatusOverrideDialogState extends State<_StatusOverrideDialog> {
           'payable_hours': ?ph,
           'approved_overtime_minutes': ?ot,
           'reason': _reasonCtrl.text.trim(),
-          if (_notesCtrl.text.trim().isNotEmpty) 'notes': _notesCtrl.text.trim(),
+          if (_notesCtrl.text.trim().isNotEmpty)
+            'notes': _notesCtrl.text.trim(),
         },
       );
       if (mounted) Navigator.pop(context, true);
@@ -2128,6 +2163,7 @@ class _StatusOverrideDialogState extends State<_StatusOverrideDialog> {
               ),
               if (!_clearOverride) ...[
                 DropdownButtonFormField<String>(
+                  isExpanded: true,
                   initialValue: _attendanceStatuses.contains(_status)
                       ? _status
                       : 'present',
@@ -2288,8 +2324,9 @@ class _ManagerLeaveApplyDialogState extends State<_ManagerLeaveApplyDialog> {
     _activeStaff = widget.staffList
         .where((s) => s['active'] != false && s['id'] != null)
         .toList();
-    _staffId =
-        _activeStaff.isNotEmpty ? _activeStaff.first['id']?.toString() : null;
+    _staffId = _activeStaff.isNotEmpty
+        ? _activeStaff.first['id']?.toString()
+        : null;
     _leaveTypeId = widget.leaveTypes.isNotEmpty
         ? widget.leaveTypes.first['id']?.toString()
         : null;
@@ -2363,7 +2400,9 @@ class _ManagerLeaveApplyDialogState extends State<_ManagerLeaveApplyDialog> {
                   .map(
                     (s) => DropdownMenuItem(
                       value: s['id']?.toString(),
-                      child: Text('${s['staff_code'] ?? ''} • ${s['name'] ?? ''}'),
+                      child: Text(
+                        '${s['staff_code'] ?? ''} • ${s['name'] ?? ''}',
+                      ),
                     ),
                   )
                   .toList(),

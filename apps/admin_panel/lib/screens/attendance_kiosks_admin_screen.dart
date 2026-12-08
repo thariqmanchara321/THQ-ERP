@@ -75,26 +75,43 @@ class _AttendanceKiosksAdminScreenState
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Kiosk Name *')),
+              TextField(
+                controller: nameCtrl,
+                decoration: const InputDecoration(labelText: 'Kiosk Name *'),
+              ),
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: locId,
-                decoration: const InputDecoration(labelText: 'Branch Location *'),
+                decoration: const InputDecoration(
+                  labelText: 'Branch Location *',
+                ),
                 items: activeLocs
-                    .map((l) => DropdownMenuItem(value: l['id'].toString(), child: Text('${l['location_code']} • ${l['name']}')))
+                    .map(
+                      (l) => DropdownMenuItem(
+                        value: l['id'].toString(),
+                        child: Text('${l['location_code']} • ${l['name']}'),
+                      ),
+                    )
                     .toList(),
                 onChanged: (v) => setLocal(() => locId = v ?? locId),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () async {
                 final res = await _service.attendanceKiosks(
                   tenantId: widget.tenantId,
                   action: 'create',
-                  data: {'device_name': nameCtrl.text.trim(), 'location_id': locId},
+                  data: {
+                    'device_name': nameCtrl.text.trim(),
+                    'location_id': locId,
+                  },
                 );
                 if (ctx.mounted) Navigator.pop(ctx);
                 if (mounted) await _showCode(res);
@@ -120,12 +137,22 @@ class _AttendanceKiosksAdminScreenState
         actions: [
           TextButton(
             onPressed: () {
-              Clipboard.setData(ClipboardData(text: '${res['business_code']} / ${res['activation_code']}'));
-              ThqNotify.showSnackBar(context, const SnackBar(content: Text('Copied activation details.')));
+              Clipboard.setData(
+                ClipboardData(
+                  text: '${res['business_code']} / ${res['activation_code']}',
+                ),
+              );
+              ThqNotify.showSnackBar(
+                context,
+                const SnackBar(content: Text('Copied activation details.')),
+              );
             },
             child: const Text('Copy'),
           ),
-          FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Done')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Done'),
+          ),
         ],
       ),
     );
@@ -153,15 +180,26 @@ class _AttendanceKiosksAdminScreenState
               padding: const EdgeInsets.all(12),
               children: [
                 if (_error != null)
-                  Text(_error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+                  Text(
+                    _error!,
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
+                  ),
                 Card(
                   child: ListTile(
                     leading: Icon(
-                      _moduleEnabled ? Icons.verified_outlined : Icons.pause_circle_outline,
+                      _moduleEnabled
+                          ? Icons.verified_outlined
+                          : Icons.pause_circle_outline,
                       color: _moduleEnabled ? Colors.green : Colors.orange,
                     ),
-                    title: Text('Attendance Module: ${_moduleEnabled ? "Enabled" : "Disabled"}'),
-                    subtitle: const Text('Enable or disable the Attendance & Workforce module from Business Details -> Module Access.'),
+                    title: Text(
+                      'Attendance Module: ${_moduleEnabled ? "Enabled" : "Disabled"}',
+                    ),
+                    subtitle: const Text(
+                      'Enable or disable the Attendance & Workforce module from Business Details -> Module Access.',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -169,7 +207,9 @@ class _AttendanceKiosksAdminScreenState
                   (d) => Card(
                     child: ListTile(
                       leading: const Icon(Icons.tablet_android),
-                      title: Text('${d['device_code']} • ${d['device_name']} [${d['status']}]'),
+                      title: Text(
+                        '${d['device_code']} • ${d['device_name']} [${d['status']}]',
+                      ),
                       subtitle: Text(
                         'Branch: ${d['location_name']} • Last heartbeat: ${d['last_heartbeat_at'] ?? 'Never'} • Drift: ${d['clock_drift_seconds'] ?? 0}s',
                       ),

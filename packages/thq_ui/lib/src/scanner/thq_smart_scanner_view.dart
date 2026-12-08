@@ -158,14 +158,18 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
       result = widget.controller!.submitScan(
         rawValue,
         format: format,
-        source: format == SmartBarcodeFormat.qrCode ? ScannerSource.qr : ScannerSource.camera,
+        source: format == SmartBarcodeFormat.qrCode
+            ? ScannerSource.qr
+            : ScannerSource.camera,
         deviceId: widget.deviceId,
       );
     } else {
       result = SmartScanResult.valid(
         rawValue: rawValue,
         format: format,
-        source: format == SmartBarcodeFormat.qrCode ? ScannerSource.qr : ScannerSource.camera,
+        source: format == SmartBarcodeFormat.qrCode
+            ? ScannerSource.qr
+            : ScannerSource.camera,
         deviceId: widget.deviceId,
       );
     }
@@ -258,7 +262,9 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
               windowSize: widget.scanWindowSize,
               borderColor: _showCorruptFrameWarning
                   ? Colors.redAccent
-                  : (_hasScannedRecently ? Colors.greenAccent : colorScheme.primary),
+                  : (_hasScannedRecently
+                        ? Colors.greenAccent
+                        : colorScheme.primary),
               scanLineFraction: _laserAnim.value,
             ),
           ),
@@ -268,7 +274,10 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
             child: Align(
               alignment: Alignment.topCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
                 child: Row(
                   children: [
                     if (widget.onClose != null)
@@ -283,7 +292,10 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black54,
                           borderRadius: BorderRadius.circular(20),
@@ -313,37 +325,59 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
               child: Align(
                 alignment: Alignment.bottomCenter,
                 child: Padding(
-                  padding: const EdgeInsets.only(bottom: 24, left: 16, right: 16),
+                  padding: const EdgeInsets.only(
+                    bottom: 24,
+                    left: 16,
+                    right: 16,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       if (_lastScannedCode != null)
                         Container(
                           margin: const EdgeInsets.only(bottom: 12),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
                           decoration: BoxDecoration(
-                            color: Colors.green.shade900.withValues(alpha: 0.85),
+                            color: Colors.green.shade900.withValues(
+                              alpha: 0.85,
+                            ),
                             borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.greenAccent.withValues(alpha: 0.5)),
+                            border: Border.all(
+                              color: Colors.greenAccent.withValues(alpha: 0.5),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.check_circle, color: Colors.greenAccent, size: 16),
+                              const Icon(
+                                Icons.check_circle,
+                                color: Colors.greenAccent,
+                                size: 16,
+                              ),
                               const SizedBox(width: 8),
-                              Text(
-                                _lastScannedCode!,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
+                              Flexible(
+                                child: Text(
+                                  _lastScannedCode!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withValues(alpha: 0.75),
                           borderRadius: BorderRadius.circular(30),
@@ -355,30 +389,45 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
                               onPressed: _toggleTorch,
                               icon: Icon(
                                 _isTorchOn ? Icons.flash_on : Icons.flash_off,
-                                color: _isTorchOn ? Colors.amberAccent : Colors.white70,
+                                color: _isTorchOn
+                                    ? Colors.amberAccent
+                                    : Colors.white70,
                               ),
                               tooltip: 'Toggle Flashlight',
                             ),
                             const SizedBox(width: 12),
                             TextButton.icon(
                               onPressed: _cycleZoom,
-                              icon: const Icon(Icons.zoom_in, color: Colors.white70, size: 18),
+                              icon: const Icon(
+                                Icons.zoom_in,
+                                color: Colors.white70,
+                                size: 18,
+                              ),
                               label: Text(
                                 switch (_zoomFactor) {
                                   0.0 => '1x',
                                   0.5 => '2x',
                                   _ => '3x',
                                 },
-                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                               style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 12),
                             IconButton(
                               onPressed: _switchCamera,
-                              icon: const Icon(Icons.flip_camera_ios, color: Colors.white70),
+                              icon: const Icon(
+                                Icons.flip_camera_ios,
+                                color: Colors.white70,
+                              ),
                               tooltip: 'Switch Camera',
                             ),
                           ],
@@ -404,7 +453,11 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.qr_code_scanner, size: 36, color: Colors.blueGrey),
+                const Icon(
+                  Icons.qr_code_scanner,
+                  size: 36,
+                  color: Colors.blueGrey,
+                ),
                 const SizedBox(height: 10),
                 const Text(
                   'Camera Scanner Unavailable on Desktop',
@@ -420,10 +473,7 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
                 ),
                 if (widget.onClose != null) ...[
                   const SizedBox(height: 12),
-                  ThqPrimaryButton(
-                    label: 'Close',
-                    onPressed: widget.onClose,
-                  ),
+                  ThqPrimaryButton(label: 'Close', onPressed: widget.onClose),
                 ],
               ],
             ),
@@ -435,7 +485,7 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
 
   Widget _buildPermissionDenied(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ThqCard(
           child: Padding(
@@ -443,7 +493,11 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.videocam_off, size: 48, color: Colors.redAccent),
+                const Icon(
+                  Icons.videocam_off,
+                  size: 48,
+                  color: Colors.redAccent,
+                ),
                 const SizedBox(height: 16),
                 const Text(
                   'Camera Permission Denied',
@@ -475,7 +529,7 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
 
   Widget _buildErrorState(BuildContext context) {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: ThqCard(
           child: Padding(
@@ -483,11 +537,18 @@ class _ThqSmartScannerViewState extends State<ThqSmartScannerView>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline, size: 48, color: Colors.amberAccent),
+                const Icon(
+                  Icons.error_outline,
+                  size: 48,
+                  color: Colors.amberAccent,
+                ),
                 const SizedBox(height: 16),
                 Text(
                   _errorMessage ?? 'Scanner error',
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 16),
@@ -557,20 +618,52 @@ class _ScannerOverlayPainter extends CustomPainter {
     const cornerLen = 22.0;
 
     // Top-left
-    canvas.drawLine(rect.topLeft, rect.topLeft + const Offset(cornerLen, 0), cornerPaint);
-    canvas.drawLine(rect.topLeft, rect.topLeft + const Offset(0, cornerLen), cornerPaint);
+    canvas.drawLine(
+      rect.topLeft,
+      rect.topLeft + const Offset(cornerLen, 0),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      rect.topLeft,
+      rect.topLeft + const Offset(0, cornerLen),
+      cornerPaint,
+    );
 
     // Top-right
-    canvas.drawLine(rect.topRight, rect.topRight + const Offset(-cornerLen, 0), cornerPaint);
-    canvas.drawLine(rect.topRight, rect.topRight + const Offset(0, cornerLen), cornerPaint);
+    canvas.drawLine(
+      rect.topRight,
+      rect.topRight + const Offset(-cornerLen, 0),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      rect.topRight,
+      rect.topRight + const Offset(0, cornerLen),
+      cornerPaint,
+    );
 
     // Bottom-left
-    canvas.drawLine(rect.bottomLeft, rect.bottomLeft + const Offset(cornerLen, 0), cornerPaint);
-    canvas.drawLine(rect.bottomLeft, rect.bottomLeft + const Offset(0, -cornerLen), cornerPaint);
+    canvas.drawLine(
+      rect.bottomLeft,
+      rect.bottomLeft + const Offset(cornerLen, 0),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      rect.bottomLeft,
+      rect.bottomLeft + const Offset(0, -cornerLen),
+      cornerPaint,
+    );
 
     // Bottom-right
-    canvas.drawLine(rect.bottomRight, rect.bottomRight + const Offset(-cornerLen, 0), cornerPaint);
-    canvas.drawLine(rect.bottomRight, rect.bottomRight + const Offset(0, -cornerLen), cornerPaint);
+    canvas.drawLine(
+      rect.bottomRight,
+      rect.bottomRight + const Offset(-cornerLen, 0),
+      cornerPaint,
+    );
+    canvas.drawLine(
+      rect.bottomRight,
+      rect.bottomRight + const Offset(0, -cornerLen),
+      cornerPaint,
+    );
 
     // 4. Animated scanning laser line
     final laserY = rect.top + (rect.height * scanLineFraction);
@@ -584,7 +677,11 @@ class _ScannerOverlayPainter extends CustomPainter {
       ).createShader(Rect.fromLTWH(rect.left, laserY, rect.width, 2))
       ..strokeWidth = 2.0;
 
-    canvas.drawLine(Offset(rect.left + 4, laserY), Offset(rect.right - 4, laserY), laserPaint);
+    canvas.drawLine(
+      Offset(rect.left + 4, laserY),
+      Offset(rect.right - 4, laserY),
+      laserPaint,
+    );
   }
 
   @override

@@ -179,6 +179,7 @@ class _AggregateFreightScreenState extends State<AggregateFreightScreen> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: mode,
                     decoration: const InputDecoration(
                       labelText: 'Freight mode',
@@ -502,6 +503,7 @@ class _AggregateFreightScreenState extends State<AggregateFreightScreen> {
                       ),
                       const SizedBox(height: 10),
                       DropdownButtonFormField<String>(
+                        isExpanded: true,
                         initialValue: paymentMethod,
                         decoration: const InputDecoration(
                           labelText: 'Payment method',

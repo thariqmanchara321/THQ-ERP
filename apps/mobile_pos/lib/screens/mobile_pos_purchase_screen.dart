@@ -517,6 +517,7 @@ class _MobilePosPurchaseScreenState extends State<MobilePosPurchaseScreen> {
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: _paymentMethod,
                                   decoration: const InputDecoration(
                                     labelText: 'Payment Method',

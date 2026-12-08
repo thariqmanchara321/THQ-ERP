@@ -26,7 +26,15 @@ enum ThqDatePreset {
         return DateTimeRange(start: todayStart, end: todayEnd);
       case ThqDatePreset.yesterday:
         final yStart = todayStart.subtract(const Duration(days: 1));
-        final yEnd = DateTime(yStart.year, yStart.month, yStart.day, 23, 59, 59, 999);
+        final yEnd = DateTime(
+          yStart.year,
+          yStart.month,
+          yStart.day,
+          23,
+          59,
+          59,
+          999,
+        );
         return DateTimeRange(start: yStart, end: yEnd);
       case ThqDatePreset.days7:
         final start = todayStart.subtract(const Duration(days: 6));
@@ -41,7 +49,10 @@ enum ThqDatePreset {
         final start = DateTime(now.year, now.month, 1);
         return DateTimeRange(start: start, end: todayEnd);
       case ThqDatePreset.custom:
-        return DateTimeRange(start: todayStart.subtract(const Duration(days: 29)), end: todayEnd);
+        return DateTimeRange(
+          start: todayStart.subtract(const Duration(days: 29)),
+          end: todayEnd,
+        );
     }
   }
 }
@@ -77,8 +88,18 @@ class ThqDateRangeSelector extends StatelessWidget {
 
   String _formatDate(DateTime d) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
@@ -86,7 +107,8 @@ class ThqDateRangeSelector extends StatelessWidget {
   String get _rangeLabel {
     final startStr = _formatDate(selectedRange.start);
     final endStr = _formatDate(selectedRange.end);
-    final diffDays = selectedRange.end.difference(selectedRange.start).inDays + 1;
+    final diffDays =
+        selectedRange.end.difference(selectedRange.start).inDays + 1;
     if (selectedRange.start.year == selectedRange.end.year &&
         selectedRange.start.month == selectedRange.end.month &&
         selectedRange.start.day == selectedRange.end.day) {
@@ -110,8 +132,20 @@ class ThqDateRangeSelector extends StatelessWidget {
 
     if (picked != null) {
       // Validate start <= end
-      final cleanStart = DateTime(picked.start.year, picked.start.month, picked.start.day);
-      final cleanEnd = DateTime(picked.end.year, picked.end.month, picked.end.day, 23, 59, 59, 999);
+      final cleanStart = DateTime(
+        picked.start.year,
+        picked.start.month,
+        picked.start.day,
+      );
+      final cleanEnd = DateTime(
+        picked.end.year,
+        picked.end.month,
+        picked.end.day,
+        23,
+        59,
+        59,
+        999,
+      );
       if (!cleanEnd.isBefore(cleanStart)) {
         final validated = DateTimeRange(start: cleanStart, end: cleanEnd);
         onPresetChanged?.call(ThqDatePreset.custom);
@@ -138,12 +172,16 @@ class ThqDateRangeSelector extends StatelessWidget {
               // Presets Dropdown
               DropdownButtonHideUnderline(
                 child: Container(
-                  height: 34,
+                  constraints: const BoxConstraints(minHeight: 34),
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.5,
+                    ),
                     borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
-                    border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: DropdownButton<ThqDatePreset>(
                     value: activePreset ?? ThqDatePreset.custom,
@@ -156,7 +194,11 @@ class ThqDateRangeSelector extends StatelessWidget {
                     items: supportedPresets.map((p) {
                       return DropdownMenuItem<ThqDatePreset>(
                         value: p,
-                        child: Text(p.label),
+                        child: Text(
+                          p.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       );
                     }).toList(),
                     onChanged: (newPreset) {
@@ -178,11 +220,17 @@ class ThqDateRangeSelector extends StatelessWidget {
                 icon: const Icon(Icons.calendar_month_outlined, size: 16),
                 label: Text(
                   _rangeLabel,
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
                   ),
@@ -201,38 +249,59 @@ class ThqDateRangeSelector extends StatelessWidget {
             // Preset Segmented Chips / Buttons
             Container(
               decoration: BoxDecoration(
-                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                color: colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.35,
+                ),
                 borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
-                border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: colorScheme.outlineVariant.withValues(alpha: 0.5),
+                ),
               ),
               padding: const EdgeInsets.all(2),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: supportedPresets.where((p) => p != ThqDatePreset.custom).map((p) {
-                  final isSelected = activePreset == p;
-                  return InkWell(
-                    onTap: () {
-                      onPresetChanged?.call(p);
-                      onRangeChanged(p.toRange());
-                    },
-                    borderRadius: BorderRadius.circular(ThqTokens.radiusSmall),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: isSelected ? colorScheme.primary : Colors.transparent,
-                        borderRadius: BorderRadius.circular(ThqTokens.radiusSmall),
-                      ),
-                      child: Text(
-                        p.label,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                          color: isSelected ? colorScheme.onPrimary : colorScheme.onSurfaceVariant,
+              child: Wrap(
+                spacing: 2,
+                runSpacing: 2,
+                children: supportedPresets
+                    .where((p) => p != ThqDatePreset.custom)
+                    .map((p) {
+                      final isSelected = activePreset == p;
+                      return InkWell(
+                        onTap: () {
+                          onPresetChanged?.call(p);
+                          onRangeChanged(p.toRange());
+                        },
+                        borderRadius: BorderRadius.circular(
+                          ThqTokens.radiusSmall,
                         ),
-                      ),
-                    ),
-                  );
-                }).toList(),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? colorScheme.primary
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(
+                              ThqTokens.radiusSmall,
+                            ),
+                          ),
+                          child: Text(
+                            p.label,
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? colorScheme.onPrimary
+                                  : colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                      );
+                    })
+                    .toList(),
               ),
             ),
 
@@ -242,14 +311,20 @@ class ThqDateRangeSelector extends StatelessWidget {
               icon: Icon(
                 Icons.calendar_month,
                 size: 15,
-                color: activePreset == ThqDatePreset.custom ? colorScheme.primary : colorScheme.onSurfaceVariant,
+                color: activePreset == ThqDatePreset.custom
+                    ? colorScheme.primary
+                    : colorScheme.onSurfaceVariant,
               ),
               label: Text(
                 _rangeLabel,
                 style: TextStyle(
                   fontSize: 11.5,
-                  fontWeight: activePreset == ThqDatePreset.custom ? FontWeight.w600 : FontWeight.w500,
-                  color: activePreset == ThqDatePreset.custom ? colorScheme.primary : colorScheme.onSurface,
+                  fontWeight: activePreset == ThqDatePreset.custom
+                      ? FontWeight.w600
+                      : FontWeight.w500,
+                  color: activePreset == ThqDatePreset.custom
+                      ? colorScheme.primary
+                      : colorScheme.onSurface,
                 ),
               ),
               style: OutlinedButton.styleFrom(
@@ -259,7 +334,10 @@ class ThqDateRangeSelector extends StatelessWidget {
                       ? colorScheme.primary
                       : colorScheme.outlineVariant.withValues(alpha: 0.6),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
                 ),

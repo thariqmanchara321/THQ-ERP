@@ -144,19 +144,32 @@ class _ReturnsRegisterScreenState extends State<ReturnsRegisterScreen> {
                   final type = DropdownButtonFormField<String>(
                     initialValue: _type,
                     isDense: true,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Type'),
                     items: const [
                       DropdownMenuItem(
                         value: 'all',
-                        child: Text('All Returns'),
+                        child: Text(
+                          'All Returns',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'sale',
-                        child: Text('Sales Returns'),
+                        child: Text(
+                          'Sales Returns',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       DropdownMenuItem(
                         value: 'purchase',
-                        child: Text('Purchase Returns'),
+                        child: Text(
+                          'Purchase Returns',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                     onChanged: (value) async {
@@ -224,19 +237,46 @@ class _ReturnsRegisterScreenState extends State<ReturnsRegisterScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            SizedBox(
-              height: 54,
-              child: Row(
-                children: [
-                  Expanded(child: _MiniMetric('Rows', '${_rows.length}')),
-                  const SizedBox(width: 5),
-                  Expanded(child: _MiniMetric('Sales Returns', _money(sales))),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: _MiniMetric('Purchase Returns', _money(purchases)),
-                  ),
-                ],
-              ),
+            LayoutBuilder(
+              builder: (context, metricConstraints) {
+                if (metricConstraints.maxWidth < 460) {
+                  final half = (metricConstraints.maxWidth - 5) / 2;
+                  return Wrap(
+                    spacing: 5,
+                    runSpacing: 5,
+                    children: [
+                      SizedBox(
+                        width: half,
+                        child: _MiniMetric('Rows', '${_rows.length}'),
+                      ),
+                      SizedBox(
+                        width: half,
+                        child: _MiniMetric('Sales Returns', _money(sales)),
+                      ),
+                      SizedBox(
+                        width: metricConstraints.maxWidth,
+                        child: _MiniMetric(
+                          'Purchase Returns',
+                          _money(purchases),
+                        ),
+                      ),
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    Expanded(child: _MiniMetric('Rows', '${_rows.length}')),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: _MiniMetric('Sales Returns', _money(sales)),
+                    ),
+                    const SizedBox(width: 5),
+                    Expanded(
+                      child: _MiniMetric('Purchase Returns', _money(purchases)),
+                    ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 6),
             Expanded(
@@ -516,8 +556,8 @@ class _MiniMetric extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      height: 54,
-      padding: const EdgeInsets.symmetric(horizontal: 9),
+      constraints: const BoxConstraints(minHeight: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outlineVariant),

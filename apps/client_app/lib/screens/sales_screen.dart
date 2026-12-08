@@ -192,8 +192,8 @@ class _SalesScreenState extends State<SalesScreen> {
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
       child: Column(
         children: [
-          SizedBox(
-            height: 48,
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
             child: Row(
               children: [
                 Container(
@@ -238,7 +238,9 @@ class _SalesScreenState extends State<SalesScreen> {
                   onPressed: _refresh,
                   icon: const Icon(Icons.refresh_rounded, size: 19),
                 ),
-                if (_canManage && !widget.historyOnly && _showStandaloneNew) ...[
+                if (_canManage &&
+                    !widget.historyOnly &&
+                    _showStandaloneNew) ...[
                   const SizedBox(width: 4),
                   FilledButton.icon(
                     onPressed: _newSale,
@@ -294,7 +296,9 @@ class _SalesScreenState extends State<SalesScreen> {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (_canManage && !widget.historyOnly && _showStandaloneNew) ...[
+                        if (_canManage &&
+                            !widget.historyOnly &&
+                            _showStandaloneNew) ...[
                           const SizedBox(height: 10),
                           FilledButton.icon(
                             onPressed: _newSale,
@@ -928,8 +932,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
       discount: 0,
       taxRate: _gstApplicable ? product.taxRate : 0,
       cuttingChargeApplied: false,
-      manualPrice: widget.initialUnitPrice != null && widget.initialUnitPrice! > 0,
-      pricingSource: widget.initialUnitPrice != null && widget.initialUnitPrice! > 0
+      manualPrice:
+          widget.initialUnitPrice != null && widget.initialUnitPrice! > 0,
+      pricingSource:
+          widget.initialUnitPrice != null && widget.initialUnitPrice! > 0
           ? 'Negotiated Load Rate'
           : 'Material Yard load',
     );
@@ -2038,9 +2044,11 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
     if (widget.materialLoadId == null) return const SizedBox.shrink();
     final scheme = Theme.of(context).colorScheme;
     final totalQty = _lines.fold<double>(0.0, (sum, l) => sum + l.quantity);
-    final hasQtyDivergence = widget.initialQuantity != null &&
+    final hasQtyDivergence =
+        widget.initialQuantity != null &&
         (totalQty - widget.initialQuantity!).abs() > 0.001;
-    final hasCustomerDivergence = _invoiceContext?.lockedCustomerId != null &&
+    final hasCustomerDivergence =
+        _invoiceContext?.lockedCustomerId != null &&
         _customerId != _invoiceContext?.lockedCustomerId;
 
     return Container(
@@ -2072,7 +2080,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
               Expanded(
                 child: Text(
                   'Linked Material Load: ${widget.materialLoadId}',
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
                 ),
               ),
               Container(
@@ -2081,7 +2092,10 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
                   color: scheme.primaryContainer,
                   borderRadius: BorderRadius.circular(4),
                 ),
-                child: const Text('Draft Billing (Editable)', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                child: const Text(
+                  'Draft Billing (Editable)',
+                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
+                ),
               ),
             ],
           ),
@@ -2094,14 +2108,22 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
             const SizedBox(height: 4),
             Text(
               '⚠️ Invoiced quantity ($totalQty) differs from physical load measurement (${widget.initialQuantity} ${widget.initialUnitCode ?? ''}).',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber.shade900),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.amber.shade900,
+              ),
             ),
           ],
           if (hasCustomerDivergence) ...[
             const SizedBox(height: 4),
             Text(
               '⚠️ Billing customer diverged from ticket customer. Divergence audit event will be recorded on posting.',
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.amber.shade900),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: Colors.amber.shade900,
+              ),
             ),
           ],
         ],
@@ -2565,7 +2587,9 @@ class _NewSaleScreenState extends State<NewSaleScreen> {
 
   void _openEstimatePreview() {
     if (_lines.isEmpty) {
-      setState(() => _error = 'Add at least one product to generate an Estimate.');
+      setState(
+        () => _error = 'Add at least one product to generate an Estimate.',
+      );
       return;
     }
     final customer = _selectedCustomer;
@@ -3037,8 +3061,11 @@ class _AddSaleItemDialogState extends State<_AddSaleItemDialog> {
           }
           final product = _product;
           if (product != null) {
-            if (widget.initialUnitPrice != null && widget.initialUnitPrice! > 0) {
-              _priceController.text = widget.initialUnitPrice!.toStringAsFixed(2);
+            if (widget.initialUnitPrice != null &&
+                widget.initialUnitPrice! > 0) {
+              _priceController.text = widget.initialUnitPrice!.toStringAsFixed(
+                2,
+              );
               _priceEdited = true;
             } else {
               _priceController.text =
@@ -3420,6 +3447,7 @@ class _AddSaleItemDialogState extends State<_AddSaleItemDialog> {
             if ((product?.saleUnits.length ?? 0) > 1) ...[
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _unitId,
                 decoration: const InputDecoration(
                   labelText: 'Sale Unit',

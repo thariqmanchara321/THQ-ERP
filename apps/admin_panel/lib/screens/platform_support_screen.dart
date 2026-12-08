@@ -138,33 +138,52 @@ class _PlatformSupportScreenState extends State<PlatformSupportScreen> {
                                 ),
                               ),
                               const SizedBox(width: 12),
-                              DropdownButton<String>(
-                                value: row['status']?.toString(),
-                                items: const [
-                                  DropdownMenuItem(
-                                    value: 'open',
-                                    child: Text('Open'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'in_progress',
-                                    child: Text('In Progress'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'waiting_customer',
-                                    child: Text('Waiting'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'resolved',
-                                    child: Text('Resolved'),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: 'closed',
-                                    child: Text('Closed'),
-                                  ),
-                                ],
-                                onChanged: (v) {
-                                  if (v != null) _setStatus(row, v);
-                                },
+                              SizedBox(
+                                width: 140,
+                                child: DropdownButton<String>(
+                                  isExpanded: true,
+                                  value: row['status']?.toString(),
+                                  items: const [
+                                    DropdownMenuItem(
+                                      value: 'open',
+                                      child: Text(
+                                        'Open',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'in_progress',
+                                      child: Text(
+                                        'In Progress',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'waiting_customer',
+                                      child: Text(
+                                        'Waiting',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'resolved',
+                                      child: Text(
+                                        'Resolved',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    DropdownMenuItem(
+                                      value: 'closed',
+                                      child: Text(
+                                        'Closed',
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                  ],
+                                  onChanged: (v) {
+                                    if (v != null) _setStatus(row, v);
+                                  },
+                                ),
                               ),
                             ],
                           ),

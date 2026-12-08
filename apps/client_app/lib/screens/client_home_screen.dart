@@ -309,7 +309,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
               orElse: () => null,
             )
           : null;
-      _selectedModuleKey = deepMatch?.key ?? _preferredLandingModuleKey(modules);
+      _selectedModuleKey =
+          deepMatch?.key ?? _preferredLandingModuleKey(modules);
       _moduleInitialTab = deepMatch != null ? routeTarget.tabIndex : null;
       BrowserRouteHelper.syncBrowserUrl(
         _selectedModuleKey!,
@@ -318,7 +319,9 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     }
     try {
       _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-        if (data.event == AuthChangeEvent.signedOut && !_signingOut && mounted) {
+        if (data.event == AuthChangeEvent.signedOut &&
+            !_signingOut &&
+            mounted) {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (_) => const ClientLoginScreen()),
             (_) => false,
@@ -713,121 +716,127 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
         child: Scaffold(
           backgroundColor: workspaceBackground,
           body: Row(
-        children: [
-          AnimatedContainer(
-            width: width,
-            duration: (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            curve: Curves.easeOut,
-            decoration: BoxDecoration(
-              color: sidebarBackground,
-              border: Border(right: BorderSide(color: profile.border)),
-            ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  _brandHeader(collapsed: _navCollapsed, profile: profile),
-                  if (!_navCollapsed)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
-                      child: SizedBox(
-                        height: 34,
-                        child: TextField(
-                          controller: _menuSearch,
-                          onChanged: _onMenuSearchChanged,
-                          onSubmitted: (value) {
-                            if (value.trim().isNotEmpty) _openSearch(value);
-                          },
-                          decoration: const InputDecoration(
-                            isDense: true,
-                            hintText: 'Find anything...',
-                            prefixIcon: Icon(Icons.search, size: 17),
+            children: [
+              AnimatedContainer(
+                width: width,
+                duration:
+                    (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                decoration: BoxDecoration(
+                  color: sidebarBackground,
+                  border: Border(right: BorderSide(color: profile.border)),
+                ),
+                child: SafeArea(
+                  child: Column(
+                    children: [
+                      _brandHeader(collapsed: _navCollapsed, profile: profile),
+                      if (!_navCollapsed)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 2, 10, 8),
+                          child: SizedBox(
+                            height: 34,
+                            child: TextField(
+                              controller: _menuSearch,
+                              onChanged: _onMenuSearchChanged,
+                              onSubmitted: (value) {
+                                if (value.trim().isNotEmpty) _openSearch(value);
+                              },
+                              decoration: const InputDecoration(
+                                isDense: true,
+                                hintText: 'Find anything...',
+                                prefixIcon: Icon(Icons.search, size: 17),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                  Expanded(
-                    child: _navList(collapsed: _navCollapsed, profile: profile),
-                  ),
-                  const Divider(height: 1),
-                  _navAction(
-                    icon: _navCollapsed
-                        ? Icons.keyboard_double_arrow_right
-                        : Icons.keyboard_double_arrow_left,
-                    label: _navCollapsed ? 'Expand' : 'Collapse',
-                    collapsed: _navCollapsed,
-                    onTap: () {
-                      setState(() => _navCollapsed = !_navCollapsed);
-                      try {
-                        ThqDeviceAppearanceStore()
-                            .write(
-                              'thq.client.sidebar.collapsed',
-                              '$_navCollapsed',
-                            )
-                            .catchError((_) {});
-                      } catch (_) {}
-                    },
-                  ),
-                  _navAction(
-                    icon: Icons.logout_rounded,
-                    label: 'Sign Out',
-                    collapsed: _navCollapsed,
-                    onTap: _logout,
-                  ),
-                  const SizedBox(height: 4),
-                ],
-              ),
-            ),
-          ),
-          Expanded(
-            child: ColoredBox(
-              color: workspaceBackground,
-              child: Column(
-                children: [
-                  _topBar(selected, profile),
-                  _SubscriptionBanner(session: _session),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: profile.surface,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: profile.border),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: .035),
-                              blurRadius: 16,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
+                      Expanded(
+                        child: _navList(
+                          collapsed: _navCollapsed,
+                          profile: profile,
                         ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(13),
-                          child: ValueListenableBuilder<String?>(
-                            valueListenable:
-                                LocationScopeService.selectedLocationId,
-                            builder: (_, locationId, _) => FocusScope(
-                              node: _workspaceFocusScope,
-                              child: FocusTraversalGroup(
-                                policy: WidgetOrderTraversalPolicy(),
-                                child: KeyedSubtree(
-                                  key: ValueKey(
-                                    '${selected.key}:${locationId ?? 'all'}:$_contentGeneration',
-                                  ),
-                                  child: ThqPageEntrance(
-                                    child: _ModulePage(
-                                      module: selected,
-                                      session: _session,
-                                      initialTab: _moduleInitialTab,
-                                      args: _moduleArgs,
-                                      onSettingsSaved: _onSettingsSaved,
-                                      onBack: () => setState(
-                                        () => _selectedModuleKey =
-                                            _preferredLandingModuleKey(
-                                              _modules,
-                                            ),
+                      ),
+                      const Divider(height: 1),
+                      _navAction(
+                        icon: _navCollapsed
+                            ? Icons.keyboard_double_arrow_right
+                            : Icons.keyboard_double_arrow_left,
+                        label: _navCollapsed ? 'Expand' : 'Collapse',
+                        collapsed: _navCollapsed,
+                        onTap: () {
+                          setState(() => _navCollapsed = !_navCollapsed);
+                          try {
+                            ThqDeviceAppearanceStore()
+                                .write(
+                                  'thq.client.sidebar.collapsed',
+                                  '$_navCollapsed',
+                                )
+                                .catchError((_) {});
+                          } catch (_) {}
+                        },
+                      ),
+                      _navAction(
+                        icon: Icons.logout_rounded,
+                        label: 'Sign Out',
+                        collapsed: _navCollapsed,
+                        onTap: _logout,
+                      ),
+                      const SizedBox(height: 4),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ColoredBox(
+                  color: workspaceBackground,
+                  child: Column(
+                    children: [
+                      _topBar(selected, profile),
+                      _SubscriptionBanner(session: _session),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 4),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: profile.surface,
+                              borderRadius: BorderRadius.circular(14),
+                              border: Border.all(color: profile.border),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: .035),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 5),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(13),
+                              child: ValueListenableBuilder<String?>(
+                                valueListenable:
+                                    LocationScopeService.selectedLocationId,
+                                builder: (_, locationId, _) => FocusScope(
+                                  node: _workspaceFocusScope,
+                                  child: FocusTraversalGroup(
+                                    policy: WidgetOrderTraversalPolicy(),
+                                    child: KeyedSubtree(
+                                      key: ValueKey(
+                                        '${selected.key}:${locationId ?? 'all'}:$_contentGeneration',
+                                      ),
+                                      child: ThqPageEntrance(
+                                        child: _ModulePage(
+                                          module: selected,
+                                          session: _session,
+                                          initialTab: _moduleInitialTab,
+                                          args: _moduleArgs,
+                                          onSettingsSaved: _onSettingsSaved,
+                                          onBack: () => setState(
+                                            () => _selectedModuleKey =
+                                                _preferredLandingModuleKey(
+                                                  _modules,
+                                                ),
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -837,26 +846,24 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                           ),
                         ),
                       ),
-                    ),
-                  ),
-                  const Padding(
-                    key: ValueKey('client-workspace-status'),
-                    padding: EdgeInsets.fromLTRB(12, 1, 12, 3),
-                    child: Align(
-                      alignment: Alignment.centerRight,
-                      child: ThqVersionClock(
-                        version: ThqReleaseContract.appVersion,
-                        buildNumber: ThqReleaseContract.buildNumber,
-                        singleLine: true,
+                      const Padding(
+                        key: ValueKey('client-workspace-status'),
+                        padding: EdgeInsets.fromLTRB(12, 1, 12, 3),
+                        child: Align(
+                          alignment: Alignment.centerRight,
+                          child: ThqVersionClock(
+                            version: ThqReleaseContract.appVersion,
+                            buildNumber: ThqReleaseContract.buildNumber,
+                            singleLine: true,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
         ),
       ),
     );
@@ -1467,7 +1474,11 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
                     style: TextStyle(
                       fontSize: 11.5,
                       fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                      color: active ? (scheme.brightness == Brightness.dark ? Colors.white : primary) : inactive,
+                      color: active
+                          ? (scheme.brightness == Brightness.dark
+                                ? Colors.white
+                                : primary)
+                          : inactive,
                     ),
                   ),
                 ),
@@ -1517,8 +1528,9 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
             height: 32,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             child: Row(
-              mainAxisAlignment:
-                  collapsed ? MainAxisAlignment.center : MainAxisAlignment.start,
+              mainAxisAlignment: collapsed
+                  ? MainAxisAlignment.center
+                  : MainAxisAlignment.start,
               children: [
                 Icon(
                   icon,
@@ -1554,8 +1566,8 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
     final border = profile?.border ?? Theme.of(context).dividerColor;
 
     return Container(
-      height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
         color: profile?.surface ?? scheme.surface,
         border: Border(bottom: BorderSide(color: border)),
@@ -1604,7 +1616,9 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
               ],
             ),
           ),
-          _scopeSelector(width: 238),
+          _scopeSelector(
+            width: (MediaQuery.sizeOf(context).width - 48).clamp(130.0, 238.0),
+          ),
           const SizedBox(width: 6),
           IconButton(
             tooltip: _updatesAvailable
@@ -1778,9 +1792,7 @@ class _ClientHomeScreenState extends State<ClientHomeScreen> {
       },
     );
   }
-
 }
-
 
 class _SubscriptionBanner extends StatelessWidget {
   final ClientSession session;
@@ -1886,15 +1898,14 @@ class _ModulePage extends StatelessWidget {
       ),
       'expenses' => ExpensesScreen(session: session),
       'expense_analysis' => AdvancedExpenseReportScreen(session: session),
-      'advanced_expense_report' =>
-          AdvancedExpenseReportScreen(session: session),
+      'advanced_expense_report' => AdvancedExpenseReportScreen(
+        session: session,
+      ),
       'accounting' => AccountingScreen(session: session),
-      'daily_accounts' ||
-      'daily_accounts_report' =>
-          AccountingScreen(
-            session: session,
-            initialTab: AccountingWorkspaceTab.dailyAccounts,
-          ),
+      'daily_accounts' || 'daily_accounts_report' => AccountingScreen(
+        session: session,
+        initialTab: AccountingWorkspaceTab.dailyAccounts,
+      ),
       'gst_compliance' => GstV520EntryScreen(session: session),
       'audit_center' => AuditIntelligenceScreen(session: session),
       'reports' => ReportsCenterV500Screen(session: session),

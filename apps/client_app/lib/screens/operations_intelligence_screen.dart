@@ -71,25 +71,25 @@ class SectionState<T> {
   bool get hasData => error == null;
 
   SectionState<T> toLoading() => SectionState<T>(
-        data: data,
-        loading: true,
-        error: null,
-        lastLoaded: lastLoaded,
-      );
+    data: data,
+    loading: true,
+    error: null,
+    lastLoaded: lastLoaded,
+  );
 
   SectionState<T> toSuccess(T newData) => SectionState<T>(
-        data: newData,
-        loading: false,
-        error: null,
-        lastLoaded: DateTime.now(),
-      );
+    data: newData,
+    loading: false,
+    error: null,
+    lastLoaded: DateTime.now(),
+  );
 
   SectionState<T> toError(String err) => SectionState<T>(
-        data: data,
-        loading: false,
-        error: err,
-        lastLoaded: lastLoaded,
-      );
+    data: data,
+    loading: false,
+    error: err,
+    lastLoaded: lastLoaded,
+  );
 }
 
 /// Helper model for period-over-period metric comparisons.
@@ -179,27 +179,40 @@ class _OperationsIntelligenceScreenState
   IntelligencePeriod _selectedPeriod = IntelligencePeriod.days30;
   DateTimeRange _selectedRange = DateTimeRange(
     start: DateTime.now().subtract(const Duration(days: 29)),
-    end: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day, 23, 59, 59, 999),
+    end: DateTime(
+      DateTime.now().year,
+      DateTime.now().month,
+      DateTime.now().day,
+      23,
+      59,
+      59,
+      999,
+    ),
   );
 
   int get _effectiveDays {
     if (_selectedPeriod == IntelligencePeriod.custom) {
-      final diff = _selectedRange.end.difference(_selectedRange.start).inDays + 1;
+      final diff =
+          _selectedRange.end.difference(_selectedRange.start).inDays + 1;
       return diff.clamp(1, 730);
     }
     return _selectedPeriod.days;
   }
+
   int _requestSequence = 0;
 
   // Independent section states
-  SectionState<Map<String, dynamic>> _overviewState =
-      const SectionState(data: {});
-  SectionState<Map<String, dynamic>> _prevOverviewState =
-      const SectionState(data: {});
+  SectionState<Map<String, dynamic>> _overviewState = const SectionState(
+    data: {},
+  );
+  SectionState<Map<String, dynamic>> _prevOverviewState = const SectionState(
+    data: {},
+  );
   SectionState<Map<String, dynamic>> _salesIntelligenceState =
       const SectionState(data: {});
-  SectionState<List<Map<String, dynamic>>> _inventoryState =
-      const SectionState(data: []);
+  SectionState<List<Map<String, dynamic>>> _inventoryState = const SectionState(
+    data: [],
+  );
   SectionState<Map<String, dynamic>> _purchaseIntelligenceState =
       const SectionState(data: {});
   SectionState<Map<String, dynamic>> _supplierIntelligenceState =
@@ -210,12 +223,15 @@ class _OperationsIntelligenceScreenState
       const SectionState(data: []);
   SectionState<List<Map<String, dynamic>>> _supplierPayablesState =
       const SectionState(data: []);
-  SectionState<List<Map<String, dynamic>>> _reorderState =
-      const SectionState(data: []);
-  SectionState<List<Map<String, dynamic>>> _ordersState =
-      const SectionState(data: []);
-  SectionState<List<Map<String, dynamic>>> _storesState =
-      const SectionState(data: []);
+  SectionState<List<Map<String, dynamic>>> _reorderState = const SectionState(
+    data: [],
+  );
+  SectionState<List<Map<String, dynamic>>> _ordersState = const SectionState(
+    data: [],
+  );
+  SectionState<List<Map<String, dynamic>>> _storesState = const SectionState(
+    data: [],
+  );
   SectionState<List<Map<String, dynamic>>> _rebalancingState =
       const SectionState(data: []);
   SectionState<Map<String, dynamic>> _financialIntelligenceState =
@@ -226,8 +242,9 @@ class _OperationsIntelligenceScreenState
       const SectionState(data: {});
   SectionState<Map<String, dynamic>> _workforceIntelligenceState =
       const SectionState(data: {});
-  SectionState<Map<String, dynamic>> _actionCentreState =
-      const SectionState(data: {});
+  SectionState<Map<String, dynamic>> _actionCentreState = const SectionState(
+    data: {},
+  );
   SectionState<Map<String, dynamic>> _predictiveIntelligenceState =
       const SectionState(data: {});
   SectionState<Map<String, dynamic>> _simulationResultState =
@@ -312,14 +329,17 @@ class _OperationsIntelligenceScreenState
       if (mounted) setState(() {});
     });
 
-    LocationScopeService.selectedLocationId.addListener(_onLocationScopeChanged);
+    LocationScopeService.selectedLocationId.addListener(
+      _onLocationScopeChanged,
+    );
     _loadAll();
   }
 
   @override
   void didUpdateWidget(OperationsIntelligenceScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.initialTab != null && widget.initialTab != oldWidget.initialTab) {
+    if (widget.initialTab != null &&
+        widget.initialTab != oldWidget.initialTab) {
       final target = widget.initialTab!.clamp(0, _tabs.length - 1);
       if (_tabs.index != target) {
         _tabs.animateTo(target);
@@ -329,7 +349,9 @@ class _OperationsIntelligenceScreenState
 
   @override
   void dispose() {
-    LocationScopeService.selectedLocationId.removeListener(_onLocationScopeChanged);
+    LocationScopeService.selectedLocationId.removeListener(
+      _onLocationScopeChanged,
+    );
     _tabs.dispose();
     _search.dispose();
     super.dispose();
@@ -369,7 +391,10 @@ class _OperationsIntelligenceScreenState
 
   Future<void> _loadOperationalEfficiency([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _operationalEfficiencyState = _operationalEfficiencyState.toLoading());
+    setState(
+      () =>
+          _operationalEfficiencyState = _operationalEfficiencyState.toLoading(),
+    );
     try {
       final data = await _service.operationalEfficiency(
         tenantId: _tenantId,
@@ -377,10 +402,17 @@ class _OperationsIntelligenceScreenState
         days: _effectiveDays,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _operationalEfficiencyState = _operationalEfficiencyState.toSuccess(data));
+      setState(
+        () => _operationalEfficiencyState = _operationalEfficiencyState
+            .toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _operationalEfficiencyState = _operationalEfficiencyState.toError(e.toString()));
+      setState(
+        () => _operationalEfficiencyState = _operationalEfficiencyState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
@@ -421,7 +453,10 @@ class _OperationsIntelligenceScreenState
 
   Future<void> _loadWorkforceIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _workforceIntelligenceState = _workforceIntelligenceState.toLoading());
+    setState(
+      () =>
+          _workforceIntelligenceState = _workforceIntelligenceState.toLoading(),
+    );
     try {
       final data = await _service.workforceIntelligence(
         tenantId: _tenantId,
@@ -429,10 +464,17 @@ class _OperationsIntelligenceScreenState
         days: _effectiveDays,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _workforceIntelligenceState = _workforceIntelligenceState.toSuccess(data));
+      setState(
+        () => _workforceIntelligenceState = _workforceIntelligenceState
+            .toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _workforceIntelligenceState = _workforceIntelligenceState.toError(e.toString()));
+      setState(
+        () => _workforceIntelligenceState = _workforceIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
@@ -473,7 +515,10 @@ class _OperationsIntelligenceScreenState
 
   Future<void> _loadPredictiveIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _predictiveIntelligenceState = _predictiveIntelligenceState.toLoading());
+    setState(
+      () => _predictiveIntelligenceState = _predictiveIntelligenceState
+          .toLoading(),
+    );
     try {
       final data = await _service.predictiveIntelligence(
         tenantId: _tenantId,
@@ -481,10 +526,16 @@ class _OperationsIntelligenceScreenState
         horizonDays: _forecastHorizonDays,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _predictiveIntelligenceState = _predictiveIntelligenceState.toSuccess(data));
+      setState(
+        () => _predictiveIntelligenceState = _predictiveIntelligenceState
+            .toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _predictiveIntelligenceState = _predictiveIntelligenceState.toError(e.toString()));
+      setState(
+        () => _predictiveIntelligenceState = _predictiveIntelligenceState
+            .toError(e.toString()),
+      );
     }
   }
 
@@ -497,10 +548,16 @@ class _OperationsIntelligenceScreenState
         locationId: _locationId,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _savedSimulationsState = _savedSimulationsState.toSuccess(list));
+      setState(
+        () => _savedSimulationsState = _savedSimulationsState.toSuccess(list),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _savedSimulationsState = _savedSimulationsState.toError(e.toString()));
+      setState(
+        () => _savedSimulationsState = _savedSimulationsState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
@@ -584,15 +641,24 @@ class _OperationsIntelligenceScreenState
         locationId: _locationId,
       );
       if (!mounted) return;
-      setState(() => _simulationResultState = _simulationResultState.toSuccess(res));
+      setState(
+        () => _simulationResultState = _simulationResultState.toSuccess(res),
+      );
     } catch (e) {
       if (!mounted) return;
-      setState(() => _simulationResultState = _simulationResultState.toError(e.toString()));
+      setState(
+        () => _simulationResultState = _simulationResultState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _saveSimulationDialog() async {
-    final nameCtrl = TextEditingController(text: '${_simulationCategory.toUpperCase()} Scenario ${DateTime.now().month}/${DateTime.now().day}');
+    final nameCtrl = TextEditingController(
+      text:
+          '${_simulationCategory.toUpperCase()} Scenario ${DateTime.now().month}/${DateTime.now().day}',
+    );
     final notesCtrl = TextEditingController();
     final res = await showDialog<bool>(
       context: context,
@@ -608,13 +674,18 @@ class _OperationsIntelligenceScreenState
             const SizedBox(height: 12),
             TextField(
               controller: notesCtrl,
-              decoration: const InputDecoration(labelText: 'Management Notes / Assumptions'),
+              decoration: const InputDecoration(
+                labelText: 'Management Notes / Assumptions',
+              ),
               maxLines: 2,
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Save Scenario'),
@@ -636,13 +707,18 @@ class _OperationsIntelligenceScreenState
         );
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Simulation scenario saved successfully.')),
+          const SnackBar(
+            content: Text('Simulation scenario saved successfully.'),
+          ),
         );
         await _loadSavedSimulations();
       } catch (e) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save simulation: $e'), backgroundColor: Colors.red),
+          SnackBar(
+            content: Text('Failed to save simulation: $e'),
+            backgroundColor: Colors.red,
+          ),
         );
       }
     }
@@ -662,7 +738,10 @@ class _OperationsIntelligenceScreenState
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to delete simulation: $e'), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text('Failed to delete simulation: $e'),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
@@ -675,11 +754,17 @@ class _OperationsIntelligenceScreenState
       final data = await _service.actionCentre(
         tenantId: _tenantId,
         locationId: _locationId,
-        engine: _actionCentreEngineFilter == 'all' ? null : _actionCentreEngineFilter,
-        severity: _actionCentreSeverityFilter == 'all' ? null : _actionCentreSeverityFilter,
+        engine: _actionCentreEngineFilter == 'all'
+            ? null
+            : _actionCentreEngineFilter,
+        severity: _actionCentreSeverityFilter == 'all'
+            ? null
+            : _actionCentreSeverityFilter,
         status: _actionCentreStatusFilter == 'all'
             ? null
-            : (_actionCentreStatusFilter == 'unresolved' ? null : _actionCentreStatusFilter),
+            : (_actionCentreStatusFilter == 'unresolved'
+                  ? null
+                  : _actionCentreStatusFilter),
         query: query,
         limit: 200,
       );
@@ -687,7 +772,9 @@ class _OperationsIntelligenceScreenState
       setState(() => _actionCentreState = _actionCentreState.toSuccess(data));
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _actionCentreState = _actionCentreState.toError(e.toString()));
+      setState(
+        () => _actionCentreState = _actionCentreState.toError(e.toString()),
+      );
     }
   }
 
@@ -725,7 +812,10 @@ class _OperationsIntelligenceScreenState
     }
   }
 
-  Future<void> _openTransitionDialog(Map<String, dynamic> finding, String toStatus) async {
+  Future<void> _openTransitionDialog(
+    Map<String, dynamic> finding,
+    String toStatus,
+  ) async {
     final noteController = TextEditingController();
     final statusLabel = toStatus.toUpperCase().replaceAll('_', ' ');
     final confirmed = await showDialog<bool>(
@@ -785,7 +875,9 @@ class _OperationsIntelligenceScreenState
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Failed transition: ${res['error'] ?? 'Unknown error'}'),
+              content: Text(
+                'Failed transition: ${res['error'] ?? 'Unknown error'}',
+              ),
               backgroundColor: Colors.red.shade800,
             ),
           );
@@ -804,7 +896,10 @@ class _OperationsIntelligenceScreenState
 
   Future<void> _loadFinancialIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _financialIntelligenceState = _financialIntelligenceState.toLoading());
+    setState(
+      () =>
+          _financialIntelligenceState = _financialIntelligenceState.toLoading(),
+    );
     try {
       final data = await _service.financialIntelligence(
         tenantId: _tenantId,
@@ -812,16 +907,25 @@ class _OperationsIntelligenceScreenState
         days: _effectiveDays,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _financialIntelligenceState = _financialIntelligenceState.toSuccess(data));
+      setState(
+        () => _financialIntelligenceState = _financialIntelligenceState
+            .toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _financialIntelligenceState = _financialIntelligenceState.toError(e.toString()));
+      setState(
+        () => _financialIntelligenceState = _financialIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _loadExpenseIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _expenseIntelligenceState = _expenseIntelligenceState.toLoading());
+    setState(
+      () => _expenseIntelligenceState = _expenseIntelligenceState.toLoading(),
+    );
     try {
       final query = _search.text.trim();
       final data = await _service.expenseIntelligence(
@@ -831,16 +935,26 @@ class _OperationsIntelligenceScreenState
         query: query,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _expenseIntelligenceState = _expenseIntelligenceState.toSuccess(data));
+      setState(
+        () => _expenseIntelligenceState = _expenseIntelligenceState.toSuccess(
+          data,
+        ),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _expenseIntelligenceState = _expenseIntelligenceState.toError(e.toString()));
+      setState(
+        () => _expenseIntelligenceState = _expenseIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _loadPurchaseIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _purchaseIntelligenceState = _purchaseIntelligenceState.toLoading());
+    setState(
+      () => _purchaseIntelligenceState = _purchaseIntelligenceState.toLoading(),
+    );
     try {
       final query = _search.text.trim();
       final data = await _service.purchaseIntelligence(
@@ -850,16 +964,26 @@ class _OperationsIntelligenceScreenState
         query: query,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _purchaseIntelligenceState = _purchaseIntelligenceState.toSuccess(data));
+      setState(
+        () => _purchaseIntelligenceState = _purchaseIntelligenceState.toSuccess(
+          data,
+        ),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _purchaseIntelligenceState = _purchaseIntelligenceState.toError(e.toString()));
+      setState(
+        () => _purchaseIntelligenceState = _purchaseIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _loadSupplierIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _supplierIntelligenceState = _supplierIntelligenceState.toLoading());
+    setState(
+      () => _supplierIntelligenceState = _supplierIntelligenceState.toLoading(),
+    );
     try {
       final query = _search.text.trim();
       final data = await _service.supplierIntelligence(
@@ -870,16 +994,27 @@ class _OperationsIntelligenceScreenState
         limit: 200,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _supplierIntelligenceState = _supplierIntelligenceState.toSuccess(data));
+      setState(
+        () => _supplierIntelligenceState = _supplierIntelligenceState.toSuccess(
+          data,
+        ),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _supplierIntelligenceState = _supplierIntelligenceState.toError(e.toString()));
+      setState(
+        () => _supplierIntelligenceState = _supplierIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
   Future<void> _loadProcurementIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _procurementIntelligenceState = _procurementIntelligenceState.toLoading());
+    setState(
+      () => _procurementIntelligenceState = _procurementIntelligenceState
+          .toLoading(),
+    );
     try {
       final query = _search.text.trim();
       final data = await _service.procurementIntelligence(
@@ -890,16 +1025,24 @@ class _OperationsIntelligenceScreenState
         limit: 500,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _procurementIntelligenceState = _procurementIntelligenceState.toSuccess(data));
+      setState(
+        () => _procurementIntelligenceState = _procurementIntelligenceState
+            .toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _procurementIntelligenceState = _procurementIntelligenceState.toError(e.toString()));
+      setState(
+        () => _procurementIntelligenceState = _procurementIntelligenceState
+            .toError(e.toString()),
+      );
     }
   }
 
   Future<void> _loadSalesIntelligence([int? seq]) async {
     final currentSeq = seq ?? ++_requestSequence;
-    setState(() => _salesIntelligenceState = _salesIntelligenceState.toLoading());
+    setState(
+      () => _salesIntelligenceState = _salesIntelligenceState.toLoading(),
+    );
     try {
       final query = _search.text.trim();
       final data = await _service.salesIntelligence(
@@ -909,10 +1052,16 @@ class _OperationsIntelligenceScreenState
         query: query,
       );
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _salesIntelligenceState = _salesIntelligenceState.toSuccess(data));
+      setState(
+        () => _salesIntelligenceState = _salesIntelligenceState.toSuccess(data),
+      );
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
-      setState(() => _salesIntelligenceState = _salesIntelligenceState.toError(e.toString()));
+      setState(
+        () => _salesIntelligenceState = _salesIntelligenceState.toError(
+          e.toString(),
+        ),
+      );
     }
   }
 
@@ -1036,8 +1185,9 @@ class _OperationsIntelligenceScreenState
     } catch (e) {
       if (!mounted || currentSeq != _requestSequence) return;
       setState(
-        () => _supplierPayablesState =
-            _supplierPayablesState.toError(e.toString()),
+        () => _supplierPayablesState = _supplierPayablesState.toError(
+          e.toString(),
+        ),
       );
     }
   }
@@ -1125,12 +1275,19 @@ class _OperationsIntelligenceScreenState
     return ComparisonMetric.calculate(curr, prev);
   }
 
-  ComparisonMetric _calcAovMetric(ComparisonMetric netSales, ComparisonMetric orderCount) {
+  ComparisonMetric _calcAovMetric(
+    ComparisonMetric netSales,
+    ComparisonMetric orderCount,
+  ) {
     final currAov = _n(_overviewState.data['average_order_value']) > 0
         ? _n(_overviewState.data['average_order_value'])
-        : (orderCount.current > 0 ? (netSales.current / orderCount.current) : 0.0);
+        : (orderCount.current > 0
+              ? (netSales.current / orderCount.current)
+              : 0.0);
     // Non-additive metric: compute previous AOV from previous net sales and previous order count
-    final prevAov = orderCount.previous > 0 ? (netSales.previous / orderCount.previous) : 0.0;
+    final prevAov = orderCount.previous > 0
+        ? (netSales.previous / orderCount.previous)
+        : 0.0;
     return ComparisonMetric.calculate(currAov, prevAov);
   }
 
@@ -1266,11 +1423,7 @@ class _OperationsIntelligenceScreenState
               final loading = item.isLoading();
               return Row(
                 children: [
-                  Icon(
-                    item.icon,
-                    size: 18,
-                    color: colorScheme.primary,
-                  ),
+                  Icon(item.icon, size: 18, color: colorScheme.primary),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -1319,8 +1472,9 @@ class _OperationsIntelligenceScreenState
                       item.title,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                         color: isSelected
                             ? colorScheme.primary
                             : colorScheme.onSurface,
@@ -1389,7 +1543,10 @@ class _OperationsIntelligenceScreenState
                 hintText: 'Search product / customer / supplier',
                 hintStyle: const TextStyle(fontSize: 11.5),
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 suffixIcon: _search.text.isEmpty
                     ? null
                     : IconButton(
@@ -1435,149 +1592,153 @@ class _OperationsIntelligenceScreenState
             ),
           );
 
-        final dropdownSelector = ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: isCompact ? constraints.maxWidth : (isDesktopWide ? 280 : 320),
-            maxWidth: isCompact ? constraints.maxWidth : (isDesktopWide ? 340 : 420),
-          ),
-          child: _buildSectionDropdown(context),
-        );
+          final dropdownSelector = ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: isCompact
+                  ? constraints.maxWidth
+                  : (isDesktopWide ? 280 : 320),
+              maxWidth: isCompact
+                  ? constraints.maxWidth
+                  : (isDesktopWide ? 340 : 420),
+            ),
+            child: _buildSectionDropdown(context),
+          );
 
-        final prevBtnKey = isCompact
-            ? const Key('operations_intelligence_prev_btn_compact')
-            : const Key('operations_intelligence_prev_btn');
-        final nextBtnKey = isCompact
-            ? const Key('operations_intelligence_next_btn_compact')
-            : const Key('operations_intelligence_next_btn');
+          final prevBtnKey = isCompact
+              ? const Key('operations_intelligence_prev_btn_compact')
+              : const Key('operations_intelligence_prev_btn');
+          final nextBtnKey = isCompact
+              ? const Key('operations_intelligence_next_btn_compact')
+              : const Key('operations_intelligence_next_btn');
 
-        final prevBtn = IconButton.outlined(
-          key: prevBtnKey,
-          icon: const Icon(Icons.chevron_left_rounded, size: 18),
-          tooltip: 'Previous section',
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-          onPressed: currentIndex > 0
-              ? () {
-                  _tabs.animateTo(currentIndex - 1);
-                  setState(() {});
-                }
-              : null,
-        );
+          final prevBtn = IconButton.outlined(
+            key: prevBtnKey,
+            icon: const Icon(Icons.chevron_left_rounded, size: 18),
+            tooltip: 'Previous section',
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            onPressed: currentIndex > 0
+                ? () {
+                    _tabs.animateTo(currentIndex - 1);
+                    setState(() {});
+                  }
+                : null,
+          );
 
-        final nextBtn = IconButton.outlined(
-          key: nextBtnKey,
-          icon: const Icon(Icons.chevron_right_rounded, size: 18),
-          tooltip: 'Next section',
-          visualDensity: VisualDensity.compact,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-          onPressed: currentIndex < sections.length - 1
-              ? () {
-                  _tabs.animateTo(currentIndex + 1);
-                  setState(() {});
-                }
-              : null,
-        );
+          final nextBtn = IconButton.outlined(
+            key: nextBtnKey,
+            icon: const Icon(Icons.chevron_right_rounded, size: 18),
+            tooltip: 'Next section',
+            visualDensity: VisualDensity.compact,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+            onPressed: currentIndex < sections.length - 1
+                ? () {
+                    _tabs.animateTo(currentIndex + 1);
+                    setState(() {});
+                  }
+                : null,
+          );
 
-        final sectionCounter = Text(
-          'Section ${currentIndex + 1} of ${sections.length}',
-          style: TextStyle(
-            fontSize: 11,
-            color: colorScheme.outline,
-          ),
-        );
+          final sectionCounter = Text(
+            'Section ${currentIndex + 1} of ${sections.length}',
+            style: TextStyle(fontSize: 11, color: colorScheme.outline),
+          );
 
-        if (isCompact) {
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Operations Intelligence',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    refreshBtn,
+                  ],
+                ),
+                const SizedBox(height: 6),
+                dropdownSelector,
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    prevBtn,
+                    const SizedBox(width: 6),
+                    nextBtn,
+                    const SizedBox(width: 8),
+                    sectionCounter,
+                  ],
+                ),
+                const SizedBox(height: 6),
+                searchField,
+                const SizedBox(height: 6),
+                dateSelector,
+              ],
+            );
+          }
+
+          // When width < 1250, place dateSelector on its own row to guarantee zero overflow
+          final isMidDesktop = constraints.maxWidth >= 1250;
+
           return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Operations Intelligence',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              SizedBox(
+                height: 36,
+                child: Row(
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Operations Intelligence',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                  ),
-                  refreshBtn,
-                ],
+                    searchField,
+                    if (isMidDesktop) ...[
+                      const SizedBox(width: 8),
+                      dateSelector,
+                    ],
+                    const SizedBox(width: 6),
+                    refreshBtn,
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              dropdownSelector,
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  prevBtn,
-                  const SizedBox(width: 6),
-                  nextBtn,
-                  const SizedBox(width: 8),
-                  sectionCounter,
-                ],
+              if (!isMidDesktop) ...[
+                const SizedBox(height: 4),
+                Align(alignment: Alignment.centerLeft, child: dateSelector),
+              ],
+              const SizedBox(height: 4),
+              SizedBox(
+                height: 36,
+                child: Row(
+                  children: [
+                    dropdownSelector,
+                    const SizedBox(width: 8),
+                    prevBtn,
+                    const SizedBox(width: 4),
+                    nextBtn,
+                    const SizedBox(width: 12),
+                    sectionCounter,
+                  ],
+                ),
               ),
-              const SizedBox(height: 6),
-              searchField,
-              const SizedBox(height: 6),
-              dateSelector,
             ],
           );
-        }
-
-        // When width < 1250, place dateSelector on its own row to guarantee zero overflow
-        final isMidDesktop = constraints.maxWidth >= 1250;
-
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SizedBox(
-              height: 36,
-              child: Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Operations Intelligence',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  searchField,
-                  if (isMidDesktop) ...[
-                    const SizedBox(width: 8),
-                    dateSelector,
-                  ],
-                  const SizedBox(width: 6),
-                  refreshBtn,
-                ],
-              ),
-            ),
-            if (!isMidDesktop) ...[
-              const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: dateSelector,
-              ),
-            ],
-            const SizedBox(height: 4),
-            SizedBox(
-              height: 36,
-              child: Row(
-                children: [
-                  dropdownSelector,
-                  const SizedBox(width: 8),
-                  prevBtn,
-                  const SizedBox(width: 4),
-                  nextBtn,
-                  const SizedBox(width: 12),
-                  sectionCounter,
-                ],
-              ),
-            ),
-          ],
-        );
-      },
-    ),
-  );
-}
+        },
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1834,7 +1995,8 @@ class _OperationsIntelligenceScreenState
             ),
             _metricCard(
               title: 'Out of Stock',
-              value: '${data['out_of_stock'] ?? data['out_of_stock_count'] ?? 0}',
+              value:
+                  '${data['out_of_stock'] ?? data['out_of_stock_count'] ?? 0}',
               icon: Icons.remove_shopping_cart_outlined,
               isWarning: _n(data['out_of_stock']) > 0,
             ),
@@ -1859,7 +2021,10 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 22),
 
         // Section 4: Working Capital Position
-        _sectionHeader('Business Position', Icons.account_balance_wallet_outlined),
+        _sectionHeader(
+          'Business Position',
+          Icons.account_balance_wallet_outlined,
+        ),
         const SizedBox(height: 10),
         Wrap(
           spacing: 12,
@@ -1892,7 +2057,10 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 22),
 
         // Section 5: Operational Attention Indicators
-        _sectionHeader('Operational Attention', Icons.notification_important_outlined),
+        _sectionHeader(
+          'Operational Attention',
+          Icons.notification_important_outlined,
+        ),
         const SizedBox(height: 10),
         _operationalPipelinesGrid(data),
         const SizedBox(height: 22),
@@ -1913,7 +2081,10 @@ class _OperationsIntelligenceScreenState
 
         // Section 7: Top Selling Products
         if ((data['top_products'] as List? ?? const []).isNotEmpty) ...[
-          _sectionHeader('Top Selling Products', Icons.local_fire_department_outlined),
+          _sectionHeader(
+            'Top Selling Products',
+            Icons.local_fire_department_outlined,
+          ),
           const SizedBox(height: 10),
           _topProductsTable(data['top_products'] as List),
         ],
@@ -1921,7 +2092,12 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _sectionHeader(String title, IconData icon, {String? subtitle, Widget? action}) {
+  Widget _sectionHeader(
+    String title,
+    IconData icon, {
+    String? subtitle,
+    Widget? action,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -2008,7 +2184,11 @@ class _OperationsIntelligenceScreenState
           if (isRestricted) ...[
             Row(
               children: [
-                Icon(Icons.lock_outline, size: 13, color: colors.onSurfaceVariant),
+                Icon(
+                  Icons.lock_outline,
+                  size: 13,
+                  color: colors.onSurfaceVariant,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
@@ -2072,8 +2252,8 @@ class _OperationsIntelligenceScreenState
     final color = isNeutral
         ? Colors.grey
         : isGood
-            ? Colors.green.shade700
-            : Colors.red.shade700;
+        ? Colors.green.shade700
+        : Colors.red.shade700;
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -2082,8 +2262,8 @@ class _OperationsIntelligenceScreenState
           isNeutral
               ? Icons.remove
               : isPositive
-                  ? Icons.arrow_upward
-                  : Icons.arrow_downward,
+              ? Icons.arrow_upward
+              : Icons.arrow_downward,
           size: 11,
           color: color,
         ),
@@ -2106,8 +2286,9 @@ class _OperationsIntelligenceScreenState
 
   Widget _statusBadge(String label, {bool isWarning = false}) {
     final theme = Theme.of(context);
-    final color =
-        isWarning ? theme.colorScheme.error : theme.colorScheme.primary;
+    final color = isWarning
+        ? theme.colorScheme.error
+        : theme.colorScheme.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -2138,11 +2319,7 @@ class _OperationsIntelligenceScreenState
         data['purchase_orders_awaiting_approval'] ?? 0,
         Icons.fact_check_outlined,
       ),
-      (
-        'Draft GRNs',
-        data['draft_grns'] ?? 0,
-        Icons.inventory_outlined,
-      ),
+      ('Draft GRNs', data['draft_grns'] ?? 0, Icons.inventory_outlined),
       (
         'Draft invoices',
         data['draft_purchase_invoices'] ?? 0,
@@ -2186,18 +2363,26 @@ class _OperationsIntelligenceScreenState
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
             color: hasAttention
-                ? Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3)
+                ? Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer.withValues(alpha: 0.3)
                 : Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(8),
             border: Border.all(
               color: hasAttention
                   ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)
-                  : Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  : Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.5),
             ),
           ),
           child: Row(
             children: [
-              Icon(item.$3, size: 16, color: Theme.of(context).colorScheme.primary),
+              Icon(
+                item.$3,
+                size: 16,
+                color: Theme.of(context).colorScheme.primary,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -2244,7 +2429,8 @@ class _OperationsIntelligenceScreenState
             ),
           ),
           OutlinedButton.icon(
-            onPressed: () => LocationScopeService.selectedLocationId.value = null,
+            onPressed: () =>
+                LocationScopeService.selectedLocationId.value = null,
             icon: const Icon(Icons.clear, size: 14),
             label: const Text('View All Stores'),
           ),
@@ -2275,11 +2461,24 @@ class _OperationsIntelligenceScreenState
       columns: [
         const ThqResponsiveColumn(title: 'Store / Location', flex: 3),
         const ThqResponsiveColumn(title: 'Net Sales', flex: 2, isNumeric: true),
-        if (_canViewCost) const ThqResponsiveColumn(title: 'Gross Profit', flex: 2, isNumeric: true),
+        if (_canViewCost)
+          const ThqResponsiveColumn(
+            title: 'Gross Profit',
+            flex: 2,
+            isNumeric: true,
+          ),
         const ThqResponsiveColumn(title: 'Orders', flex: 1, isNumeric: true),
         const ThqResponsiveColumn(title: 'Low / Out Stock', flex: 2),
-        const ThqResponsiveColumn(title: 'Receivables', flex: 2, isNumeric: true),
-        const ThqResponsiveColumn(title: 'Action', flex: 2, alignment: Alignment.center),
+        const ThqResponsiveColumn(
+          title: 'Receivables',
+          flex: 2,
+          isNumeric: true,
+        ),
+        const ThqResponsiveColumn(
+          title: 'Action',
+          flex: 2,
+          alignment: Alignment.center,
+        ),
       ],
       rows: storeRows.map((s) {
         final locId = s['location_id'] as String;
@@ -2287,15 +2486,27 @@ class _OperationsIntelligenceScreenState
         final lowStock = _n(sum['low_stock']).toInt();
         final outStock = _n(sum['out_of_stock']).toInt();
         return ThqResponsiveRow(
-          cardTitle: Text('${s['location_name']} (${s['location_code']})', style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            '${s['location_name']} (${s['location_code']})',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardBadge: lowStock > 0 || outStock > 0
               ? Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.orange.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: Text('$lowStock low • $outStock out', style: TextStyle(fontSize: 10, color: Colors.orange.shade900)),
+                  child: Text(
+                    '$lowStock low • $outStock out',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.orange.shade900,
+                    ),
+                  ),
                 )
               : null,
           cardFields: [
@@ -2306,14 +2517,39 @@ class _OperationsIntelligenceScreenState
           ],
           onTap: () => LocationScopeService.selectedLocationId.value = locId,
           cells: [
-            Text('${s['location_name']} (${s['location_code']})', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-            Text(_money(sum['net_sales']), style: const TextStyle(fontSize: 12)),
-            if (_canViewCost) Text(_money(sum['gross_profit']), style: const TextStyle(fontSize: 12)),
-            Text('${sum['order_count'] ?? 0}', style: const TextStyle(fontSize: 12)),
-            Text('$lowStock low • $outStock out', style: TextStyle(fontSize: 12, color: (lowStock > 0 || outStock > 0) ? Colors.orange.shade900 : null)),
-            Text(_money(sum['receivables']), style: const TextStyle(fontSize: 12)),
+            Text(
+              '${s['location_name']} (${s['location_code']})',
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+            Text(
+              _money(sum['net_sales']),
+              style: const TextStyle(fontSize: 12),
+            ),
+            if (_canViewCost)
+              Text(
+                _money(sum['gross_profit']),
+                style: const TextStyle(fontSize: 12),
+              ),
+            Text(
+              '${sum['order_count'] ?? 0}',
+              style: const TextStyle(fontSize: 12),
+            ),
+            Text(
+              '$lowStock low • $outStock out',
+              style: TextStyle(
+                fontSize: 12,
+                color: (lowStock > 0 || outStock > 0)
+                    ? Colors.orange.shade900
+                    : null,
+              ),
+            ),
+            Text(
+              _money(sum['receivables']),
+              style: const TextStyle(fontSize: 12),
+            ),
             TextButton(
-              onPressed: () => LocationScopeService.selectedLocationId.value = locId,
+              onPressed: () =>
+                  LocationScopeService.selectedLocationId.value = locId,
               child: const Text('Filter Store', style: TextStyle(fontSize: 11)),
             ),
           ],
@@ -2336,17 +2572,35 @@ class _OperationsIntelligenceScreenState
       rows: topProducts.map((p) {
         final row = Map<String, dynamic>.from(p as Map);
         return ThqResponsiveRow(
-          cardTitle: Text(row['product_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-          cardBadge: Text(row['sku']?.toString() ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          cardTitle: Text(
+            row['product_name']?.toString() ?? '',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          cardBadge: Text(
+            row['sku']?.toString() ?? '',
+            style: const TextStyle(fontSize: 11, color: Colors.grey),
+          ),
           cardFields: [
             ('Quantity Sold', _qty(row['quantity_sold'])),
             ('Revenue', _money(row['revenue'])),
           ],
           cells: [
-            Text(row['product_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-            Text(row['sku']?.toString() ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-            Text(_qty(row['quantity_sold']), style: const TextStyle(fontSize: 12)),
-            Text(_money(row['revenue']), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+            Text(
+              row['product_name']?.toString() ?? '',
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
+            Text(
+              row['sku']?.toString() ?? '',
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
+            ),
+            Text(
+              _qty(row['quantity_sold']),
+              style: const TextStyle(fontSize: 12),
+            ),
+            Text(
+              _money(row['revenue']),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+            ),
           ],
         );
       }).toList(),
@@ -2358,10 +2612,12 @@ class _OperationsIntelligenceScreenState
   // ==========================================================================
 
   Widget _salesIntelligenceTab() {
-    if (_salesIntelligenceState.loading && _salesIntelligenceState.data.isEmpty) {
+    if (_salesIntelligenceState.loading &&
+        _salesIntelligenceState.data.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_salesIntelligenceState.hasError && _salesIntelligenceState.data.isEmpty) {
+    if (_salesIntelligenceState.hasError &&
+        _salesIntelligenceState.data.isEmpty) {
       return _sectionError(
         'Sales Intelligence',
         _salesIntelligenceState.error,
@@ -2370,38 +2626,64 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _salesIntelligenceState.data;
-    final perf = data['performance'] is Map ? Map<String, dynamic>.from(data['performance'] as Map) : const <String, dynamic>{};
-    final curPerf = perf['current'] is Map ? Map<String, dynamic>.from(perf['current'] as Map) : const <String, dynamic>{};
-    final prevPerf = perf['previous'] is Map ? Map<String, dynamic>.from(perf['previous'] as Map) : const <String, dynamic>{};
+    final perf = data['performance'] is Map
+        ? Map<String, dynamic>.from(data['performance'] as Map)
+        : const <String, dynamic>{};
+    final curPerf = perf['current'] is Map
+        ? Map<String, dynamic>.from(perf['current'] as Map)
+        : const <String, dynamic>{};
+    final prevPerf = perf['previous'] is Map
+        ? Map<String, dynamic>.from(perf['previous'] as Map)
+        : const <String, dynamic>{};
 
-    final trends = data['trends'] is Map ? Map<String, dynamic>.from(data['trends'] as Map) : const <String, dynamic>{};
+    final trends = data['trends'] is Map
+        ? Map<String, dynamic>.from(data['trends'] as Map)
+        : const <String, dynamic>{};
     final dailyTrends =
-        (trends['daily'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (trends['daily'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final weeklyTrends =
-        (trends['weekly'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (trends['weekly'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final monthlyTrends =
-        (trends['monthly'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (trends['monthly'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
 
-    final products = data['products'] is Map ? Map<String, dynamic>.from(data['products'] as Map) : const <String, dynamic>{};
+    final products = data['products'] is Map
+        ? Map<String, dynamic>.from(data['products'] as Map)
+        : const <String, dynamic>{};
     final bestSelling =
-        (products['best_selling'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (products['best_selling'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final highestVolume =
-        (products['highest_volume'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (products['highest_volume'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final growingProducts =
-        (products['growing_products'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (products['growing_products'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final decliningProducts =
-        (products['declining_products'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (products['declining_products'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
 
     final categories =
-        (data['categories'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (data['categories'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
 
     final customerIntel = data['customer_intelligence'] is Map
         ? Map<String, dynamic>.from(data['customer_intelligence'] as Map)
@@ -2410,23 +2692,50 @@ class _OperationsIntelligenceScreenState
         ? Map<String, dynamic>.from(customerIntel['summary'] as Map)
         : const <String, dynamic>{};
     final custSegments =
-        (customerIntel['segments'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (customerIntel['segments'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
     final topCustomers =
-        (customerIntel['top_customers'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (customerIntel['top_customers'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
 
     final anomalies =
-        (data['anomalies'] as List?)?.map((e) => Map<String, dynamic>.from(e as Map)).toList() ??
-            const [];
+        (data['anomalies'] as List?)
+            ?.map((e) => Map<String, dynamic>.from(e as Map))
+            .toList() ??
+        const [];
 
-    final grossSales = ComparisonMetric.calculate(_n(curPerf['gross_sales']), _n(prevPerf['gross_sales']));
-    final netSales = ComparisonMetric.calculate(_n(curPerf['net_sales']), _n(prevPerf['net_sales']));
-    final returns = ComparisonMetric.calculate(_n(curPerf['returns']), _n(prevPerf['returns']));
-    final orders = ComparisonMetric.calculate(_n(curPerf['order_count']), _n(prevPerf['order_count']));
-    final aov = ComparisonMetric.calculate(_n(curPerf['aov']), _n(prevPerf['aov']));
-    final units = ComparisonMetric.calculate(_n(curPerf['units_sold']), _n(prevPerf['units_sold']));
-    final grossProfit = ComparisonMetric.calculate(_n(curPerf['gross_profit']), _n(prevPerf['gross_profit']));
+    final grossSales = ComparisonMetric.calculate(
+      _n(curPerf['gross_sales']),
+      _n(prevPerf['gross_sales']),
+    );
+    final netSales = ComparisonMetric.calculate(
+      _n(curPerf['net_sales']),
+      _n(prevPerf['net_sales']),
+    );
+    final returns = ComparisonMetric.calculate(
+      _n(curPerf['returns']),
+      _n(prevPerf['returns']),
+    );
+    final orders = ComparisonMetric.calculate(
+      _n(curPerf['order_count']),
+      _n(prevPerf['order_count']),
+    );
+    final aov = ComparisonMetric.calculate(
+      _n(curPerf['aov']),
+      _n(prevPerf['aov']),
+    );
+    final units = ComparisonMetric.calculate(
+      _n(curPerf['units_sold']),
+      _n(prevPerf['units_sold']),
+    );
+    final grossProfit = ComparisonMetric.calculate(
+      _n(curPerf['gross_profit']),
+      _n(prevPerf['gross_profit']),
+    );
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
@@ -2513,7 +2822,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Sales Anomaly & Integrity Indicators',
           Icons.notification_important_outlined,
-          subtitle: 'Automated signals for revenue drop, spikes, margin shifts, and return surges',
+          subtitle:
+              'Automated signals for revenue drop, spikes, margin shifts, and return surges',
         ),
         const SizedBox(height: 10),
         _salesAnomaliesSection(anomalies),
@@ -2523,20 +2833,30 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Sales Trends',
           Icons.auto_graph,
-          subtitle: 'Continuous daily series, trailing weekly trends, and trailing monthly volume',
+          subtitle:
+              'Continuous daily series, trailing weekly trends, and trailing monthly volume',
           action: SegmentedButton<String>(
             segments: [
               ButtonSegment(
                 value: 'daily',
-                label: Text('Daily (${dailyTrends.length}d)', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Daily (${dailyTrends.length}d)',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
               ButtonSegment(
                 value: 'weekly',
-                label: Text('Weekly (${weeklyTrends.length}w)', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Weekly (${weeklyTrends.length}w)',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
               ButtonSegment(
                 value: 'monthly',
-                label: Text('Monthly (${monthlyTrends.length}m)', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Monthly (${monthlyTrends.length}m)',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
             ],
             selected: {_trendViewMode},
@@ -2558,7 +2878,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Category Performance',
           Icons.category_outlined,
-          subtitle: 'Revenue contribution %, units sold, and period-over-period growth by category',
+          subtitle:
+              'Revenue contribution %, units sold, and period-over-period growth by category',
         ),
         const SizedBox(height: 10),
         _categoryPerformanceSection(categories),
@@ -2568,24 +2889,37 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Product Performance',
           Icons.inventory_outlined,
-          subtitle: 'Identify top revenue drivers, volume leaders, growing products, and declining items',
+          subtitle:
+              'Identify top revenue drivers, volume leaders, growing products, and declining items',
           action: SegmentedButton<String>(
             segments: [
               ButtonSegment(
                 value: 'best_selling',
-                label: Text('Best Selling (${bestSelling.length})', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Best Selling (${bestSelling.length})',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
               ButtonSegment(
                 value: 'highest_volume',
-                label: Text('High Volume (${highestVolume.length})', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'High Volume (${highestVolume.length})',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
               ButtonSegment(
                 value: 'growing',
-                label: Text('Growing (${growingProducts.length})', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Growing (${growingProducts.length})',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
               ButtonSegment(
                 value: 'declining',
-                label: Text('Declining (${decliningProducts.length})', style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  'Declining (${decliningProducts.length})',
+                  style: const TextStyle(fontSize: 11),
+                ),
               ),
             ],
             selected: {_salesProductTab},
@@ -2612,7 +2946,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Customer Purchasing & RFM Intelligence',
           Icons.people_outline,
-          subtitle: 'Acquisition, repeat purchasing, retention, and behavioral segmentation',
+          subtitle:
+              'Acquisition, repeat purchasing, retention, and behavioral segmentation',
         ),
         const SizedBox(height: 10),
         _customerIntelligenceSection(
@@ -2635,7 +2970,11 @@ class _OperationsIntelligenceScreenState
         ),
         child: Row(
           children: [
-            Icon(Icons.check_circle_outline, color: Colors.green.shade700, size: 20),
+            Icon(
+              Icons.check_circle_outline,
+              color: Colors.green.shade700,
+              size: 20,
+            ),
             const SizedBox(width: 12),
             const Expanded(
               child: Text(
@@ -2658,7 +2997,9 @@ class _OperationsIntelligenceScreenState
             : (isWarn ? Colors.orange.shade800 : Colors.blue.shade700);
         final bg = isCrit
             ? Colors.red.withValues(alpha: 0.06)
-            : (isWarn ? Colors.orange.withValues(alpha: 0.06) : Colors.blue.withValues(alpha: 0.06));
+            : (isWarn
+                  ? Colors.orange.withValues(alpha: 0.06)
+                  : Colors.blue.withValues(alpha: 0.06));
 
         return Container(
           margin: const EdgeInsets.only(bottom: 8),
@@ -2674,7 +3015,9 @@ class _OperationsIntelligenceScreenState
               Icon(
                 isCrit
                     ? Icons.error_outline
-                    : (isWarn ? Icons.warning_amber_rounded : Icons.info_outline),
+                    : (isWarn
+                          ? Icons.warning_amber_rounded
+                          : Icons.info_outline),
                 color: color,
                 size: 20,
               ),
@@ -2686,7 +3029,10 @@ class _OperationsIntelligenceScreenState
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
                           decoration: BoxDecoration(
                             color: color,
                             borderRadius: BorderRadius.circular(4),
@@ -2723,7 +3069,11 @@ class _OperationsIntelligenceScreenState
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.lightbulb_outline, size: 14, color: Colors.blueGrey),
+                          const Icon(
+                            Icons.lightbulb_outline,
+                            size: 14,
+                            color: Colors.blueGrey,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
@@ -2766,8 +3116,14 @@ class _OperationsIntelligenceScreenState
       return const Text('No daily sales recorded.');
     }
 
-    final maxNet = dailyTrends.fold<double>(0.0, (m, d) => math.max(m, _n(d['net_sales'])));
-    final totalNet = dailyTrends.fold<double>(0.0, (s, d) => s + _n(d['net_sales']));
+    final maxNet = dailyTrends.fold<double>(
+      0.0,
+      (m, d) => math.max(m, _n(d['net_sales'])),
+    );
+    final totalNet = dailyTrends.fold<double>(
+      0.0,
+      (s, d) => s + _n(d['net_sales']),
+    );
     final avgNet = dailyTrends.isNotEmpty ? totalNet / dailyTrends.length : 0.0;
     final zeroDays = dailyTrends.where((d) => _n(d['net_sales']) == 0).length;
     final theme = Theme.of(context);
@@ -2777,7 +3133,9 @@ class _OperationsIntelligenceScreenState
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2786,12 +3144,18 @@ class _OperationsIntelligenceScreenState
             children: [
               Text(
                 'Daily Revenue Series (${dailyTrends.length} continuous days)',
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               const Spacer(),
               Text(
                 'Avg: ${_money(avgNet)}/day  •  Active: ${dailyTrends.length - zeroDays}d  •  Peak: ${_money(maxNet)}',
-                style: TextStyle(fontSize: 11.5, color: theme.colorScheme.onSurfaceVariant),
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ],
           ),
@@ -2806,9 +3170,13 @@ class _OperationsIntelligenceScreenState
                   final net = _n(d['net_sales']);
                   final orders = _n(d['order_count']).toInt();
                   final heightPct = maxNet > 0 ? (net / maxNet) : 0.0;
-                  final barHeight = (heightPct * 95.0).clamp(net > 0 ? 6.0 : 2.0, 95.0);
+                  final barHeight = (heightPct * 95.0).clamp(
+                    net > 0 ? 6.0 : 2.0,
+                    95.0,
+                  );
                   final hasSales = net > 0;
-                  final dayStr = d['day_date']?.toString().split('-').last ?? '';
+                  final dayStr =
+                      d['day_date']?.toString().split('-').last ?? '';
 
                   return Tooltip(
                     message:
@@ -2835,7 +3203,9 @@ class _OperationsIntelligenceScreenState
                             decoration: BoxDecoration(
                               color: hasSales
                                   ? theme.colorScheme.primary
-                                  : theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+                                  : theme.colorScheme.outlineVariant.withValues(
+                                      alpha: 0.3,
+                                    ),
                               borderRadius: BorderRadius.circular(3),
                             ),
                           ),
@@ -2844,7 +3214,9 @@ class _OperationsIntelligenceScreenState
                             dayStr,
                             style: TextStyle(
                               fontSize: 9,
-                              color: hasSales ? theme.colorScheme.onSurface : Colors.grey,
+                              color: hasSales
+                                  ? theme.colorScheme.onSurface
+                                  : Colors.grey,
                             ),
                           ),
                         ],
@@ -2878,10 +3250,14 @@ class _OperationsIntelligenceScreenState
         final gross = _n(w['gross_sales']);
         final orders = _n(w['order_count']).toInt();
         final aov = orders > 0 ? net / orders : 0.0;
-        final weekLabel = w['label']?.toString() ?? w['week_start']?.toString() ?? '';
+        final weekLabel =
+            w['label']?.toString() ?? w['week_start']?.toString() ?? '';
 
         return ThqResponsiveRow(
-          cardTitle: Text(weekLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            weekLabel,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardFields: [
             ('Net Sales', _money(net)),
             ('Gross Sales', _money(gross)),
@@ -2890,7 +3266,10 @@ class _OperationsIntelligenceScreenState
           ],
           cells: [
             Text(weekLabel, style: const TextStyle(fontSize: 12)),
-            Text(_money(net), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+            Text(
+              _money(net),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
             Text(_money(gross), style: const TextStyle(fontSize: 12)),
             Text(orders.toString(), style: const TextStyle(fontSize: 12)),
             Text(_money(aov), style: const TextStyle(fontSize: 12)),
@@ -2918,10 +3297,14 @@ class _OperationsIntelligenceScreenState
         final gross = _n(m['gross_sales']);
         final orders = _n(m['order_count']).toInt();
         final aov = orders > 0 ? net / orders : 0.0;
-        final monthLabel = m['label']?.toString() ?? m['month_start']?.toString() ?? '';
+        final monthLabel =
+            m['label']?.toString() ?? m['month_start']?.toString() ?? '';
 
         return ThqResponsiveRow(
-          cardTitle: Text(monthLabel, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            monthLabel,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardFields: [
             ('Net Sales', _money(net)),
             ('Gross Sales', _money(gross)),
@@ -2930,7 +3313,10 @@ class _OperationsIntelligenceScreenState
           ],
           cells: [
             Text(monthLabel, style: const TextStyle(fontSize: 12)),
-            Text(_money(net), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+            Text(
+              _money(net),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
             Text(_money(gross), style: const TextStyle(fontSize: 12)),
             Text(orders.toString(), style: const TextStyle(fontSize: 12)),
             Text(_money(aov), style: const TextStyle(fontSize: 12)),
@@ -2945,7 +3331,10 @@ class _OperationsIntelligenceScreenState
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: const TextStyle(fontSize: 12.5, color: Colors.grey)),
-        Text(value, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+        ),
       ],
     );
   }
@@ -2963,28 +3352,50 @@ class _OperationsIntelligenceScreenState
         const ThqResponsiveColumn(title: 'Category', flex: 3),
         const ThqResponsiveColumn(title: 'Revenue', flex: 2, isNumeric: true),
         const ThqResponsiveColumn(title: 'Contribution %', flex: 2),
-        const ThqResponsiveColumn(title: 'Units Sold', flex: 1, isNumeric: true),
+        const ThqResponsiveColumn(
+          title: 'Units Sold',
+          flex: 1,
+          isNumeric: true,
+        ),
         const ThqResponsiveColumn(title: 'Growth vs Prev', flex: 2),
-        if (_canViewCost) const ThqResponsiveColumn(title: 'Gross Margin %', flex: 2, isNumeric: true),
+        if (_canViewCost)
+          const ThqResponsiveColumn(
+            title: 'Gross Margin %',
+            flex: 2,
+            isNumeric: true,
+          ),
       ],
       rows: categories.map((cat) {
         final rev = _n(cat['revenue']);
         final contrib = _n(cat['contribution_pct']);
         final growth = cat['growth_pct'] != null ? _n(cat['growth_pct']) : null;
-        final margin = cat['gross_margin_pct'] != null ? _n(cat['gross_margin_pct']) : null;
+        final margin = cat['gross_margin_pct'] != null
+            ? _n(cat['gross_margin_pct'])
+            : null;
         final catName = cat['category_name']?.toString() ?? 'Uncategorized';
 
         return ThqResponsiveRow(
-          cardTitle: Text(catName, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            catName,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardFields: [
             ('Revenue', _money(rev)),
             ('Contribution', '${contrib.toStringAsFixed(1)}%'),
             ('Units Sold', _qty(cat['units_sold'])),
-            if (growth != null) ('Growth', '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}%'),
-            if (_canViewCost && margin != null) ('Margin', '${margin.toStringAsFixed(1)}%'),
+            if (growth != null)
+              (
+                'Growth',
+                '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}%',
+              ),
+            if (_canViewCost && margin != null)
+              ('Margin', '${margin.toStringAsFixed(1)}%'),
           ],
           cells: [
-            Text(catName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+            Text(
+              catName,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+            ),
             Text(_money(rev), style: const TextStyle(fontSize: 12)),
             Row(
               mainAxisSize: MainAxisSize.min,
@@ -2997,20 +3408,28 @@ class _OperationsIntelligenceScreenState
                   ),
                 ),
                 const SizedBox(width: 6),
-                Text('${contrib.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 11.5)),
+                Text(
+                  '${contrib.toStringAsFixed(1)}%',
+                  style: const TextStyle(fontSize: 11.5),
+                ),
               ],
             ),
             Text(_qty(cat['units_sold']), style: const TextStyle(fontSize: 12)),
             growth != null
                 ? _trendBadge(growth)
-                : const Text('New', style: TextStyle(fontSize: 10, color: Colors.blueGrey)),
+                : const Text(
+                    'New',
+                    style: TextStyle(fontSize: 10, color: Colors.blueGrey),
+                  ),
             if (_canViewCost)
               Text(
                 margin != null ? '${margin.toStringAsFixed(1)}%' : '—',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: margin != null && margin < 15 ? Colors.orange.shade800 : null,
+                  color: margin != null && margin < 15
+                      ? Colors.orange.shade800
+                      : null,
                 ),
               ),
           ],
@@ -3045,21 +3464,39 @@ class _OperationsIntelligenceScreenState
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (sku.isNotEmpty) Text('SKU: $sku', style: const TextStyle(color: Colors.grey, fontSize: 12)),
-              Text('Category: ${p['category_name']?.toString() ?? '—'}', style: const TextStyle(fontSize: 12)),
+              if (sku.isNotEmpty)
+                Text(
+                  'SKU: $sku',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
+              Text(
+                'Category: ${p['category_name']?.toString() ?? '—'}',
+                style: const TextStyle(fontSize: 12),
+              ),
               const Divider(height: 18),
               _kpiMetricRow('Units Sold', _qty(p['sold_qty'])),
               const SizedBox(height: 6),
               _kpiMetricRow('Revenue', _money(p['revenue'])),
               const SizedBox(height: 6),
-              _kpiMetricRow('Contribution %', '${_n(p['contribution_pct']).toStringAsFixed(1)}%'),
+              _kpiMetricRow(
+                'Contribution %',
+                '${_n(p['contribution_pct']).toStringAsFixed(1)}%',
+              ),
               const SizedBox(height: 6),
-              _kpiMetricRow('Growth vs Previous', growth != null ? '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}%' : 'New'),
+              _kpiMetricRow(
+                'Growth vs Previous',
+                growth != null
+                    ? '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}%'
+                    : 'New',
+              ),
               if (_canViewCost) ...[
                 const SizedBox(height: 6),
                 _kpiMetricRow('Gross Profit', _money(p['gross_profit'])),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Gross Margin %', margin != null ? '${margin.toStringAsFixed(1)}%' : '—'),
+                _kpiMetricRow(
+                  'Gross Margin %',
+                  margin != null ? '${margin.toStringAsFixed(1)}%' : '—',
+                ),
               ],
             ],
           ),
@@ -3100,7 +3537,9 @@ class _OperationsIntelligenceScreenState
     if (list.isEmpty) {
       return const Padding(
         padding: EdgeInsets.all(12),
-        child: Text('No products match this criterion for the selected period.'),
+        child: Text(
+          'No products match this criterion for the selected period.',
+        ),
       );
     }
 
@@ -3108,12 +3547,29 @@ class _OperationsIntelligenceScreenState
       columns: [
         const ThqResponsiveColumn(title: 'Product & Variant', flex: 3),
         const ThqResponsiveColumn(title: 'Category', flex: 2),
-        const ThqResponsiveColumn(title: 'Units Sold', flex: 1, isNumeric: true),
+        const ThqResponsiveColumn(
+          title: 'Units Sold',
+          flex: 1,
+          isNumeric: true,
+        ),
         const ThqResponsiveColumn(title: 'Revenue', flex: 2, isNumeric: true),
-        const ThqResponsiveColumn(title: 'Contribution %', flex: 1, isNumeric: true),
+        const ThqResponsiveColumn(
+          title: 'Contribution %',
+          flex: 1,
+          isNumeric: true,
+        ),
         const ThqResponsiveColumn(title: 'Growth vs Prev', flex: 1),
-        if (_canViewCost) const ThqResponsiveColumn(title: 'Margin %', flex: 1, isNumeric: true),
-        const ThqResponsiveColumn(title: 'Action', flex: 1, alignment: Alignment.center),
+        if (_canViewCost)
+          const ThqResponsiveColumn(
+            title: 'Margin %',
+            flex: 1,
+            isNumeric: true,
+          ),
+        const ThqResponsiveColumn(
+          title: 'Action',
+          flex: 1,
+          alignment: Alignment.center,
+        ),
       ],
       rows: list.map((p) {
         final prodName = p['product_name']?.toString() ?? '';
@@ -3126,14 +3582,26 @@ class _OperationsIntelligenceScreenState
         final margin = p['margin_pct'] != null ? _n(p['margin_pct']) : null;
 
         return ThqResponsiveRow(
-          cardTitle: Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600)),
-          cardBadge: sku.isNotEmpty ? Text(sku, style: const TextStyle(fontSize: 10, color: Colors.grey)) : null,
+          cardTitle: Text(
+            displayName,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          cardBadge: sku.isNotEmpty
+              ? Text(
+                  sku,
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                )
+              : null,
           cardFields: [
             ('Category', p['category_name']?.toString() ?? '—'),
             ('Units Sold', _qty(p['sold_qty'])),
             ('Revenue', _money(p['revenue'])),
-            ('Contribution', '${_n(p['contribution_pct']).toStringAsFixed(1)}%'),
-            if (_canViewCost && margin != null) ('Margin', '${margin.toStringAsFixed(1)}%'),
+            (
+              'Contribution',
+              '${_n(p['contribution_pct']).toStringAsFixed(1)}%',
+            ),
+            if (_canViewCost && margin != null)
+              ('Margin', '${margin.toStringAsFixed(1)}%'),
           ],
           onViewDetails: () => _showProductPerformanceDetail(p),
           cells: [
@@ -3141,25 +3609,47 @@ class _OperationsIntelligenceScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(displayName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12), overflow: TextOverflow.ellipsis),
+                Text(
+                  displayName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 if (sku.isNotEmpty)
-                  Text(sku, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                  Text(
+                    sku,
+                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
               ],
             ),
-            Text(p['category_name']?.toString() ?? '', style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
+            Text(
+              p['category_name']?.toString() ?? '',
+              style: const TextStyle(fontSize: 12),
+              overflow: TextOverflow.ellipsis,
+            ),
             Text(_qty(p['sold_qty']), style: const TextStyle(fontSize: 12)),
             Text(_money(p['revenue']), style: const TextStyle(fontSize: 12)),
-            Text('${_n(p['contribution_pct']).toStringAsFixed(1)}%', style: const TextStyle(fontSize: 11.5)),
+            Text(
+              '${_n(p['contribution_pct']).toStringAsFixed(1)}%',
+              style: const TextStyle(fontSize: 11.5),
+            ),
             growth != null
                 ? _trendBadge(growth)
-                : const Text('New', style: TextStyle(fontSize: 10, color: Colors.blueGrey)),
+                : const Text(
+                    'New',
+                    style: TextStyle(fontSize: 10, color: Colors.blueGrey),
+                  ),
             if (_canViewCost)
               Text(
                 margin != null ? '${margin.toStringAsFixed(1)}%' : '—',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: margin != null && margin < 15 ? Colors.orange.shade800 : null,
+                  color: margin != null && margin < 15
+                      ? Colors.orange.shade800
+                      : null,
                 ),
               ),
             IconButton(
@@ -3280,7 +3770,10 @@ class _OperationsIntelligenceScreenState
             const Spacer(),
             Text(
               'Showing top buyers by spend',
-              style: TextStyle(fontSize: 11.5, color: Theme.of(context).colorScheme.onSurfaceVariant),
+              style: TextStyle(
+                fontSize: 11.5,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -3357,7 +3850,9 @@ class _OperationsIntelligenceScreenState
                   : theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: isSelected ? color : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
+                color: isSelected
+                    ? color
+                    : theme.colorScheme.outlineVariant.withValues(alpha: 0.6),
                 width: isSelected ? 1.5 : 1.0,
               ),
             ),
@@ -3381,7 +3876,10 @@ class _OperationsIntelligenceScreenState
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: color.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(10),
@@ -3400,7 +3898,10 @@ class _OperationsIntelligenceScreenState
                 const SizedBox(height: 6),
                 Text(
                   'Spend: ${_money(spend)}',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -3444,8 +3945,16 @@ class _OperationsIntelligenceScreenState
         ThqResponsiveColumn(title: 'Customer', flex: 3),
         ThqResponsiveColumn(title: 'Segment', flex: 2),
         ThqResponsiveColumn(title: 'Recency', flex: 1),
-        ThqResponsiveColumn(title: 'Period Orders / Spend', flex: 2, isNumeric: true),
-        ThqResponsiveColumn(title: 'Lifetime Orders / Spend', flex: 2, isNumeric: true),
+        ThqResponsiveColumn(
+          title: 'Period Orders / Spend',
+          flex: 2,
+          isNumeric: true,
+        ),
+        ThqResponsiveColumn(
+          title: 'Lifetime Orders / Spend',
+          flex: 2,
+          isNumeric: true,
+        ),
         ThqResponsiveColumn(title: 'AOV', flex: 1, isNumeric: true),
       ],
       rows: filtered.map((c) {
@@ -3460,7 +3969,10 @@ class _OperationsIntelligenceScreenState
         final aov = _n(c['aov']);
 
         return ThqResponsiveRow(
-          cardTitle: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            name,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardBadge: _statusBadge(segment),
           cardFields: [
             if (phone.isNotEmpty) ('Phone', phone),
@@ -3474,15 +3986,30 @@ class _OperationsIntelligenceScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(name, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                Text(
+                  name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                ),
                 if (phone.isNotEmpty)
-                  Text(phone, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                  Text(
+                    phone,
+                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
               ],
             ),
             _statusBadge(segment),
             Text('${recency}d ago', style: const TextStyle(fontSize: 11.5)),
-            Text('$pOrders ord • ${_money(pSpend)}', style: const TextStyle(fontSize: 11.5)),
-            Text('$lOrders ord • ${_money(lSpend)}', style: const TextStyle(fontSize: 11.5)),
+            Text(
+              '$pOrders ord • ${_money(pSpend)}',
+              style: const TextStyle(fontSize: 11.5),
+            ),
+            Text(
+              '$lOrders ord • ${_money(lSpend)}',
+              style: const TextStyle(fontSize: 11.5),
+            ),
             Text(_money(aov), style: const TextStyle(fontSize: 11.5)),
           ],
         );
@@ -3499,14 +4026,10 @@ class _OperationsIntelligenceScreenState
       return const Center(child: CircularProgressIndicator());
     }
     if (_inventoryState.hasError && _inventoryState.data.isEmpty) {
-      return _sectionError(
-        'Stock Intelligence',
-        _inventoryState.error,
-        () {
-          _loadInventory();
-          _loadRebalancing();
-        },
-      );
+      return _sectionError('Stock Intelligence', _inventoryState.error, () {
+        _loadInventory();
+        _loadRebalancing();
+      });
     }
 
     final raw = _inventoryState.data;
@@ -3516,22 +4039,28 @@ class _OperationsIntelligenceScreenState
       (sum, r) => sum + _n(r['stock_value']),
     );
     final deadStockItems = raw
-        .where((r) =>
-            r['status'] == 'dead_stock' || r['movement_class'] == 'dead_stock')
+        .where(
+          (r) =>
+              r['status'] == 'dead_stock' ||
+              r['movement_class'] == 'dead_stock',
+        )
         .toList();
     final deadStockVal = deadStockItems.fold<double>(
       0.0,
       (sum, r) => sum + _n(r['stock_value']),
     );
-    final slowStockItems =
-        raw.where((r) => r['movement_class'] == 'slow_moving').toList();
+    final slowStockItems = raw
+        .where((r) => r['movement_class'] == 'slow_moving')
+        .toList();
     final slowStockVal = slowStockItems.fold<double>(
       0.0,
       (sum, r) => sum + _n(r['stock_value']),
     );
     final tiedUpVal = deadStockVal + slowStockVal;
-    final excessVal =
-        raw.fold<double>(0.0, (sum, r) => sum + _n(r['excess_value']));
+    final excessVal = raw.fold<double>(
+      0.0,
+      (sum, r) => sum + _n(r['excess_value']),
+    );
 
     final validCovers = raw
         .where((r) => r['days_cover'] != null && _n(r['days_cover']) > 0)
@@ -3603,7 +4132,9 @@ class _OperationsIntelligenceScreenState
             ),
             _metricCard(
               title: 'Avg Stock Cover',
-              value: avgCover == null ? '—' : '${avgCover.toStringAsFixed(1)} d',
+              value: avgCover == null
+                  ? '—'
+                  : '${avgCover.toStringAsFixed(1)} d',
               icon: Icons.timelapse_outlined,
               extraLabel: '${validCovers.length} moving variants',
             ),
@@ -3697,8 +4228,9 @@ class _OperationsIntelligenceScreenState
                               decoration: BoxDecoration(
                                 color: recommendations.isNotEmpty
                                     ? colors.primary.withValues(alpha: 0.15)
-                                    : colors.outlineVariant
-                                        .withValues(alpha: 0.3),
+                                    : colors.outlineVariant.withValues(
+                                        alpha: 0.3,
+                                      ),
                                 borderRadius: BorderRadius.circular(12),
                               ),
                               child: Text(
@@ -3775,8 +4307,8 @@ class _OperationsIntelligenceScreenState
                     final priColor = priority == 'critical'
                         ? Colors.red.shade700
                         : priority == 'high'
-                            ? Colors.orange.shade800
-                            : Colors.blue.shade700;
+                        ? Colors.orange.shade800
+                        : Colors.blue.shade700;
 
                     return Container(
                       margin: const EdgeInsets.only(bottom: 10),
@@ -3806,7 +4338,9 @@ class _OperationsIntelligenceScreenState
                                         color: priColor.withValues(alpha: 0.12),
                                         borderRadius: BorderRadius.circular(4),
                                         border: Border.all(
-                                          color: priColor.withValues(alpha: 0.35),
+                                          color: priColor.withValues(
+                                            alpha: 0.35,
+                                          ),
                                         ),
                                       ),
                                       child: Text(
@@ -3867,7 +4401,8 @@ class _OperationsIntelligenceScreenState
                                         color: _n(rec['dest_available']) == 0
                                             ? Colors.red.shade700
                                             : colors.onSurfaceVariant,
-                                        fontWeight: _n(rec['dest_available']) == 0
+                                        fontWeight:
+                                            _n(rec['dest_available']) == 0
                                             ? FontWeight.bold
                                             : FontWeight.normal,
                                       ),
@@ -4007,10 +4542,17 @@ class _OperationsIntelligenceScreenState
                     const Tooltip(
                       message:
                           'Pareto Analysis: Class A drives top 70% cumulative sales revenue, Class B next 20%, Class C remaining 10% or zero sales.',
-                      child: Icon(Icons.info_outline, size: 16, color: Colors.grey),
+                      child: Icon(
+                        Icons.info_outline,
+                        size: 16,
+                        color: Colors.grey,
+                      ),
                     ),
                     const SizedBox(width: 14),
-                    const SizedBox(height: 20, child: VerticalDivider(width: 1)),
+                    const SizedBox(
+                      height: 20,
+                      child: VerticalDivider(width: 1),
+                    ),
                     const SizedBox(width: 14),
 
                     // Velocity Movement Chips
@@ -4109,7 +4651,10 @@ class _OperationsIntelligenceScreenState
                         children: [
                           Text(
                             r['product_name']?.toString() ?? '—',
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 4),
                           Wrap(
@@ -4119,7 +4664,10 @@ class _OperationsIntelligenceScreenState
                             children: [
                               Text(
                                 'SKU: ${r['sku'] ?? '—'}',
-                                style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: colors.onSurfaceVariant,
+                                ),
                               ),
                               _abcBadge(abc),
                               _movementBadge(mv),
@@ -4141,20 +4689,56 @@ class _OperationsIntelligenceScreenState
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        _stockDetailRow('Store / Branch', r['location_name']?.toString() ?? '—'),
-                        _stockDetailRow('Available Stock', _qty(r['available']), isBold: true, isRed: _n(r['available']) == 0),
+                        _stockDetailRow(
+                          'Store / Branch',
+                          r['location_name']?.toString() ?? '—',
+                        ),
+                        _stockDetailRow(
+                          'Available Stock',
+                          _qty(r['available']),
+                          isBold: true,
+                          isRed: _n(r['available']) == 0,
+                        ),
                         _stockDetailRow('Incoming PO Qty', _qty(po)),
-                        _stockDetailRow('In-Transit Transfer Qty', _qty(transit)),
-                        _stockDetailRow('Total Incoming', _qty(totalIncoming), isBold: totalIncoming > 0),
-                        _stockDetailRow('Reorder Level', _qty(r['reorder_level'])),
+                        _stockDetailRow(
+                          'In-Transit Transfer Qty',
+                          _qty(transit),
+                        ),
+                        _stockDetailRow(
+                          'Total Incoming',
+                          _qty(totalIncoming),
+                          isBold: totalIncoming > 0,
+                        ),
+                        _stockDetailRow(
+                          'Reorder Level',
+                          _qty(r['reorder_level']),
+                        ),
                         _stockDetailRow('Maximum Stock', _qty(r['max_stock'])),
-                        _stockDetailRow('Burn Rate (Avg Sales/Day)', '${_n(r['avg_daily_sales']).toStringAsFixed(2)} /d'),
-                        _stockDetailRow('Days of Stock Cover', r['days_cover'] == null ? '—' : '${_n(r['days_cover']).toStringAsFixed(1)} days'),
-                        _stockDetailRow('Suggested Reorder Qty', _qty(r['suggested_reorder']), isAmber: _n(r['suggested_reorder']) > 0),
+                        _stockDetailRow(
+                          'Burn Rate (Avg Sales/Day)',
+                          '${_n(r['avg_daily_sales']).toStringAsFixed(2)} /d',
+                        ),
+                        _stockDetailRow(
+                          'Days of Stock Cover',
+                          r['days_cover'] == null
+                              ? '—'
+                              : '${_n(r['days_cover']).toStringAsFixed(1)} days',
+                        ),
+                        _stockDetailRow(
+                          'Suggested Reorder Qty',
+                          _qty(r['suggested_reorder']),
+                          isAmber: _n(r['suggested_reorder']) > 0,
+                        ),
                         if (_canViewCost)
-                          _stockDetailRow('Stock Valuation', _money(r['stock_value'])),
+                          _stockDetailRow(
+                            'Stock Valuation',
+                            _money(r['stock_value']),
+                          ),
                         _stockDetailRow('ABC Classification', 'Class $abc'),
-                        _stockDetailRow('Movement Velocity', mv?.toUpperCase() ?? 'NORMAL'),
+                        _stockDetailRow(
+                          'Movement Velocity',
+                          mv?.toUpperCase() ?? 'NORMAL',
+                        ),
                       ],
                     ),
                   ),
@@ -4167,7 +4751,13 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _stockDetailRow(String label, String value, {bool isBold = false, bool isRed = false, bool isAmber = false}) {
+  Widget _stockDetailRow(
+    String label,
+    String value, {
+    bool isBold = false,
+    bool isRed = false,
+    bool isAmber = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -4185,12 +4775,14 @@ class _OperationsIntelligenceScreenState
               value,
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isBold || isAmber ? FontWeight.bold : FontWeight.w500,
+                fontWeight: isBold || isAmber
+                    ? FontWeight.bold
+                    : FontWeight.w500,
                 color: isRed
                     ? Colors.red.shade700
                     : isAmber
-                        ? Colors.amber.shade900
-                        : null,
+                    ? Colors.amber.shade900
+                    : null,
               ),
             ),
           ),
@@ -4243,7 +4835,10 @@ class _OperationsIntelligenceScreenState
           children: [
             Text(
               r['product_name']?.toString() ?? '—',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 13.5,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -4258,27 +4853,41 @@ class _OperationsIntelligenceScreenState
           ('Available', _qty(r['available'])),
           ('Incoming', _qty(totalIncoming)),
           ('Reorder', _qty(r['reorder_level'])),
-          ('Cover', r['days_cover'] == null ? '—' : '${_n(r['days_cover']).toStringAsFixed(1)} d'),
+          (
+            'Cover',
+            r['days_cover'] == null
+                ? '—'
+                : '${_n(r['days_cover']).toStringAsFixed(1)} d',
+          ),
           ('Suggested', _qty(r['suggested_reorder'])),
           if (_canViewCost) ('Valuation', _money(r['stock_value'])),
         ],
         onViewDetails: () => _showStockItemDetailDialog(r),
         cells: [
-          Text(r['location_name']?.toString() ?? '—', style: const TextStyle(fontSize: 12)),
+          Text(
+            r['location_name']?.toString() ?? '—',
+            style: const TextStyle(fontSize: 12),
+          ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
                 r['product_name']?.toString() ?? '—',
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12.5,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
               Row(
                 children: [
                   Text(
                     r['sku']?.toString() ?? '—',
-                    style: TextStyle(fontSize: 10.5, color: colors.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   _abcBadge(abc),
@@ -4311,7 +4920,11 @@ class _OperationsIntelligenceScreenState
                         ),
                       ),
                       const SizedBox(width: 2),
-                      Icon(Icons.info_outline, size: 11, color: Colors.blue.shade700),
+                      Icon(
+                        Icons.info_outline,
+                        size: 11,
+                        color: Colors.blue.shade700,
+                      ),
                     ],
                   ),
                 )
@@ -4321,15 +4934,21 @@ class _OperationsIntelligenceScreenState
             style: const TextStyle(fontSize: 11.5),
           ),
           Text(
-            r['days_cover'] == null ? '—' : '${_n(r['days_cover']).toStringAsFixed(1)} d',
+            r['days_cover'] == null
+                ? '—'
+                : '${_n(r['days_cover']).toStringAsFixed(1)} d',
             style: const TextStyle(fontSize: 11.5),
           ),
           Text(
             _qty(r['suggested_reorder']),
             style: TextStyle(
               fontSize: 12,
-              fontWeight: _n(r['suggested_reorder']) > 0 ? FontWeight.bold : FontWeight.normal,
-              color: _n(r['suggested_reorder']) > 0 ? Colors.amber.shade900 : null,
+              fontWeight: _n(r['suggested_reorder']) > 0
+                  ? FontWeight.bold
+                  : FontWeight.normal,
+              color: _n(r['suggested_reorder']) > 0
+                  ? Colors.amber.shade900
+                  : null,
             ),
           ),
           Row(
@@ -4406,8 +5025,8 @@ class _OperationsIntelligenceScreenState
     final color = abc == 'A'
         ? Colors.green.shade700
         : abc == 'B'
-            ? Colors.orange.shade700
-            : Colors.grey.shade600;
+        ? Colors.orange.shade700
+        : Colors.grey.shade600;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
@@ -4511,22 +5130,26 @@ class _OperationsIntelligenceScreenState
               '90+',
               'Status',
             ],
-            rows: _customerCreditState.data.map((r) => [
-              r['customer_name'],
-              r['phone'],
-              _money(r['total_outstanding']),
-              _money(r['credit_limit']),
-              _money(r['available_credit']),
-              r['utilization_pct'] == null
-                  ? '—'
-                  : '${_n(r['utilization_pct']).toStringAsFixed(1)}%',
-              _money(r['current_amount']),
-              _money(r['days_1_30']),
-              _money(r['days_31_60']),
-              _money(r['days_61_90']),
-              _money(r['days_90_plus']),
-              _status(r['status']),
-            ]).toList(),
+            rows: _customerCreditState.data
+                .map(
+                  (r) => [
+                    r['customer_name'],
+                    r['phone'],
+                    _money(r['total_outstanding']),
+                    _money(r['credit_limit']),
+                    _money(r['available_credit']),
+                    r['utilization_pct'] == null
+                        ? '—'
+                        : '${_n(r['utilization_pct']).toStringAsFixed(1)}%',
+                    _money(r['current_amount']),
+                    _money(r['days_1_30']),
+                    _money(r['days_31_60']),
+                    _money(r['days_61_90']),
+                    _money(r['days_90_plus']),
+                    _status(r['status']),
+                  ],
+                )
+                .toList(),
           ),
         ),
       ],
@@ -4552,11 +5175,21 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _purchaseIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
-    final cur = Map<String, dynamic>.from(summary['current'] as Map? ?? const {});
-    final growth = Map<String, dynamic>.from(summary['growth'] as Map? ?? const {});
-    final concentration = Map<String, dynamic>.from(summary['concentration'] as Map? ?? const {});
-    final poPerf = Map<String, dynamic>.from(data['po_performance'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
+    final cur = Map<String, dynamic>.from(
+      summary['current'] as Map? ?? const {},
+    );
+    final growth = Map<String, dynamic>.from(
+      summary['growth'] as Map? ?? const {},
+    );
+    final concentration = Map<String, dynamic>.from(
+      summary['concentration'] as Map? ?? const {},
+    );
+    final poPerf = Map<String, dynamic>.from(
+      data['po_performance'] as Map? ?? const {},
+    );
     final bySup = (data['by_supplier'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -4573,10 +5206,11 @@ class _OperationsIntelligenceScreenState
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final dailyTrends = ((data['trends'] as Map?)?['daily'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    final dailyTrends =
+        ((data['trends'] as Map?)?['daily'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
 
     final grossPurchases = _n(cur['gross_purchases']);
     final purchaseReturns = _n(cur['purchase_returns']);
@@ -4584,7 +5218,8 @@ class _OperationsIntelligenceScreenState
     final orderCount = (cur['order_count'] as num?)?.toInt() ?? 0;
     final aov = _n(cur['average_order_value']);
     final units = _n(cur['units_purchased']);
-    final activeSuppliers = (cur['active_suppliers_count'] as num?)?.toInt() ?? 0;
+    final activeSuppliers =
+        (cur['active_suppliers_count'] as num?)?.toInt() ?? 0;
     final top3Share = _n(concentration['top3_share_pct']);
 
     return ListView(
@@ -4609,13 +5244,15 @@ class _OperationsIntelligenceScreenState
             ChoiceChip(
               label: Text('Price Intelligence (${priceChanges.length})'),
               selected: _purchaseSubTab == 'price_intelligence',
-              onSelected: (_) => setState(() => _purchaseSubTab = 'price_intelligence'),
+              onSelected: (_) =>
+                  setState(() => _purchaseSubTab = 'price_intelligence'),
             ),
             const SizedBox(width: 8),
             ChoiceChip(
               label: const Text('PO Performance'),
               selected: _purchaseSubTab == 'po_performance',
-              onSelected: (_) => setState(() => _purchaseSubTab = 'po_performance'),
+              onSelected: (_) =>
+                  setState(() => _purchaseSubTab = 'po_performance'),
             ),
           ],
         ),
@@ -4641,7 +5278,8 @@ class _OperationsIntelligenceScreenState
               title: 'Net Purchases',
               value: _canViewCost ? _money(netPurchases) : '—',
               icon: Icons.account_balance_wallet_outlined,
-              extraLabel: '${_n(growth['net_purchases_pct']).toStringAsFixed(1)}% vs prev period',
+              extraLabel:
+                  '${_n(growth['net_purchases_pct']).toStringAsFixed(1)}% vs prev period',
             ),
             _metricCard(
               title: 'Purchase Orders',
@@ -4672,7 +5310,9 @@ class _OperationsIntelligenceScreenState
             children: [
               Expanded(child: _purchaseTopSuppliersCard(bySup, grossPurchases)),
               const SizedBox(width: 14),
-              Expanded(child: _purchaseCategoryBreakdownCard(byCat, grossPurchases)),
+              Expanded(
+                child: _purchaseCategoryBreakdownCard(byCat, grossPurchases),
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -4735,11 +5375,14 @@ class _OperationsIntelligenceScreenState
                 children: dailyTrends.map((d) {
                   final net = _n(d['net_purchases']);
                   final orders = (d['order_count'] as num?)?.toInt() ?? 0;
-                  final heightFactor = maxVal > 0 ? (net / maxVal).clamp(0.05, 1.0) : 0.05;
+                  final heightFactor = maxVal > 0
+                      ? (net / maxVal).clamp(0.05, 1.0)
+                      : 0.05;
 
                   return Expanded(
                     child: Tooltip(
-                      message: '${d['label'] ?? d['day_date']}\nNet: ${_canViewCost ? _money(net) : '—'}\nOrders: $orders',
+                      message:
+                          '${d['label'] ?? d['day_date']}\nNet: ${_canViewCost ? _money(net) : '—'}\nOrders: $orders',
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1.5),
                         child: Column(
@@ -4749,15 +5392,23 @@ class _OperationsIntelligenceScreenState
                               height: 100 * heightFactor,
                               decoration: BoxDecoration(
                                 color: net > 0
-                                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.8)
-                                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.8)
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceContainerHighest,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(3),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               (d['label']?.toString() ?? '').split(',').first,
-                              style: const TextStyle(fontSize: 9, color: Colors.grey),
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.grey,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.clip,
                             ),
@@ -4775,7 +5426,10 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _purchaseTopSuppliersCard(List<Map<String, dynamic>> bySup, double grossPurchases) {
+  Widget _purchaseTopSuppliersCard(
+    List<Map<String, dynamic>> bySup,
+    double grossPurchases,
+  ) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -4786,14 +5440,19 @@ class _OperationsIntelligenceScreenState
               children: [
                 Icon(Icons.storefront, size: 18),
                 SizedBox(width: 8),
-                Text('Top Suppliers by Spend', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                  'Top Suppliers by Spend',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             if (bySup.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
-                child: Center(child: Text('No supplier purchase data for period.')),
+                child: Center(
+                  child: Text('No supplier purchase data for period.'),
+                ),
               )
             else
               ...bySup.take(6).map((s) {
@@ -4809,15 +5468,27 @@ class _OperationsIntelligenceScreenState
                           Expanded(
                             child: Text(
                               s['supplier_name']?.toString() ?? 'Supplier',
-                              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                           Text(
                             _canViewCost ? _money(spend) : '—',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
                           ),
                           const SizedBox(width: 8),
-                          Text('$share%', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                          Text(
+                            '$share%',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 3),
@@ -4836,7 +5507,10 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _purchaseCategoryBreakdownCard(List<Map<String, dynamic>> byCat, double grossPurchases) {
+  Widget _purchaseCategoryBreakdownCard(
+    List<Map<String, dynamic>> byCat,
+    double grossPurchases,
+  ) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -4847,14 +5521,19 @@ class _OperationsIntelligenceScreenState
               children: [
                 Icon(Icons.category_outlined, size: 18),
                 SizedBox(width: 8),
-                Text('Purchase by Category', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                  'Purchase by Category',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             if (byCat.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
-                child: Center(child: Text('No category purchase data for period.')),
+                child: Center(
+                  child: Text('No category purchase data for period.'),
+                ),
               )
             else
               ...byCat.take(6).map((c) {
@@ -4870,15 +5549,27 @@ class _OperationsIntelligenceScreenState
                           Expanded(
                             child: Text(
                               c['category_name']?.toString() ?? 'Category',
-                              style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                           Text(
                             _canViewCost ? _money(spend) : '—',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12.5,
+                            ),
                           ),
                           const SizedBox(width: 8),
-                          Text('$share%', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                          Text(
+                            '$share%',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
                         ],
                       ),
                       const SizedBox(height: 3),
@@ -4909,14 +5600,19 @@ class _OperationsIntelligenceScreenState
               children: [
                 Icon(Icons.list_alt, size: 18),
                 SizedBox(width: 8),
-                Text('Top Purchased Products', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
+                Text(
+                  'Top Purchased Products',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
             const SizedBox(height: 12),
             if (byProd.isEmpty)
               const Padding(
                 padding: EdgeInsets.all(16),
-                child: Center(child: Text('No product purchase records for period.')),
+                child: Center(
+                  child: Text('No product purchase records for period.'),
+                ),
               )
             else
               _table(
@@ -5003,7 +5699,9 @@ class _OperationsIntelligenceScreenState
                       '${change > 0 ? '+' : ''}${change.toStringAsFixed(2)}%',
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
-                        color: isInc ? theme.colorScheme.error : context.thqSemanticColors.success,
+                        color: isInc
+                            ? theme.colorScheme.error
+                            : context.thqSemanticColors.success,
                       ),
                     ),
                     Row(
@@ -5012,7 +5710,9 @@ class _OperationsIntelligenceScreenState
                         Icon(
                           isInc ? Icons.arrow_upward : Icons.arrow_downward,
                           size: 14,
-                          color: isInc ? theme.colorScheme.error : context.thqSemanticColors.success,
+                          color: isInc
+                              ? theme.colorScheme.error
+                              : context.thqSemanticColors.success,
                         ),
                         const SizedBox(width: 4),
                         Text(isInc ? 'Increased' : 'Decreased'),
@@ -5030,7 +5730,8 @@ class _OperationsIntelligenceScreenState
   Widget _poPerformanceCard(Map<String, dynamic> poPerf) {
     final fulfillmentRate = _n(poPerf['fulfillment_rate_pct']);
     final avgLeadTime = _n(poPerf['avg_lead_time_days']);
-    final delayedOrders = (poPerf['delayed_orders_count'] as num?)?.toInt() ?? 0;
+    final delayedOrders =
+        (poPerf['delayed_orders_count'] as num?)?.toInt() ?? 0;
     final totalOrders = (poPerf['total_orders'] as num?)?.toInt() ?? 0;
 
     return Card(
@@ -5054,18 +5755,46 @@ class _OperationsIntelligenceScreenState
               spacing: 12,
               runSpacing: 10,
               children: [
-                _metricChip('Fulfillment Rate', '${fulfillmentRate.toStringAsFixed(1)}%', Icons.check_circle_outline),
-                _metricChip('Avg Delivery Lead Time', '${avgLeadTime.toStringAsFixed(1)} days', Icons.schedule),
-                _metricChip('Delayed Orders', delayedOrders.toString(), Icons.warning_amber_rounded, isAlert: delayedOrders > 0),
-                _metricChip('Total Orders Placed', totalOrders.toString(), Icons.receipt_long),
-                _metricChip('Ordered Quantity', _qty(poPerf['total_ordered_qty']), Icons.inventory_2),
-                _metricChip('Received Quantity', _qty(poPerf['total_received_qty']), Icons.done_all),
+                _metricChip(
+                  'Fulfillment Rate',
+                  '${fulfillmentRate.toStringAsFixed(1)}%',
+                  Icons.check_circle_outline,
+                ),
+                _metricChip(
+                  'Avg Delivery Lead Time',
+                  '${avgLeadTime.toStringAsFixed(1)} days',
+                  Icons.schedule,
+                ),
+                _metricChip(
+                  'Delayed Orders',
+                  delayedOrders.toString(),
+                  Icons.warning_amber_rounded,
+                  isAlert: delayedOrders > 0,
+                ),
+                _metricChip(
+                  'Total Orders Placed',
+                  totalOrders.toString(),
+                  Icons.receipt_long,
+                ),
+                _metricChip(
+                  'Ordered Quantity',
+                  _qty(poPerf['total_ordered_qty']),
+                  Icons.inventory_2,
+                ),
+                _metricChip(
+                  'Received Quantity',
+                  _qty(poPerf['total_received_qty']),
+                  Icons.done_all,
+                ),
               ],
             ),
             const SizedBox(height: 16),
             const Divider(),
             const SizedBox(height: 8),
-            const Text('Orders Status Distribution', style: TextStyle(fontWeight: FontWeight.w600)),
+            const Text(
+              'Orders Status Distribution',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -5075,7 +5804,10 @@ class _OperationsIntelligenceScreenState
                 _statusCountChip('Submitted', poPerf['submitted_count']),
                 _statusCountChip('Approved', poPerf['approved_count']),
                 _statusCountChip('Ordered', poPerf['ordered_count']),
-                _statusCountChip('Partially Received', poPerf['partially_received_count']),
+                _statusCountChip(
+                  'Partially Received',
+                  poPerf['partially_received_count'],
+                ),
                 _statusCountChip('Received', poPerf['received_count']),
                 _statusCountChip('Cancelled', poPerf['cancelled_count']),
               ],
@@ -5091,11 +5823,20 @@ class _OperationsIntelligenceScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        color: Theme.of(
+          context,
+        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
-      child: Text('$label: $c', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+      child: Text(
+        '$label: $c',
+        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+      ),
     );
   }
 
@@ -5118,7 +5859,9 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _supplierIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
     final allSuppliers = (data['suppliers'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -5129,11 +5872,14 @@ class _OperationsIntelligenceScreenState
       return s['risk_score'] == _supplierRiskFilter;
     }).toList();
 
-    final totalSuppliers = (summary['total_suppliers_count'] as num?)?.toInt() ?? 0;
-    final activeSuppliers = (summary['active_suppliers_count'] as num?)?.toInt() ?? 0;
+    final totalSuppliers =
+        (summary['total_suppliers_count'] as num?)?.toInt() ?? 0;
+    final activeSuppliers =
+        (summary['active_suppliers_count'] as num?)?.toInt() ?? 0;
     final totalSpend = _n(summary['total_spend']);
     final totalPayable = _n(summary['total_outstanding_payable']);
-    final highRiskCount = (summary['high_risk_suppliers_count'] as num?)?.toInt() ?? 0;
+    final highRiskCount =
+        (summary['high_risk_suppliers_count'] as num?)?.toInt() ?? 0;
     final avgFulfillment = _n(summary['avg_fulfillment_rate']);
     final avgLeadTime = _n(summary['avg_lead_time_days']);
 
@@ -5153,13 +5899,42 @@ class _OperationsIntelligenceScreenState
             spacing: 12,
             runSpacing: 10,
             children: [
-              _metricChip('Total Suppliers', totalSuppliers.toString(), Icons.contacts_outlined),
-              _metricChip('Active in Window', activeSuppliers.toString(), Icons.check_circle_outline),
-              _metricChip('Total Spend', _canViewCost ? _money(totalSpend) : '—', Icons.account_balance_wallet_outlined),
-              _metricChip('Outstanding Debt', _money(totalPayable), Icons.pending_actions_outlined),
-              _metricChip('High Risk', highRiskCount.toString(), Icons.warning_amber_rounded, isAlert: highRiskCount > 0),
-              _metricChip('Avg Fulfillment', '${avgFulfillment.toStringAsFixed(1)}%', Icons.task_alt),
-              _metricChip('Avg Lead Time', '${avgLeadTime.toStringAsFixed(1)} d', Icons.local_shipping_outlined),
+              _metricChip(
+                'Total Suppliers',
+                totalSuppliers.toString(),
+                Icons.contacts_outlined,
+              ),
+              _metricChip(
+                'Active in Window',
+                activeSuppliers.toString(),
+                Icons.check_circle_outline,
+              ),
+              _metricChip(
+                'Total Spend',
+                _canViewCost ? _money(totalSpend) : '—',
+                Icons.account_balance_wallet_outlined,
+              ),
+              _metricChip(
+                'Outstanding Debt',
+                _money(totalPayable),
+                Icons.pending_actions_outlined,
+              ),
+              _metricChip(
+                'High Risk',
+                highRiskCount.toString(),
+                Icons.warning_amber_rounded,
+                isAlert: highRiskCount > 0,
+              ),
+              _metricChip(
+                'Avg Fulfillment',
+                '${avgFulfillment.toStringAsFixed(1)}%',
+                Icons.task_alt,
+              ),
+              _metricChip(
+                'Avg Lead Time',
+                '${avgLeadTime.toStringAsFixed(1)} d',
+                Icons.local_shipping_outlined,
+              ),
             ],
           ),
         ),
@@ -5176,19 +5951,26 @@ class _OperationsIntelligenceScreenState
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: Text('High Risk (${allSuppliers.where((s) => s['risk_score'] == 'high').length})'),
+                label: Text(
+                  'High Risk (${allSuppliers.where((s) => s['risk_score'] == 'high').length})',
+                ),
                 selected: _supplierRiskFilter == 'high',
                 onSelected: (_) => setState(() => _supplierRiskFilter = 'high'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: Text('Medium Risk (${allSuppliers.where((s) => s['risk_score'] == 'medium').length})'),
+                label: Text(
+                  'Medium Risk (${allSuppliers.where((s) => s['risk_score'] == 'medium').length})',
+                ),
                 selected: _supplierRiskFilter == 'medium',
-                onSelected: (_) => setState(() => _supplierRiskFilter = 'medium'),
+                onSelected: (_) =>
+                    setState(() => _supplierRiskFilter = 'medium'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
-                label: Text('Low Risk (${allSuppliers.where((s) => s['risk_score'] == 'low').length})'),
+                label: Text(
+                  'Low Risk (${allSuppliers.where((s) => s['risk_score'] == 'low').length})',
+                ),
                 selected: _supplierRiskFilter == 'low',
                 onSelected: (_) => setState(() => _supplierRiskFilter = 'low'),
               ),
@@ -5204,7 +5986,9 @@ class _OperationsIntelligenceScreenState
         // Supplier Table
         Expanded(
           child: filtered.isEmpty
-              ? const Center(child: Text('No suppliers match the selected risk criteria.'))
+              ? const Center(
+                  child: Text('No suppliers match the selected risk criteria.'),
+                )
               : _supplierDataTable(filtered),
         ),
       ],
@@ -5220,7 +6004,11 @@ class _OperationsIntelligenceScreenState
         ThqResponsiveColumn(title: 'Lead Time', flex: 1, isNumeric: true),
         ThqResponsiveColumn(title: 'Outstanding', flex: 2, isNumeric: true),
         ThqResponsiveColumn(title: 'Risk Score', flex: 2),
-        ThqResponsiveColumn(title: 'Action', flex: 1, alignment: Alignment.center),
+        ThqResponsiveColumn(
+          title: 'Action',
+          flex: 1,
+          alignment: Alignment.center,
+        ),
       ],
       rows: suppliers.map((s) {
         final risk = s['risk_score']?.toString() ?? 'low';
@@ -5228,13 +6016,26 @@ class _OperationsIntelligenceScreenState
         final phone = s['phone']?.toString() ?? '';
 
         return ThqResponsiveRow(
-          cardTitle: Text(supplierName, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            supplierName,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardBadge: _riskBadge(risk),
           cardFields: [
             if (phone.isNotEmpty) ('Contact', phone),
-            if (_canViewCost) ('Spend', '${_money(s['spend'])} (${_n(s['share_pct']).toStringAsFixed(1)}%)'),
-            ('Fulfillment', '${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%'),
-            ('Lead Time', '${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d'),
+            if (_canViewCost)
+              (
+                'Spend',
+                '${_money(s['spend'])} (${_n(s['share_pct']).toStringAsFixed(1)}%)',
+              ),
+            (
+              'Fulfillment',
+              '${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%',
+            ),
+            (
+              'Lead Time',
+              '${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d',
+            ),
             ('Outstanding', _money(s['outstanding_payable'])),
           ],
           onViewDetails: () => _showSupplierDetailDialog(s),
@@ -5243,18 +6044,39 @@ class _OperationsIntelligenceScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(supplierName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12), overflow: TextOverflow.ellipsis),
+                Text(
+                  supplierName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
                 if (phone.isNotEmpty)
-                  Text(phone, style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                  Text(
+                    phone,
+                    style: const TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
               ],
             ),
             Text(
-              _canViewCost ? '${_money(s['spend'])} (${_n(s['share_pct']).toStringAsFixed(1)}%)' : '—',
+              _canViewCost
+                  ? '${_money(s['spend'])} (${_n(s['share_pct']).toStringAsFixed(1)}%)'
+                  : '—',
               style: const TextStyle(fontSize: 12),
             ),
-            Text('${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12)),
-            Text('${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d', style: const TextStyle(fontSize: 12)),
-            Text(_money(s['outstanding_payable']), style: const TextStyle(fontSize: 12)),
+            Text(
+              '${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%',
+              style: const TextStyle(fontSize: 12),
+            ),
+            Text(
+              '${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d',
+              style: const TextStyle(fontSize: 12),
+            ),
+            Text(
+              _money(s['outstanding_payable']),
+              style: const TextStyle(fontSize: 12),
+            ),
             _riskBadge(risk),
             IconButton(
               icon: const Icon(Icons.open_in_new, size: 14),
@@ -5271,7 +6093,9 @@ class _OperationsIntelligenceScreenState
   Future<void> _showSupplierDetailDialog(Map<String, dynamic> s) async {
     final theme = Theme.of(context);
     final riskScore = s['risk_score']?.toString() ?? 'low';
-    final riskIndicators = (s['risk_indicators'] as List? ?? const []).map((e) => e.toString()).toList();
+    final riskIndicators = (s['risk_indicators'] as List? ?? const [])
+        .map((e) => e.toString())
+        .toList();
 
     await showThqDialog<void>(
       context: context,
@@ -5304,7 +6128,10 @@ class _OperationsIntelligenceScreenState
                         children: [
                           const Icon(Icons.phone, size: 14, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text(s['phone'].toString(), style: const TextStyle(fontSize: 12)),
+                          Text(
+                            s['phone'].toString(),
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ],
                       ),
                     if ((s['email']?.toString() ?? '').isNotEmpty)
@@ -5313,59 +6140,132 @@ class _OperationsIntelligenceScreenState
                         children: [
                           const Icon(Icons.email, size: 14, color: Colors.grey),
                           const SizedBox(width: 4),
-                          Text(s['email'].toString(), style: const TextStyle(fontSize: 12)),
+                          Text(
+                            s['email'].toString(),
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ],
                       ),
-                    _sufficiencyChip(s['data_sufficiency']?.toString() ?? 'sufficient'),
+                    _sufficiencyChip(
+                      s['data_sufficiency']?.toString() ?? 'sufficient',
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 const Divider(),
 
-                const Text('Operational Performance', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Operational Performance',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: _kpiTile('Spend', _canViewCost ? _money(s['spend']) : '—')),
-                    Expanded(child: _kpiTile('Wallet Share', '${_n(s['share_pct']).toStringAsFixed(1)}%')),
-                    Expanded(child: _kpiTile('Orders', '${s['order_count'] ?? 0}')),
-                    Expanded(child: _kpiTile('Coverage', '${s['product_coverage_count'] ?? 0} SKUs')),
+                    Expanded(
+                      child: _kpiTile(
+                        'Spend',
+                        _canViewCost ? _money(s['spend']) : '—',
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'Wallet Share',
+                        '${_n(s['share_pct']).toStringAsFixed(1)}%',
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile('Orders', '${s['order_count'] ?? 0}'),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'Coverage',
+                        '${s['product_coverage_count'] ?? 0} SKUs',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: _kpiTile('Fulfillment', '${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%')),
-                    Expanded(child: _kpiTile('On-Time', '${_n(s['on_time_delivery_pct']).toStringAsFixed(1)}%')),
-                    Expanded(child: _kpiTile('Lead Time', '${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d')),
-                    Expanded(child: _kpiTile('Damaged/Reject', '${_n(s['damaged_rejected_pct']).toStringAsFixed(1)}%')),
+                    Expanded(
+                      child: _kpiTile(
+                        'Fulfillment',
+                        '${_n(s['fulfillment_rate_pct']).toStringAsFixed(1)}%',
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'On-Time',
+                        '${_n(s['on_time_delivery_pct']).toStringAsFixed(1)}%',
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'Lead Time',
+                        '${_n(s['avg_lead_time_days']).toStringAsFixed(1)} d',
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'Damaged/Reject',
+                        '${_n(s['damaged_rejected_pct']).toStringAsFixed(1)}%',
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
                 const Divider(),
 
-                const Text('Payables Exposure & Aging', style: TextStyle(fontWeight: FontWeight.w600)),
+                const Text(
+                  'Payables Exposure & Aging',
+                  style: TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    Expanded(child: _kpiTile('Total Debt', _money(s['outstanding_payable']))),
-                    Expanded(child: _kpiTile('Aging Status', _statusText(s['aging_status']))),
+                    Expanded(
+                      child: _kpiTile(
+                        'Total Debt',
+                        _money(s['outstanding_payable']),
+                      ),
+                    ),
+                    Expanded(
+                      child: _kpiTile(
+                        'Aging Status',
+                        _statusText(s['aging_status']),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 14),
 
                 if (riskIndicators.isNotEmpty) ...[
                   const Divider(),
-                  const Text('Active Risk Indicators', style: TextStyle(fontWeight: FontWeight.w600)),
+                  const Text(
+                    'Active Risk Indicators',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
                   const SizedBox(height: 6),
                   ...riskIndicators.map(
                     (ind) => Padding(
                       padding: const EdgeInsets.symmetric(vertical: 2),
                       child: Row(
                         children: [
-                          Icon(Icons.warning, size: 14, color: theme.colorScheme.error),
+                          Icon(
+                            Icons.warning,
+                            size: 14,
+                            color: theme.colorScheme.error,
+                          ),
                           const SizedBox(width: 6),
-                          Expanded(child: Text(ind, style: TextStyle(fontSize: 12, color: theme.colorScheme.error))),
+                          Expanded(
+                            child: Text(
+                              ind,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: theme.colorScheme.error,
+                              ),
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -5418,7 +6318,8 @@ class _OperationsIntelligenceScreenState
                 ],
                 selected: {_procurementViewMode},
                 onSelectionChanged: (set) {
-                  if (set.isNotEmpty) setState(() => _procurementViewMode = set.first);
+                  if (set.isNotEmpty)
+                    setState(() => _procurementViewMode = set.first);
                 },
                 style: const ButtonStyle(
                   visualDensity: VisualDensity.compact,
@@ -5462,7 +6363,9 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _procurementIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
     final allRecs = (data['recommendations'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -5473,12 +6376,18 @@ class _OperationsIntelligenceScreenState
       return r['urgency'] == _procurementUrgencyFilter;
     }).toList();
 
-    final totalRecommended = (summary['total_recommended_skus'] as num?)?.toInt() ?? 0;
-    final criticalCount = (summary['critical_skus_count'] as num?)?.toInt() ?? 0;
-    final highCount = (summary['high_urgency_skus_count'] as num?)?.toInt() ?? 0;
-    final normalCount = (summary['normal_urgency_skus_count'] as num?)?.toInt() ?? 0;
-    final coveredCount = (summary['incoming_stock_covered_skus'] as num?)?.toInt() ?? 0;
-    final rebalancingAlts = (summary['rebalancing_alternative_skus'] as num?)?.toInt() ?? 0;
+    final totalRecommended =
+        (summary['total_recommended_skus'] as num?)?.toInt() ?? 0;
+    final criticalCount =
+        (summary['critical_skus_count'] as num?)?.toInt() ?? 0;
+    final highCount =
+        (summary['high_urgency_skus_count'] as num?)?.toInt() ?? 0;
+    final normalCount =
+        (summary['normal_urgency_skus_count'] as num?)?.toInt() ?? 0;
+    final coveredCount =
+        (summary['incoming_stock_covered_skus'] as num?)?.toInt() ?? 0;
+    final rebalancingAlts =
+        (summary['rebalancing_alternative_skus'] as num?)?.toInt() ?? 0;
     final estimatedTotal = _n(summary['total_estimated_procurement_cost']);
 
     return Column(
@@ -5495,9 +6404,15 @@ class _OperationsIntelligenceScreenState
             margin: const EdgeInsets.fromLTRB(16, 6, 16, 6),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.25),
+              color: Theme.of(
+                context,
+              ).colorScheme.primaryContainer.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: Theme.of(
+                  context,
+                ).colorScheme.primary.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
@@ -5512,7 +6427,10 @@ class _OperationsIntelligenceScreenState
                 TextButton.icon(
                   onPressed: () => _tabs.animateTo(2),
                   icon: const Icon(Icons.open_in_new, size: 14),
-                  label: const Text('View Stock Rebalancing', style: TextStyle(fontSize: 12)),
+                  label: const Text(
+                    'View Stock Rebalancing',
+                    style: TextStyle(fontSize: 12),
+                  ),
                 ),
               ],
             ),
@@ -5525,13 +6443,38 @@ class _OperationsIntelligenceScreenState
             spacing: 12,
             runSpacing: 10,
             children: [
-              _metricChip('SKUs to Reorder', totalRecommended.toString(), Icons.inventory_outlined),
-              _metricChip('Critical', criticalCount.toString(), Icons.error_outline, isAlert: criticalCount > 0),
-              _metricChip('High Urgency', highCount.toString(), Icons.warning_amber),
+              _metricChip(
+                'SKUs to Reorder',
+                totalRecommended.toString(),
+                Icons.inventory_outlined,
+              ),
+              _metricChip(
+                'Critical',
+                criticalCount.toString(),
+                Icons.error_outline,
+                isAlert: criticalCount > 0,
+              ),
+              _metricChip(
+                'High Urgency',
+                highCount.toString(),
+                Icons.warning_amber,
+              ),
               _metricChip('Normal', normalCount.toString(), Icons.info_outline),
-              _metricChip('Covered by In-Flight', coveredCount.toString(), Icons.check_circle_outline),
-              _metricChip('Rebalance Alternatives', rebalancingAlts.toString(), Icons.sync_alt),
-              _metricChip('Est. Procurement Cost', _canViewCost ? _money(estimatedTotal) : '—', Icons.payments_outlined),
+              _metricChip(
+                'Covered by In-Flight',
+                coveredCount.toString(),
+                Icons.check_circle_outline,
+              ),
+              _metricChip(
+                'Rebalance Alternatives',
+                rebalancingAlts.toString(),
+                Icons.sync_alt,
+              ),
+              _metricChip(
+                'Est. Procurement Cost',
+                _canViewCost ? _money(estimatedTotal) : '—',
+                Icons.payments_outlined,
+              ),
             ],
           ),
         ),
@@ -5544,50 +6487,70 @@ class _OperationsIntelligenceScreenState
               ChoiceChip(
                 label: Text('All (${allRecs.length})'),
                 selected: _procurementUrgencyFilter == 'all',
-                onSelected: (_) => setState(() => _procurementUrgencyFilter = 'all'),
+                onSelected: (_) =>
+                    setState(() => _procurementUrgencyFilter = 'all'),
               ),
               const SizedBox(width: 6),
               ChoiceChip(
-                label: Text('Critical (${allRecs.where((r) => r['urgency'] == 'critical').length})'),
+                label: Text(
+                  'Critical (${allRecs.where((r) => r['urgency'] == 'critical').length})',
+                ),
                 selected: _procurementUrgencyFilter == 'critical',
-                onSelected: (_) => setState(() => _procurementUrgencyFilter = 'critical'),
+                onSelected: (_) =>
+                    setState(() => _procurementUrgencyFilter = 'critical'),
               ),
               const SizedBox(width: 6),
               ChoiceChip(
-                label: Text('High (${allRecs.where((r) => r['urgency'] == 'high').length})'),
+                label: Text(
+                  'High (${allRecs.where((r) => r['urgency'] == 'high').length})',
+                ),
                 selected: _procurementUrgencyFilter == 'high',
-                onSelected: (_) => setState(() => _procurementUrgencyFilter = 'high'),
+                onSelected: (_) =>
+                    setState(() => _procurementUrgencyFilter = 'high'),
               ),
               const SizedBox(width: 6),
               ChoiceChip(
-                label: Text('Normal (${allRecs.where((r) => r['urgency'] == 'normal').length})'),
+                label: Text(
+                  'Normal (${allRecs.where((r) => r['urgency'] == 'normal').length})',
+                ),
                 selected: _procurementUrgencyFilter == 'normal',
-                onSelected: (_) => setState(() => _procurementUrgencyFilter = 'normal'),
+                onSelected: (_) =>
+                    setState(() => _procurementUrgencyFilter = 'normal'),
               ),
               const SizedBox(width: 6),
               ChoiceChip(
-                label: Text('Covered (${allRecs.where((r) => r['urgency'] == 'covered').length})'),
+                label: Text(
+                  'Covered (${allRecs.where((r) => r['urgency'] == 'covered').length})',
+                ),
                 selected: _procurementUrgencyFilter == 'covered',
-                onSelected: (_) => setState(() => _procurementUrgencyFilter = 'covered'),
+                onSelected: (_) =>
+                    setState(() => _procurementUrgencyFilter = 'covered'),
               ),
               const Spacer(),
               Text(
                 '${_selectedProcurement.length} selected',
-                style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
               ),
               const SizedBox(width: 10),
               OutlinedButton.icon(
                 onPressed: () {
                   setState(() {
                     for (final r in filtered) {
-                      if (r['urgency'] != 'covered' && _n(r['suggested_purchase_qty']) > 0) {
+                      if (r['urgency'] != 'covered' &&
+                          _n(r['suggested_purchase_qty']) > 0) {
                         _selectedProcurement.add(_reorderKey(r));
                       }
                     }
                   });
                 },
                 icon: const Icon(Icons.select_all, size: 14),
-                label: const Text('Select Actionable', style: TextStyle(fontSize: 12)),
+                label: const Text(
+                  'Select Actionable',
+                  style: TextStyle(fontSize: 12),
+                ),
               ),
               const SizedBox(width: 6),
               if (_selectedProcurement.isNotEmpty)
@@ -5603,7 +6566,11 @@ class _OperationsIntelligenceScreenState
         // Recommendations Table
         Expanded(
           child: filtered.isEmpty
-              ? const Center(child: Text('No procurement recommendations match the selected filter.'))
+              ? const Center(
+                  child: Text(
+                    'No procurement recommendations match the selected filter.',
+                  ),
+                )
               : _procurementDataTable(filtered),
         ),
       ],
@@ -5637,33 +6604,71 @@ class _OperationsIntelligenceScreenState
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Location: ${r['location_name']?.toString() ?? '—'} • SKU: ${r['sku']?.toString() ?? '—'}',
-                    style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                Text(
+                  'Location: ${r['location_name']?.toString() ?? '—'} • SKU: ${r['sku']?.toString() ?? '—'}',
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
                 const Divider(height: 18),
                 _kpiMetricRow('Available Stock', _qty(r['available_stock'])),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Incoming In-Flight', '+${_qty(incomingQty)} (${_qty(r['incoming_po_qty'])} PO, ${_qty(r['in_transit_qty'])} transit)'),
+                _kpiMetricRow(
+                  'Incoming In-Flight',
+                  '+${_qty(incomingQty)} (${_qty(r['incoming_po_qty'])} PO, ${_qty(r['in_transit_qty'])} transit)',
+                ),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Net Effective Stock', _qty(r['net_effective_stock'])),
+                _kpiMetricRow(
+                  'Net Effective Stock',
+                  _qty(r['net_effective_stock']),
+                ),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Reorder Level / Max', '${_qty(r['reorder_level'])} / ${_qty(r['max_stock'])}'),
+                _kpiMetricRow(
+                  'Reorder Level / Max',
+                  '${_qty(r['reorder_level'])} / ${_qty(r['max_stock'])}',
+                ),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Burn Rate (Avg Daily)', _qty(r['avg_daily_sales'])),
+                _kpiMetricRow(
+                  'Burn Rate (Avg Daily)',
+                  _qty(r['avg_daily_sales']),
+                ),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Cover Days', r['days_cover'] == null ? '—' : '${_n(r['days_cover']).toStringAsFixed(1)} d'),
+                _kpiMetricRow(
+                  'Cover Days',
+                  r['days_cover'] == null
+                      ? '—'
+                      : '${_n(r['days_cover']).toStringAsFixed(1)} d',
+                ),
                 const SizedBox(height: 6),
-                _kpiMetricRow('Suggested PO Qty', _qty(r['suggested_purchase_qty'])),
+                _kpiMetricRow(
+                  'Suggested PO Qty',
+                  _qty(r['suggested_purchase_qty']),
+                ),
                 const Divider(height: 18),
-                const Text('Supplier Recommendation:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+                const Text(
+                  'Supplier Recommendation:',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+                ),
                 const SizedBox(height: 4),
-                Text(r['suggested_supplier_name']?.toString() ?? 'No supplier history', style: const TextStyle(fontSize: 12.5)),
+                Text(
+                  r['suggested_supplier_name']?.toString() ??
+                      'No supplier history',
+                  style: const TextStyle(fontSize: 12.5),
+                ),
                 if ((r['supplier_reason']?.toString() ?? '').isNotEmpty)
-                  Text(r['supplier_reason'].toString(), style: const TextStyle(color: Colors.grey, fontSize: 11)),
+                  Text(
+                    r['supplier_reason'].toString(),
+                    style: const TextStyle(color: Colors.grey, fontSize: 11),
+                  ),
                 if (_canViewCost) ...[
                   const SizedBox(height: 8),
-                  _kpiMetricRow('Est. Unit Cost', _money(r['estimated_unit_cost'])),
+                  _kpiMetricRow(
+                    'Est. Unit Cost',
+                    _money(r['estimated_unit_cost']),
+                  ),
                   const SizedBox(height: 6),
-                  _kpiMetricRow('Est. PO Total Cost', _money(r['estimated_purchase_cost'])),
+                  _kpiMetricRow(
+                    'Est. PO Total Cost',
+                    _money(r['estimated_purchase_cost']),
+                  ),
                 ],
               ],
             ),
@@ -5682,14 +6687,31 @@ class _OperationsIntelligenceScreenState
   Widget _procurementDataTable(List<Map<String, dynamic>> recommendations) {
     return ThqResponsiveTable(
       columns: [
-        const ThqResponsiveColumn(title: '', flex: 1, alignment: Alignment.center),
+        const ThqResponsiveColumn(
+          title: '',
+          flex: 1,
+          alignment: Alignment.center,
+        ),
         const ThqResponsiveColumn(title: 'Store & Product', flex: 4),
         const ThqResponsiveColumn(title: 'Available / In-Flight', flex: 2),
-        const ThqResponsiveColumn(title: 'Suggested Qty', flex: 2, isNumeric: true),
+        const ThqResponsiveColumn(
+          title: 'Suggested Qty',
+          flex: 2,
+          isNumeric: true,
+        ),
         const ThqResponsiveColumn(title: 'Urgency', flex: 2),
         const ThqResponsiveColumn(title: 'Supplier', flex: 3),
-        if (_canViewCost) const ThqResponsiveColumn(title: 'Est. PO Cost', flex: 2, isNumeric: true),
-        const ThqResponsiveColumn(title: 'Action', flex: 1, alignment: Alignment.center),
+        if (_canViewCost)
+          const ThqResponsiveColumn(
+            title: 'Est. PO Cost',
+            flex: 2,
+            isNumeric: true,
+          ),
+        const ThqResponsiveColumn(
+          title: 'Action',
+          flex: 1,
+          alignment: Alignment.center,
+        ),
       ],
       rows: recommendations.map((r) {
         final key = _reorderKey(r);
@@ -5702,7 +6724,10 @@ class _OperationsIntelligenceScreenState
         final sku = r['sku']?.toString() ?? '';
 
         return ThqResponsiveRow(
-          cardTitle: Text(prodName, style: const TextStyle(fontWeight: FontWeight.w600)),
+          cardTitle: Text(
+            prodName,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
           cardBadge: _urgencyBadge(urgency),
           cardFields: [
             ('Store', r['location_name']?.toString() ?? '—'),
@@ -5710,7 +6735,8 @@ class _OperationsIntelligenceScreenState
             ('Effective Stock', _qty(r['net_effective_stock'])),
             ('Suggested PO', _qty(r['suggested_purchase_qty'])),
             ('Supplier', r['suggested_supplier_name']?.toString() ?? '—'),
-            if (_canViewCost) ('Est. Cost', _money(r['estimated_purchase_cost'])),
+            if (_canViewCost)
+              ('Est. Cost', _money(r['estimated_purchase_cost'])),
           ],
           onViewDetails: () => _showProcurementDetailDialog(r),
           cells: [
@@ -5732,8 +6758,18 @@ class _OperationsIntelligenceScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(prodName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12), overflow: TextOverflow.ellipsis),
-                Text('${r['location_name'] ?? '—'} • $sku', style: const TextStyle(fontSize: 10, color: Colors.grey)),
+                Text(
+                  prodName,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 12,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                Text(
+                  '${r['location_name'] ?? '—'} • $sku',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey),
+                ),
               ],
             ),
             Column(
@@ -5742,7 +6778,10 @@ class _OperationsIntelligenceScreenState
               children: [
                 Text(
                   '${_qty(r['available_stock'])}${incomingQty > 0 ? ' (+$incomingQty)' : ''}',
-                  style: TextStyle(fontSize: 12, color: incomingQty > 0 ? Colors.green[700] : null),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: incomingQty > 0 ? Colors.green[700] : null,
+                  ),
                 ),
                 if (incomingQty > 0)
                   Text(
@@ -5757,12 +6796,22 @@ class _OperationsIntelligenceScreenState
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 12,
-                color: _n(r['suggested_purchase_qty']) > 0 ? Theme.of(context).colorScheme.primary : Colors.grey,
+                color: _n(r['suggested_purchase_qty']) > 0
+                    ? Theme.of(context).colorScheme.primary
+                    : Colors.grey,
               ),
             ),
             _urgencyBadge(urgency),
-            Text(r['suggested_supplier_name']?.toString() ?? '—', style: const TextStyle(fontSize: 12), overflow: TextOverflow.ellipsis),
-            if (_canViewCost) Text(_money(r['estimated_purchase_cost']), style: const TextStyle(fontSize: 12)),
+            Text(
+              r['suggested_supplier_name']?.toString() ?? '—',
+              style: const TextStyle(fontSize: 12),
+              overflow: TextOverflow.ellipsis,
+            ),
+            if (_canViewCost)
+              Text(
+                _money(r['estimated_purchase_cost']),
+                style: const TextStyle(fontSize: 12),
+              ),
             IconButton(
               icon: const Icon(Icons.open_in_new, size: 14),
               tooltip: 'View Full Reorder Details',
@@ -5776,10 +6825,12 @@ class _OperationsIntelligenceScreenState
   }
 
   Future<void> _createSelectedProcurementOrders() async {
-    final allRecs = (_procurementIntelligenceState.data['recommendations'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    final allRecs =
+        (_procurementIntelligenceState.data['recommendations'] as List? ??
+                const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
 
     final selected = allRecs
         .where((r) => _selectedProcurement.contains(_reorderKey(r)))
@@ -5787,7 +6838,9 @@ class _OperationsIntelligenceScreenState
 
     if (selected.isEmpty) return;
 
-    if (selected.any((r) => (r['suggested_supplier_id']?.toString() ?? '').isEmpty)) {
+    if (selected.any(
+      (r) => (r['suggested_supplier_id']?.toString() ?? '').isEmpty,
+    )) {
       ThqNotify.showSnackBar(
         context,
         const SnackBar(
@@ -5822,8 +6875,14 @@ class _OperationsIntelligenceScreenState
               const SizedBox(height: 12),
               ...groups.entries.map((entry) {
                 final first = entry.value.first;
-                final totalQty = entry.value.fold<double>(0, (sum, i) => sum + _n(i['suggested_purchase_qty']));
-                final totalCost = entry.value.fold<double>(0, (sum, i) => sum + _n(i['estimated_purchase_cost']));
+                final totalQty = entry.value.fold<double>(
+                  0,
+                  (sum, i) => sum + _n(i['suggested_purchase_qty']),
+                );
+                final totalCost = entry.value.fold<double>(
+                  0,
+                  (sum, i) => sum + _n(i['estimated_purchase_cost']),
+                );
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
@@ -5875,7 +6934,8 @@ class _OperationsIntelligenceScreenState
           tenantId: _tenantId,
           locationId: first['location_id'].toString(),
           supplierId: first['suggested_supplier_id'].toString(),
-          notes: 'Created via THQ Procurement Intelligence Action Centre ($_effectiveDays-day demand window).',
+          notes:
+              'Created via THQ Procurement Intelligence Action Centre ($_effectiveDays-day demand window).',
           items: entry.value
               .map(
                 (r) => <String, dynamic>{
@@ -5909,8 +6969,6 @@ class _OperationsIntelligenceScreenState
       }
     }
   }
-
-
 
   Widget _purchaseOrdersTabContent() {
     if (_ordersState.loading && _ordersState.data.isEmpty) {
@@ -6003,7 +7061,12 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _metricChip(String label, String value, IconData icon, {bool isAlert = false}) {
+  Widget _metricChip(
+    String label,
+    String value,
+    IconData icon, {
+    bool isAlert = false,
+  }) {
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -6013,16 +7076,34 @@ class _OperationsIntelligenceScreenState
             : theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isAlert ? theme.colorScheme.error : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
+          color: isAlert
+              ? theme.colorScheme.error
+              : theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: isAlert ? theme.colorScheme.error : theme.colorScheme.primary),
+          Icon(
+            icon,
+            size: 14,
+            color: isAlert
+                ? theme.colorScheme.error
+                : theme.colorScheme.primary,
+          ),
           const SizedBox(width: 6),
-          Text('$label: ', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
-          Text(value, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: isAlert ? theme.colorScheme.error : null)),
+          Text(
+            '$label: ',
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: isAlert ? theme.colorScheme.error : null,
+            ),
+          ),
         ],
       ),
     );
@@ -6035,13 +7116,19 @@ class _OperationsIntelligenceScreenState
     final color = isHigh
         ? theme.colorScheme.errorContainer
         : isMed
-            ? Color.alphaBlend(context.thqSemanticColors.warning.withValues(alpha: .15), theme.colorScheme.surface)
-            : Color.alphaBlend(context.thqSemanticColors.success.withValues(alpha: .15), theme.colorScheme.surface);
+        ? Color.alphaBlend(
+            context.thqSemanticColors.warning.withValues(alpha: .15),
+            theme.colorScheme.surface,
+          )
+        : Color.alphaBlend(
+            context.thqSemanticColors.success.withValues(alpha: .15),
+            theme.colorScheme.surface,
+          );
     final textColor = isHigh
         ? theme.colorScheme.error
         : isMed
-            ? context.thqSemanticColors.warning
-            : context.thqSemanticColors.success;
+        ? context.thqSemanticColors.warning
+        : context.thqSemanticColors.success;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -6051,7 +7138,11 @@ class _OperationsIntelligenceScreenState
       ),
       child: Text(
         risk.toUpperCase(),
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textColor),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+        ),
       ),
     );
   }
@@ -6064,17 +7155,23 @@ class _OperationsIntelligenceScreenState
     final color = isCrit
         ? theme.colorScheme.errorContainer
         : isHigh
-            ? Color.alphaBlend(context.thqSemanticColors.warning.withValues(alpha: .15), theme.colorScheme.surface)
-            : isCovered
-                ? Color.alphaBlend(context.thqSemanticColors.success.withValues(alpha: .15), theme.colorScheme.surface)
-                : theme.colorScheme.primaryContainer.withValues(alpha: 0.5);
+        ? Color.alphaBlend(
+            context.thqSemanticColors.warning.withValues(alpha: .15),
+            theme.colorScheme.surface,
+          )
+        : isCovered
+        ? Color.alphaBlend(
+            context.thqSemanticColors.success.withValues(alpha: .15),
+            theme.colorScheme.surface,
+          )
+        : theme.colorScheme.primaryContainer.withValues(alpha: 0.5);
     final textColor = isCrit
         ? theme.colorScheme.error
         : isHigh
-            ? context.thqSemanticColors.warning
-            : isCovered
-                ? context.thqSemanticColors.success
-                : theme.colorScheme.primary;
+        ? context.thqSemanticColors.warning
+        : isCovered
+        ? context.thqSemanticColors.success
+        : theme.colorScheme.primary;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
@@ -6084,7 +7181,11 @@ class _OperationsIntelligenceScreenState
       ),
       child: Text(
         urgency.toUpperCase(),
-        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textColor),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: textColor,
+        ),
       ),
     );
   }
@@ -6094,12 +7195,17 @@ class _OperationsIntelligenceScreenState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: isSuff ? Colors.blue.withValues(alpha: 0.1) : Colors.grey.withValues(alpha: 0.1),
+        color: isSuff
+            ? Colors.blue.withValues(alpha: 0.1)
+            : Colors.grey.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Text(
         isSuff ? 'Sufficient History' : 'Limited History',
-        style: TextStyle(fontSize: 10.5, color: isSuff ? Colors.blue[800] : Colors.grey[700]),
+        style: TextStyle(
+          fontSize: 10.5,
+          color: isSuff ? Colors.blue[800] : Colors.grey[700],
+        ),
       ),
     );
   }
@@ -6110,7 +7216,10 @@ class _OperationsIntelligenceScreenState
       children: [
         Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
         const SizedBox(height: 2),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        ),
       ],
     );
   }
@@ -6130,13 +7239,13 @@ class _OperationsIntelligenceScreenState
   }
 
   List<String> _nextStatuses(String status) => switch (status) {
-        'draft' => const ['submitted', 'cancelled'],
-        'submitted' => const ['approve', 'reject'],
-        'approved' => const ['ordered', 'cancelled'],
-        'ordered' => const ['cancelled'],
-        'rejected' => const ['submitted', 'cancelled'],
-        _ => const <String>[],
-      };
+    'draft' => const ['submitted', 'cancelled'],
+    'submitted' => const ['approve', 'reject'],
+    'approved' => const ['ordered', 'cancelled'],
+    'ordered' => const ['cancelled'],
+    'rejected' => const ['submitted', 'cancelled'],
+    _ => const <String>[],
+  };
 
   Future<void> _changeOrderStatus(
     Map<String, dynamic> row,
@@ -6337,7 +7446,8 @@ class _OperationsIntelligenceScreenState
           alignment: Alignment.center,
         ),
       ...columns.map((c) {
-        final isNum = c.contains('Total') ||
+        final isNum =
+            c.contains('Total') ||
             c.contains('Cost') ||
             c.contains('Spend') ||
             c.contains('Price') ||
@@ -6349,7 +7459,13 @@ class _OperationsIntelligenceScreenState
             c.contains('Change') ||
             c.contains('Balance') ||
             c.contains('AOV');
-        final flex = (c == 'Customer' || c == 'Product' || c == 'Description' || c == 'Supplier') ? 3 : 2;
+        final flex =
+            (c == 'Customer' ||
+                c == 'Product' ||
+                c == 'Description' ||
+                c == 'Supplier')
+            ? 3
+            : 2;
         return ThqResponsiveColumn(
           title: c,
           flex: flex,
@@ -6380,7 +7496,10 @@ class _OperationsIntelligenceScreenState
         ...dataRows[index].map(
           (value) => value is Widget
               ? value
-              : Text(value?.toString() ?? '', style: const TextStyle(fontSize: 12)),
+              : Text(
+                  value?.toString() ?? '',
+                  style: const TextStyle(fontSize: 12),
+                ),
         ),
       ];
 
@@ -6393,7 +7512,9 @@ class _OperationsIntelligenceScreenState
         }
       }
 
-      final firstVal = dataRows[index].isNotEmpty ? dataRows[index].first : null;
+      final firstVal = dataRows[index].isNotEmpty
+          ? dataRows[index].first
+          : null;
       final cardTitle = firstVal is Widget
           ? firstVal
           : Text(
@@ -6408,28 +7529,25 @@ class _OperationsIntelligenceScreenState
       );
     });
 
-    return ThqResponsiveTable(
-      columns: tableColumns,
-      rows: tableRows,
-    );
+    return ThqResponsiveTable(columns: tableColumns, rows: tableRows);
   }
 
   Widget _status(dynamic value) {
     final text = value?.toString().replaceAll('_', ' ') ?? '';
-    final severe = text.contains('critical') ||
+    final severe =
+        text.contains('critical') ||
         text.contains('out of stock') ||
         text.contains('over limit');
-    final warn = text.contains('low stock') ||
-        text == 'overdue' ||
-        text == 'submitted';
+    final warn =
+        text.contains('low stock') || text == 'overdue' || text == 'submitted';
     final color = severe
         ? Theme.of(context).colorScheme.errorContainer
         : warn
-            ? Color.alphaBlend(
-                context.thqSemanticColors.warning.withValues(alpha: .12),
-                Theme.of(context).colorScheme.surface,
-              )
-            : Theme.of(context).colorScheme.secondaryContainer;
+        ? Color.alphaBlend(
+            context.thqSemanticColors.warning.withValues(alpha: .12),
+            Theme.of(context).colorScheme.surface,
+          )
+        : Theme.of(context).colorScheme.secondaryContainer;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -6462,23 +7580,43 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _financialIntelligenceState.data;
-    final perf = Map<String, dynamic>.from(data['performance'] as Map? ?? const {});
+    final perf = Map<String, dynamic>.from(
+      data['performance'] as Map? ?? const {},
+    );
     final rev = Map<String, dynamic>.from(perf['revenue'] as Map? ?? const {});
     final cogs = Map<String, dynamic>.from(perf['cogs'] as Map? ?? const {});
-    final gp = Map<String, dynamic>.from(perf['gross_profit'] as Map? ?? const {});
-    final opex = Map<String, dynamic>.from(perf['operating_expenses'] as Map? ?? const {});
-    final op = Map<String, dynamic>.from(perf['operating_profit'] as Map? ?? const {});
-    final np = Map<String, dynamic>.from(perf['net_profit'] as Map? ?? const {});
+    final gp = Map<String, dynamic>.from(
+      perf['gross_profit'] as Map? ?? const {},
+    );
+    final opex = Map<String, dynamic>.from(
+      perf['operating_expenses'] as Map? ?? const {},
+    );
+    final op = Map<String, dynamic>.from(
+      perf['operating_profit'] as Map? ?? const {},
+    );
+    final np = Map<String, dynamic>.from(
+      perf['net_profit'] as Map? ?? const {},
+    );
 
-    final cashFlow = Map<String, dynamic>.from(data['cash_flow'] as Map? ?? const {});
-    final workingCap = Map<String, dynamic>.from(data['working_capital'] as Map? ?? const {});
-    final tbHealth = Map<String, dynamic>.from(data['trial_balance_health'] as Map? ?? const {});
-    final tax = Map<String, dynamic>.from(data['tax_intelligence'] as Map? ?? const {});
+    final cashFlow = Map<String, dynamic>.from(
+      data['cash_flow'] as Map? ?? const {},
+    );
+    final workingCap = Map<String, dynamic>.from(
+      data['working_capital'] as Map? ?? const {},
+    );
+    final tbHealth = Map<String, dynamic>.from(
+      data['trial_balance_health'] as Map? ?? const {},
+    );
+    final tax = Map<String, dynamic>.from(
+      data['tax_intelligence'] as Map? ?? const {},
+    );
     final anomalies = (data['anomalies'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final projections = Map<String, dynamic>.from(data['projections_30d'] as Map? ?? const {});
+    final projections = Map<String, dynamic>.from(
+      data['projections_30d'] as Map? ?? const {},
+    );
 
     final isBalanced = tbHealth['is_balanced'] == true;
     final netProfitVal = _n(np['current']);
@@ -6502,25 +7640,29 @@ class _OperationsIntelligenceScreenState
               ChoiceChip(
                 label: const Text('P&L Overview'),
                 selected: _financialSubTab == 'overview',
-                onSelected: (_) => setState(() => _financialSubTab = 'overview'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'overview'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
                 label: const Text('Cash Flow'),
                 selected: _financialSubTab == 'cash_flow',
-                onSelected: (_) => setState(() => _financialSubTab = 'cash_flow'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'cash_flow'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
                 label: const Text('Working Capital'),
                 selected: _financialSubTab == 'working_capital',
-                onSelected: (_) => setState(() => _financialSubTab = 'working_capital'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'working_capital'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
                 label: const Text('Trial Balance & Ledger'),
                 selected: _financialSubTab == 'trial_balance',
-                onSelected: (_) => setState(() => _financialSubTab = 'trial_balance'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'trial_balance'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
@@ -6532,13 +7674,15 @@ class _OperationsIntelligenceScreenState
               ChoiceChip(
                 label: Text('Risk & Anomalies (${anomalies.length})'),
                 selected: _financialSubTab == 'anomalies',
-                onSelected: (_) => setState(() => _financialSubTab = 'anomalies'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'anomalies'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
                 label: const Text('30D Projections'),
                 selected: _financialSubTab == 'projections',
-                onSelected: (_) => setState(() => _financialSubTab = 'projections'),
+                onSelected: (_) =>
+                    setState(() => _financialSubTab = 'projections'),
               ),
             ],
           ),
@@ -6555,14 +7699,16 @@ class _OperationsIntelligenceScreenState
               value: _canViewCost ? _money(rev['current']) : '—',
               icon: Icons.monetization_on_outlined,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(rev['growth_pct']).toStringAsFixed(1)}% vs prev',
+              extraLabel:
+                  '${_n(rev['growth_pct']).toStringAsFixed(1)}% vs prev',
             ),
             _metricCard(
               title: 'Cost of Goods Sold (COGS)',
               value: _canViewCost ? _money(cogs['current']) : '—',
               icon: Icons.inventory_outlined,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(cogs['growth_pct']).toStringAsFixed(1)}% vs prev',
+              extraLabel:
+                  '${_n(cogs['growth_pct']).toStringAsFixed(1)}% vs prev',
             ),
             _metricCard(
               title: 'Gross Profit',
@@ -6576,14 +7722,16 @@ class _OperationsIntelligenceScreenState
               value: _canViewCost ? _money(opex['current']) : '—',
               icon: Icons.receipt_long_outlined,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(opex['growth_pct']).toStringAsFixed(1)}% vs prev',
+              extraLabel:
+                  '${_n(opex['growth_pct']).toStringAsFixed(1)}% vs prev',
             ),
             _metricCard(
               title: 'Operating Profit (EBIT)',
               value: _canViewCost ? _money(op['current']) : '—',
               icon: Icons.account_balance_outlined,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(op['operating_margin_pct']).toStringAsFixed(1)}% op margin',
+              extraLabel:
+                  '${_n(op['operating_margin_pct']).toStringAsFixed(1)}% op margin',
             ),
             _metricCard(
               title: 'Net Profit',
@@ -6591,21 +7739,27 @@ class _OperationsIntelligenceScreenState
               icon: isLoss ? Icons.trending_down : Icons.savings_outlined,
               isWarning: isLoss,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(np['net_margin_pct']).toStringAsFixed(1)}% net margin',
+              extraLabel:
+                  '${_n(np['net_margin_pct']).toStringAsFixed(1)}% net margin',
             ),
             _metricCard(
               title: 'Trial Balance Health',
               value: isBalanced ? 'BALANCED' : 'UNBALANCED',
-              icon: isBalanced ? Icons.check_circle_outline : Icons.error_outline,
+              icon: isBalanced
+                  ? Icons.check_circle_outline
+                  : Icons.error_outline,
               isWarning: !isBalanced,
               extraLabel: 'Diff: ${_money(tbHealth['difference'])}',
             ),
             _metricCard(
               title: 'Net Working Capital',
-              value: _canViewCost ? _money(workingCap['net_working_capital']) : '—',
+              value: _canViewCost
+                  ? _money(workingCap['net_working_capital'])
+                  : '—',
               icon: Icons.balance_outlined,
               isRestricted: !_canViewCost,
-              extraLabel: 'CR: ${_n(workingCap['current_ratio']).toStringAsFixed(2)}x',
+              extraLabel:
+                  'CR: ${_n(workingCap['current_ratio']).toStringAsFixed(2)}x',
             ),
           ],
         ),
@@ -6636,22 +7790,82 @@ class _OperationsIntelligenceScreenState
   Widget _plStatementCard(Map<String, dynamic> perf) {
     final rev = Map<String, dynamic>.from(perf['revenue'] as Map? ?? const {});
     final cogs = Map<String, dynamic>.from(perf['cogs'] as Map? ?? const {});
-    final gp = Map<String, dynamic>.from(perf['gross_profit'] as Map? ?? const {});
-    final opex = Map<String, dynamic>.from(perf['operating_expenses'] as Map? ?? const {});
-    final op = Map<String, dynamic>.from(perf['operating_profit'] as Map? ?? const {});
-    final otherInc = Map<String, dynamic>.from(perf['other_income'] as Map? ?? const {});
-    final otherExp = Map<String, dynamic>.from(perf['other_expenses'] as Map? ?? const {});
-    final np = Map<String, dynamic>.from(perf['net_profit'] as Map? ?? const {});
+    final gp = Map<String, dynamic>.from(
+      perf['gross_profit'] as Map? ?? const {},
+    );
+    final opex = Map<String, dynamic>.from(
+      perf['operating_expenses'] as Map? ?? const {},
+    );
+    final op = Map<String, dynamic>.from(
+      perf['operating_profit'] as Map? ?? const {},
+    );
+    final otherInc = Map<String, dynamic>.from(
+      perf['other_income'] as Map? ?? const {},
+    );
+    final otherExp = Map<String, dynamic>.from(
+      perf['other_expenses'] as Map? ?? const {},
+    );
+    final np = Map<String, dynamic>.from(
+      perf['net_profit'] as Map? ?? const {},
+    );
 
     final rows = [
-      ['Operating Revenue (Sales)', rev['current'], rev['prior'], rev['growth_pct'], '100.0% of revenue'],
-      ['Cost of Goods Sold (COGS)', cogs['current'], cogs['prior'], cogs['growth_pct'], 'Cost of inventory'],
-      ['Gross Profit', gp['current'], gp['prior'], gp['growth_pct'], '${_n(gp['margin_pct']).toStringAsFixed(1)}% margin'],
-      ['Operating Expenses (Opex)', opex['current'], opex['prior'], opex['growth_pct'], 'General & Admin'],
-      ['Operating Profit (EBIT)', op['current'], op['prior'], op['growth_pct'], '${_n(op['operating_margin_pct']).toStringAsFixed(1)}% margin'],
-      ['Other Income', otherInc['current'], otherInc['prior'], otherInc['growth_pct'], 'Non-operating'],
-      ['Other Expenses', otherExp['current'], otherExp['prior'], otherExp['growth_pct'], 'Financial & other'],
-      ['Net Profit / (Loss)', np['current'], np['prior'], np['growth_pct'], '${_n(np['net_margin_pct']).toStringAsFixed(1)}% margin'],
+      [
+        'Operating Revenue (Sales)',
+        rev['current'],
+        rev['prior'],
+        rev['growth_pct'],
+        '100.0% of revenue',
+      ],
+      [
+        'Cost of Goods Sold (COGS)',
+        cogs['current'],
+        cogs['prior'],
+        cogs['growth_pct'],
+        'Cost of inventory',
+      ],
+      [
+        'Gross Profit',
+        gp['current'],
+        gp['prior'],
+        gp['growth_pct'],
+        '${_n(gp['margin_pct']).toStringAsFixed(1)}% margin',
+      ],
+      [
+        'Operating Expenses (Opex)',
+        opex['current'],
+        opex['prior'],
+        opex['growth_pct'],
+        'General & Admin',
+      ],
+      [
+        'Operating Profit (EBIT)',
+        op['current'],
+        op['prior'],
+        op['growth_pct'],
+        '${_n(op['operating_margin_pct']).toStringAsFixed(1)}% margin',
+      ],
+      [
+        'Other Income',
+        otherInc['current'],
+        otherInc['prior'],
+        otherInc['growth_pct'],
+        'Non-operating',
+      ],
+      [
+        'Other Expenses',
+        otherExp['current'],
+        otherExp['prior'],
+        otherExp['growth_pct'],
+        'Financial & other',
+      ],
+      [
+        'Net Profit / (Loss)',
+        np['current'],
+        np['prior'],
+        np['growth_pct'],
+        '${_n(np['net_margin_pct']).toStringAsFixed(1)}% margin',
+      ],
     ];
 
     return Card(
@@ -6679,9 +7893,24 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Line Item', flex: 3),
-                ThqResponsiveColumn(title: 'Current Window', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Prior Window', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Growth %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Current Window',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Prior Window',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Growth %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
                 ThqResponsiveColumn(title: 'Margin / Benchmark', flex: 3),
               ],
               rows: rows.map((r) {
@@ -6703,8 +7932,12 @@ class _OperationsIntelligenceScreenState
                   cardTitle: Text(
                     label,
                     style: TextStyle(
-                      fontWeight: (isNet || isGross) ? FontWeight.bold : FontWeight.w600,
-                      color: isNet && _n(curVal) < 0 ? Theme.of(context).colorScheme.error : null,
+                      fontWeight: (isNet || isGross)
+                          ? FontWeight.bold
+                          : FontWeight.w600,
+                      color: isNet && _n(curVal) < 0
+                          ? Theme.of(context).colorScheme.error
+                          : null,
                     ),
                   ),
                   cardBadge: _canViewCost
@@ -6714,8 +7947,8 @@ class _OperationsIntelligenceScreenState
                             color: growth > 0
                                 ? Colors.green.shade700
                                 : growth < 0
-                                    ? Colors.red.shade700
-                                    : Colors.grey,
+                                ? Colors.red.shade700
+                                : Colors.grey,
                             fontWeight: FontWeight.w600,
                           ),
                         )
@@ -6730,32 +7963,38 @@ class _OperationsIntelligenceScreenState
                     Text(
                       label,
                       style: TextStyle(
-                        fontWeight: (isNet || isGross) ? FontWeight.bold : FontWeight.normal,
-                        color: isNet && _n(curVal) < 0 ? Theme.of(context).colorScheme.error : null,
+                        fontWeight: (isNet || isGross)
+                            ? FontWeight.bold
+                            : FontWeight.normal,
+                        color: isNet && _n(curVal) < 0
+                            ? Theme.of(context).colorScheme.error
+                            : null,
                       ),
                     ),
                     Text(
                       curText,
                       style: TextStyle(
-                        fontWeight: (isNet || isGross) ? FontWeight.bold : FontWeight.normal,
+                        fontWeight: (isNet || isGross)
+                            ? FontWeight.bold
+                            : FontWeight.normal,
                       ),
                     ),
-                    Text(
-                      priorText,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
+                    Text(priorText, style: const TextStyle(color: Colors.grey)),
                     Text(
                       growthText,
                       style: TextStyle(
                         color: growth > 0
                             ? Colors.green.shade700
                             : growth < 0
-                                ? Colors.red.shade700
-                                : Colors.grey,
+                            ? Colors.red.shade700
+                            : Colors.grey,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Text(notes, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                    Text(
+                      notes,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
                   ],
                 );
               }).toList(),
@@ -6766,10 +8005,18 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _liquiditySummaryCard(Map<String, dynamic> cashFlow, Map<String, dynamic> workingCap) {
-    final cash = Map<String, dynamic>.from(cashFlow['cash'] as Map? ?? const {});
-    final bank = Map<String, dynamic>.from(cashFlow['bank'] as Map? ?? const {});
-    final totalLiquidity = _n(cash['closing_balance']) + _n(bank['closing_balance']);
+  Widget _liquiditySummaryCard(
+    Map<String, dynamic> cashFlow,
+    Map<String, dynamic> workingCap,
+  ) {
+    final cash = Map<String, dynamic>.from(
+      cashFlow['cash'] as Map? ?? const {},
+    );
+    final bank = Map<String, dynamic>.from(
+      cashFlow['bank'] as Map? ?? const {},
+    );
+    final totalLiquidity =
+        _n(cash['closing_balance']) + _n(bank['closing_balance']);
 
     return Card(
       child: Padding(
@@ -6797,23 +8044,30 @@ class _OperationsIntelligenceScreenState
                   value: _canViewCost ? _money(totalLiquidity) : '—',
                   icon: Icons.account_balance,
                   isRestricted: !_canViewCost,
-                  extraLabel: 'Cash: ${_canViewCost ? _money(cash['closing_balance']) : '—'} | Bank: ${_canViewCost ? _money(bank['closing_balance']) : '—'}',
+                  extraLabel:
+                      'Cash: ${_canViewCost ? _money(cash['closing_balance']) : '—'} | Bank: ${_canViewCost ? _money(bank['closing_balance']) : '—'}',
                 ),
                 _metricCard(
                   title: 'Inventory Asset Valuation',
-                  value: _canViewCost ? _money(workingCap['inventory_valuation']) : '—',
+                  value: _canViewCost
+                      ? _money(workingCap['inventory_valuation'])
+                      : '—',
                   icon: Icons.inventory_2_outlined,
                   isRestricted: !_canViewCost,
                 ),
                 _metricCard(
                   title: 'Accounts Receivable (AR)',
-                  value: _canViewCost ? _money(workingCap['accounts_receivable']) : '—',
+                  value: _canViewCost
+                      ? _money(workingCap['accounts_receivable'])
+                      : '—',
                   icon: Icons.call_received_outlined,
                   isRestricted: !_canViewCost,
                 ),
                 _metricCard(
                   title: 'Accounts Payable (AP)',
-                  value: _canViewCost ? _money(workingCap['accounts_payable']) : '—',
+                  value: _canViewCost
+                      ? _money(workingCap['accounts_payable'])
+                      : '—',
                   icon: Icons.call_made_outlined,
                   isRestricted: !_canViewCost,
                 ),
@@ -6826,9 +8080,15 @@ class _OperationsIntelligenceScreenState
   }
 
   Widget _cashFlowTabContent(Map<String, dynamic> cashFlow) {
-    final cash = Map<String, dynamic>.from(cashFlow['cash'] as Map? ?? const {});
-    final bank = Map<String, dynamic>.from(cashFlow['bank'] as Map? ?? const {});
-    final contra = Map<String, dynamic>.from(cashFlow['contra_transfers'] as Map? ?? const {});
+    final cash = Map<String, dynamic>.from(
+      cashFlow['cash'] as Map? ?? const {},
+    );
+    final bank = Map<String, dynamic>.from(
+      cashFlow['bank'] as Map? ?? const {},
+    );
+    final contra = Map<String, dynamic>.from(
+      cashFlow['contra_transfers'] as Map? ?? const {},
+    );
     final dailyFlow = (cashFlow['daily_flow'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -6849,7 +8109,10 @@ class _OperationsIntelligenceScreenState
                     SizedBox(width: 8),
                     Text(
                       'Cash vs. Bank Flow Analysis',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -6857,47 +8120,136 @@ class _OperationsIntelligenceScreenState
                 ThqResponsiveTable(
                   columns: const [
                     ThqResponsiveColumn(title: 'Account / Channel', flex: 3),
-                    ThqResponsiveColumn(title: 'Opening Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Inflows (Received)', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Outflows (Paid)', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Net Change', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Closing Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                    ThqResponsiveColumn(
+                      title: 'Opening Balance',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Inflows (Received)',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Outflows (Paid)',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Net Change',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Closing Balance',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
                   ],
                   rows: [
                     ThqResponsiveRow(
-                      cardTitle: const Text('Cash on Hand', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Cash on Hand',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('Opening', _canViewCost ? _money(cash['opening_balance']) : '—'),
-                        ('Inflows', _canViewCost ? _money(cash['received']) : '—'),
+                        (
+                          'Opening',
+                          _canViewCost ? _money(cash['opening_balance']) : '—',
+                        ),
+                        (
+                          'Inflows',
+                          _canViewCost ? _money(cash['received']) : '—',
+                        ),
                         ('Outflows', _canViewCost ? _money(cash['paid']) : '—'),
-                        ('Net Change', _canViewCost ? _money(cash['net_change']) : '—'),
-                        ('Closing', _canViewCost ? _money(cash['closing_balance']) : '—'),
+                        (
+                          'Net Change',
+                          _canViewCost ? _money(cash['net_change']) : '—',
+                        ),
+                        (
+                          'Closing',
+                          _canViewCost ? _money(cash['closing_balance']) : '—',
+                        ),
                       ],
                       cells: [
-                        const Text('Cash on Hand', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(_canViewCost ? _money(cash['opening_balance']) : '—'),
-                        Text(_canViewCost ? _money(cash['received']) : '—', style: TextStyle(color: Colors.green.shade700)),
-                        Text(_canViewCost ? _money(cash['paid']) : '—', style: TextStyle(color: Colors.red.shade700)),
-                        Text(_canViewCost ? _money(cash['net_change']) : '—', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(_canViewCost ? _money(cash['closing_balance']) : '—', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Cash on Hand',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          _canViewCost ? _money(cash['opening_balance']) : '—',
+                        ),
+                        Text(
+                          _canViewCost ? _money(cash['received']) : '—',
+                          style: TextStyle(color: Colors.green.shade700),
+                        ),
+                        Text(
+                          _canViewCost ? _money(cash['paid']) : '—',
+                          style: TextStyle(color: Colors.red.shade700),
+                        ),
+                        Text(
+                          _canViewCost ? _money(cash['net_change']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          _canViewCost ? _money(cash['closing_balance']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Bank Accounts', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Bank Accounts',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('Opening', _canViewCost ? _money(bank['opening_balance']) : '—'),
-                        ('Inflows', _canViewCost ? _money(bank['received']) : '—'),
+                        (
+                          'Opening',
+                          _canViewCost ? _money(bank['opening_balance']) : '—',
+                        ),
+                        (
+                          'Inflows',
+                          _canViewCost ? _money(bank['received']) : '—',
+                        ),
                         ('Outflows', _canViewCost ? _money(bank['paid']) : '—'),
-                        ('Net Change', _canViewCost ? _money(bank['net_change']) : '—'),
-                        ('Closing', _canViewCost ? _money(bank['closing_balance']) : '—'),
+                        (
+                          'Net Change',
+                          _canViewCost ? _money(bank['net_change']) : '—',
+                        ),
+                        (
+                          'Closing',
+                          _canViewCost ? _money(bank['closing_balance']) : '—',
+                        ),
                       ],
                       cells: [
-                        const Text('Bank Accounts', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(_canViewCost ? _money(bank['opening_balance']) : '—'),
-                        Text(_canViewCost ? _money(bank['received']) : '—', style: TextStyle(color: Colors.green.shade700)),
-                        Text(_canViewCost ? _money(bank['paid']) : '—', style: TextStyle(color: Colors.red.shade700)),
-                        Text(_canViewCost ? _money(bank['net_change']) : '—', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        Text(_canViewCost ? _money(bank['closing_balance']) : '—', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Bank Accounts',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          _canViewCost ? _money(bank['opening_balance']) : '—',
+                        ),
+                        Text(
+                          _canViewCost ? _money(bank['received']) : '—',
+                          style: TextStyle(color: Colors.green.shade700),
+                        ),
+                        Text(
+                          _canViewCost ? _money(bank['paid']) : '—',
+                          style: TextStyle(color: Colors.red.shade700),
+                        ),
+                        Text(
+                          _canViewCost ? _money(bank['net_change']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          _canViewCost ? _money(bank['closing_balance']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ],
@@ -6906,7 +8258,8 @@ class _OperationsIntelligenceScreenState
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.35),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -6915,7 +8268,10 @@ class _OperationsIntelligenceScreenState
                       const SizedBox(width: 8),
                       Text(
                         'Contra Transfers: Cash to Bank: ${_canViewCost ? _money(contra['cash_to_bank']) : '—'} | Bank to Cash: ${_canViewCost ? _money(contra['bank_to_cash']) : '—'} | Net Liquidity Change: ${_canViewCost ? _money(cashFlow['net_liquidity_change']) : '—'}',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ],
                   ),
@@ -6937,7 +8293,10 @@ class _OperationsIntelligenceScreenState
                     const SizedBox(width: 8),
                     const Text(
                       'Daily Cash & Bank Flow Timeline',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                     const Spacer(),
                     Text(
@@ -6950,29 +8309,82 @@ class _OperationsIntelligenceScreenState
                 if (dailyFlow.isEmpty)
                   const Padding(
                     padding: EdgeInsets.all(16),
-                    child: Center(child: Text('No daily cash flow entries in this period.', style: TextStyle(color: Colors.grey))),
+                    child: Center(
+                      child: Text(
+                        'No daily cash flow entries in this period.',
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    ),
                   )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Date', flex: 2),
-                      ThqResponsiveColumn(title: 'Cash In', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Cash Out', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Bank In', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Bank Out', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Net Movement', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Cash In',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Cash Out',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Bank In',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Bank Out',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Net Movement',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                     ],
                     rows: dailyFlow.map((d) {
                       final net = _n(d['net']);
                       final netStr = _canViewCost ? _money(net) : '—';
                       return ThqResponsiveRow(
-                        cardTitle: Text(d['date']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        cardBadge: Text(netStr, style: TextStyle(color: net >= 0 ? Colors.green.shade700 : Colors.red.shade700, fontWeight: FontWeight.bold)),
+                        cardTitle: Text(
+                          d['date']?.toString() ?? '',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        cardBadge: Text(
+                          netStr,
+                          style: TextStyle(
+                            color: net >= 0
+                                ? Colors.green.shade700
+                                : Colors.red.shade700,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         cardFields: [
-                          ('Cash In', _canViewCost ? _money(d['cash_in']) : '—'),
-                          ('Cash Out', _canViewCost ? _money(d['cash_out']) : '—'),
-                          ('Bank In', _canViewCost ? _money(d['bank_in']) : '—'),
-                          ('Bank Out', _canViewCost ? _money(d['bank_out']) : '—'),
+                          (
+                            'Cash In',
+                            _canViewCost ? _money(d['cash_in']) : '—',
+                          ),
+                          (
+                            'Cash Out',
+                            _canViewCost ? _money(d['cash_out']) : '—',
+                          ),
+                          (
+                            'Bank In',
+                            _canViewCost ? _money(d['bank_in']) : '—',
+                          ),
+                          (
+                            'Bank Out',
+                            _canViewCost ? _money(d['bank_out']) : '—',
+                          ),
                           ('Net', netStr),
                         ],
                         cells: [
@@ -6984,7 +8396,9 @@ class _OperationsIntelligenceScreenState
                           Text(
                             netStr,
                             style: TextStyle(
-                              color: net >= 0 ? Colors.green.shade700 : Colors.red.shade700,
+                              color: net >= 0
+                                  ? Colors.green.shade700
+                                  : Colors.red.shade700,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -7001,8 +8415,12 @@ class _OperationsIntelligenceScreenState
   }
 
   Widget _workingCapitalTabContent(Map<String, dynamic> workingCap) {
-    final arAging = Map<String, dynamic>.from(workingCap['receivables_aging'] as Map? ?? const {});
-    final apAging = Map<String, dynamic>.from(workingCap['payables_aging'] as Map? ?? const {});
+    final arAging = Map<String, dynamic>.from(
+      workingCap['receivables_aging'] as Map? ?? const {},
+    );
+    final apAging = Map<String, dynamic>.from(
+      workingCap['payables_aging'] as Map? ?? const {},
+    );
     final topDebtors = (workingCap['top_debtors'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -7027,21 +8445,29 @@ class _OperationsIntelligenceScreenState
                     SizedBox(width: 8),
                     Text(
                       'Working Capital Composition',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 12),
                 Text(
                   'Working Capital = Inventory (${_canViewCost ? _money(workingCap['inventory_valuation']) : '—'}) + Accounts Receivable (${_canViewCost ? _money(workingCap['accounts_receivable']) : '—'}) - Accounts Payable (${_canViewCost ? _money(workingCap['accounts_payable']) : '—'})',
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Net Working Capital: ${_canViewCost ? _money(workingCap['net_working_capital']) : '—'} | Current Ratio: ${_n(workingCap['current_ratio']).toStringAsFixed(2)}x (Benchmark: ≥ 1.2x)',
                   style: TextStyle(
                     fontSize: 12,
-                    color: _n(workingCap['current_ratio']) < 1.0 ? Colors.red.shade700 : Colors.grey.shade700,
+                    color: _n(workingCap['current_ratio']) < 1.0
+                        ? Colors.red.shade700
+                        : Colors.grey.shade700,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -7064,59 +8490,144 @@ class _OperationsIntelligenceScreenState
                 ThqResponsiveTable(
                   columns: const [
                     ThqResponsiveColumn(title: 'Category', flex: 3),
-                    ThqResponsiveColumn(title: 'Current (0–30)', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: '31–60 Days', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: '61–90 Days', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: '90+ Days (Critical)', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Total Outstanding', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                    ThqResponsiveColumn(
+                      title: 'Current (0–30)',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: '31–60 Days',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: '61–90 Days',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: '90+ Days (Critical)',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Total Outstanding',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
                   ],
                   rows: [
                     ThqResponsiveRow(
-                      cardTitle: const Text('Customer AR (Owed to Us)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Customer AR (Owed to Us)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('0–30 Days', _canViewCost ? _money(arAging['days_1_30']) : '—'),
-                        ('31–60 Days', _canViewCost ? _money(arAging['days_31_60']) : '—'),
-                        ('61–90 Days', _canViewCost ? _money(arAging['days_61_90']) : '—'),
-                        ('90+ Days', _canViewCost ? _money(arAging['days_90_plus']) : '—'),
-                        ('Total', _canViewCost ? _money(arAging['total']) : '—'),
+                        (
+                          '0–30 Days',
+                          _canViewCost ? _money(arAging['days_1_30']) : '—',
+                        ),
+                        (
+                          '31–60 Days',
+                          _canViewCost ? _money(arAging['days_31_60']) : '—',
+                        ),
+                        (
+                          '61–90 Days',
+                          _canViewCost ? _money(arAging['days_61_90']) : '—',
+                        ),
+                        (
+                          '90+ Days',
+                          _canViewCost ? _money(arAging['days_90_plus']) : '—',
+                        ),
+                        (
+                          'Total',
+                          _canViewCost ? _money(arAging['total']) : '—',
+                        ),
                       ],
                       cells: [
-                        const Text('Customer AR (Owed to Us)', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Customer AR (Owed to Us)',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         Text(_canViewCost ? _money(arAging['days_1_30']) : '—'),
-                        Text(_canViewCost ? _money(arAging['days_31_60']) : '—'),
-                        Text(_canViewCost ? _money(arAging['days_61_90']) : '—'),
+                        Text(
+                          _canViewCost ? _money(arAging['days_31_60']) : '—',
+                        ),
+                        Text(
+                          _canViewCost ? _money(arAging['days_61_90']) : '—',
+                        ),
                         Text(
                           _canViewCost ? _money(arAging['days_90_plus']) : '—',
                           style: TextStyle(
-                            color: _n(arAging['days_90_plus']) > 0 ? Colors.red.shade700 : null,
+                            color: _n(arAging['days_90_plus']) > 0
+                                ? Colors.red.shade700
+                                : null,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(_canViewCost ? _money(arAging['total']) : '—', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          _canViewCost ? _money(arAging['total']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Supplier AP (We Owe)', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Supplier AP (We Owe)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('0–30 Days', _canViewCost ? _money(apAging['days_1_30']) : '—'),
-                        ('31–60 Days', _canViewCost ? _money(apAging['days_31_60']) : '—'),
-                        ('61–90 Days', _canViewCost ? _money(apAging['days_61_90']) : '—'),
-                        ('90+ Days', _canViewCost ? _money(apAging['days_90_plus']) : '—'),
-                        ('Total', _canViewCost ? _money(apAging['total']) : '—'),
+                        (
+                          '0–30 Days',
+                          _canViewCost ? _money(apAging['days_1_30']) : '—',
+                        ),
+                        (
+                          '31–60 Days',
+                          _canViewCost ? _money(apAging['days_31_60']) : '—',
+                        ),
+                        (
+                          '61–90 Days',
+                          _canViewCost ? _money(apAging['days_61_90']) : '—',
+                        ),
+                        (
+                          '90+ Days',
+                          _canViewCost ? _money(apAging['days_90_plus']) : '—',
+                        ),
+                        (
+                          'Total',
+                          _canViewCost ? _money(apAging['total']) : '—',
+                        ),
                       ],
                       cells: [
-                        const Text('Supplier AP (We Owe)', style: TextStyle(fontWeight: FontWeight.bold)),
+                        const Text(
+                          'Supplier AP (We Owe)',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         Text(_canViewCost ? _money(apAging['days_1_30']) : '—'),
-                        Text(_canViewCost ? _money(apAging['days_31_60']) : '—'),
-                        Text(_canViewCost ? _money(apAging['days_61_90']) : '—'),
+                        Text(
+                          _canViewCost ? _money(apAging['days_31_60']) : '—',
+                        ),
+                        Text(
+                          _canViewCost ? _money(apAging['days_61_90']) : '—',
+                        ),
                         Text(
                           _canViewCost ? _money(apAging['days_90_plus']) : '—',
                           style: TextStyle(
-                            color: _n(apAging['days_90_plus']) > 0 ? Colors.orange.shade800 : null,
+                            color: _n(apAging['days_90_plus']) > 0
+                                ? Colors.orange.shade800
+                                : null,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        Text(_canViewCost ? _money(apAging['total']) : '—', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        Text(
+                          _canViewCost ? _money(apAging['total']) : '—',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ],
                     ),
                   ],
@@ -7138,30 +8649,65 @@ class _OperationsIntelligenceScreenState
                     children: [
                       const Text(
                         'Top Customer Debtors',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       if (topDebtors.isEmpty)
-                        const Text('No debtors with outstanding balance.', style: TextStyle(color: Colors.grey))
+                        const Text(
+                          'No debtors with outstanding balance.',
+                          style: TextStyle(color: Colors.grey),
+                        )
                       else
                         ThqResponsiveTable(
                           columns: const [
                             ThqResponsiveColumn(title: 'Customer', flex: 3),
-                            ThqResponsiveColumn(title: 'Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                            ThqResponsiveColumn(title: 'Share %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                            ThqResponsiveColumn(
+                              title: 'Balance',
+                              flex: 2,
+                              isNumeric: true,
+                              alignment: Alignment.centerRight,
+                            ),
+                            ThqResponsiveColumn(
+                              title: 'Share %',
+                              flex: 2,
+                              isNumeric: true,
+                              alignment: Alignment.centerRight,
+                            ),
                           ],
-                          rows: topDebtors.map((d) => ThqResponsiveRow(
-                            cardTitle: Text(d['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            cardFields: [
-                              ('Balance', _canViewCost ? _money(d['balance']) : '—'),
-                              ('Share', '${_n(d['share_pct']).toStringAsFixed(1)}%'),
-                            ],
-                            cells: [
-                              Text(d['name']?.toString() ?? ''),
-                              Text(_canViewCost ? _money(d['balance']) : '—'),
-                              Text('${_n(d['share_pct']).toStringAsFixed(1)}%'),
-                            ],
-                          )).toList(),
+                          rows: topDebtors
+                              .map(
+                                (d) => ThqResponsiveRow(
+                                  cardTitle: Text(
+                                    d['name']?.toString() ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  cardFields: [
+                                    (
+                                      'Balance',
+                                      _canViewCost ? _money(d['balance']) : '—',
+                                    ),
+                                    (
+                                      'Share',
+                                      '${_n(d['share_pct']).toStringAsFixed(1)}%',
+                                    ),
+                                  ],
+                                  cells: [
+                                    Text(d['name']?.toString() ?? ''),
+                                    Text(
+                                      _canViewCost ? _money(d['balance']) : '—',
+                                    ),
+                                    Text(
+                                      '${_n(d['share_pct']).toStringAsFixed(1)}%',
+                                    ),
+                                  ],
+                                ),
+                              )
+                              .toList(),
                         ),
                     ],
                   ),
@@ -7178,30 +8724,65 @@ class _OperationsIntelligenceScreenState
                     children: [
                       const Text(
                         'Top Supplier Creditors',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                       const SizedBox(height: 12),
                       if (topCreditors.isEmpty)
-                        const Text('No creditors with outstanding balance.', style: TextStyle(color: Colors.grey))
+                        const Text(
+                          'No creditors with outstanding balance.',
+                          style: TextStyle(color: Colors.grey),
+                        )
                       else
                         ThqResponsiveTable(
                           columns: const [
                             ThqResponsiveColumn(title: 'Supplier', flex: 3),
-                            ThqResponsiveColumn(title: 'Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                            ThqResponsiveColumn(title: 'Share %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                            ThqResponsiveColumn(
+                              title: 'Balance',
+                              flex: 2,
+                              isNumeric: true,
+                              alignment: Alignment.centerRight,
+                            ),
+                            ThqResponsiveColumn(
+                              title: 'Share %',
+                              flex: 2,
+                              isNumeric: true,
+                              alignment: Alignment.centerRight,
+                            ),
                           ],
-                          rows: topCreditors.map((c) => ThqResponsiveRow(
-                            cardTitle: Text(c['name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                            cardFields: [
-                              ('Balance', _canViewCost ? _money(c['balance']) : '—'),
-                              ('Share', '${_n(c['share_pct']).toStringAsFixed(1)}%'),
-                            ],
-                            cells: [
-                              Text(c['name']?.toString() ?? ''),
-                              Text(_canViewCost ? _money(c['balance']) : '—'),
-                              Text('${_n(c['share_pct']).toStringAsFixed(1)}%'),
-                            ],
-                          )).toList(),
+                          rows: topCreditors
+                              .map(
+                                (c) => ThqResponsiveRow(
+                                  cardTitle: Text(
+                                    c['name']?.toString() ?? '',
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  cardFields: [
+                                    (
+                                      'Balance',
+                                      _canViewCost ? _money(c['balance']) : '—',
+                                    ),
+                                    (
+                                      'Share',
+                                      '${_n(c['share_pct']).toStringAsFixed(1)}%',
+                                    ),
+                                  ],
+                                  cells: [
+                                    Text(c['name']?.toString() ?? ''),
+                                    Text(
+                                      _canViewCost ? _money(c['balance']) : '—',
+                                    ),
+                                    Text(
+                                      '${_n(c['share_pct']).toStringAsFixed(1)}%',
+                                    ),
+                                  ],
+                                ),
+                              )
+                              .toList(),
                         ),
                     ],
                   ),
@@ -7234,13 +8815,18 @@ class _OperationsIntelligenceScreenState
                   children: [
                     Icon(
                       isBalanced ? Icons.verified : Icons.warning_amber_rounded,
-                      color: isBalanced ? Colors.green.shade700 : Theme.of(context).colorScheme.error,
+                      color: isBalanced
+                          ? Colors.green.shade700
+                          : Theme.of(context).colorScheme.error,
                       size: 24,
                     ),
                     const SizedBox(width: 8),
                     Text(
                       'Double-Entry Trial Balance Verification: ${isBalanced ? "BALANCED" : "UNBALANCED"}',
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -7251,26 +8837,35 @@ class _OperationsIntelligenceScreenState
                   children: [
                     _metricCard(
                       title: 'Total Debits',
-                      value: _canViewCost ? _money(tbHealth['total_debits']) : '—',
+                      value: _canViewCost
+                          ? _money(tbHealth['total_debits'])
+                          : '—',
                       icon: Icons.add_circle_outline,
                       isRestricted: !_canViewCost,
                     ),
                     _metricCard(
                       title: 'Total Credits',
-                      value: _canViewCost ? _money(tbHealth['total_credits']) : '—',
+                      value: _canViewCost
+                          ? _money(tbHealth['total_credits'])
+                          : '—',
                       icon: Icons.remove_circle_outline,
                       isRestricted: !_canViewCost,
                     ),
                     _metricCard(
                       title: 'Debit / Credit Difference',
-                      value: _canViewCost ? _money(tbHealth['difference']) : '—',
+                      value: _canViewCost
+                          ? _money(tbHealth['difference'])
+                          : '—',
                       icon: Icons.compare_arrows,
                       isWarning: !isBalanced,
                       isRestricted: !_canViewCost,
                     ),
                     _metricCard(
                       title: 'Posted Journal Entries',
-                      value: ((tbHealth['posted_entry_count'] as num?)?.toInt() ?? 0).toString(),
+                      value:
+                          ((tbHealth['posted_entry_count'] as num?)?.toInt() ??
+                                  0)
+                              .toString(),
                       icon: Icons.receipt_long,
                       extraLabel: 'Status = posted',
                     ),
@@ -7295,27 +8890,75 @@ class _OperationsIntelligenceScreenState
                 ThqResponsiveTable(
                   columns: const [
                     ThqResponsiveColumn(title: 'Group Type', flex: 3),
-                    ThqResponsiveColumn(title: 'Total Debits', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Total Credits', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Net Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                    ThqResponsiveColumn(title: 'Active Accounts', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                    ThqResponsiveColumn(
+                      title: 'Total Debits',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Total Credits',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Net Balance',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Active Accounts',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
                   ],
-                  rows: groups.map((g) => ThqResponsiveRow(
-                    cardTitle: Text(g['type']?.toString().toUpperCase() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    cardFields: [
-                      ('Debits', _canViewCost ? _money(g['debit_total']) : '—'),
-                      ('Credits', _canViewCost ? _money(g['credit_total']) : '—'),
-                      ('Net Balance', _canViewCost ? _money(g['net_balance']) : '—'),
-                      ('Accounts', g['count']?.toString() ?? '0'),
-                    ],
-                    cells: [
-                      Text(g['type']?.toString().toUpperCase() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      Text(_canViewCost ? _money(g['debit_total']) : '—'),
-                      Text(_canViewCost ? _money(g['credit_total']) : '—'),
-                      Text(_canViewCost ? _money(g['net_balance']) : '—', style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text(g['count']?.toString() ?? '0'),
-                    ],
-                  )).toList(),
+                  rows: groups
+                      .map(
+                        (g) => ThqResponsiveRow(
+                          cardTitle: Text(
+                            g['type']?.toString().toUpperCase() ?? '',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          cardFields: [
+                            (
+                              'Debits',
+                              _canViewCost ? _money(g['debit_total']) : '—',
+                            ),
+                            (
+                              'Credits',
+                              _canViewCost ? _money(g['credit_total']) : '—',
+                            ),
+                            (
+                              'Net Balance',
+                              _canViewCost ? _money(g['net_balance']) : '—',
+                            ),
+                            ('Accounts', g['count']?.toString() ?? '0'),
+                          ],
+                          cells: [
+                            Text(
+                              g['type']?.toString().toUpperCase() ?? '',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(_canViewCost ? _money(g['debit_total']) : '—'),
+                            Text(
+                              _canViewCost ? _money(g['credit_total']) : '—',
+                            ),
+                            Text(
+                              _canViewCost ? _money(g['net_balance']) : '—',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(g['count']?.toString() ?? '0'),
+                          ],
+                        ),
+                      )
+                      .toList(),
                 ),
               ],
             ),
@@ -7341,7 +8984,10 @@ class _OperationsIntelligenceScreenState
                     SizedBox(width: 8),
                     Text(
                       'GST & Tax Position Analysis',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -7366,11 +9012,15 @@ class _OperationsIntelligenceScreenState
                     ),
                     _metricCard(
                       title: 'Net Tax Liability',
-                      value: _canViewCost ? _money(tax['net_tax_liability']) : '—',
+                      value: _canViewCost
+                          ? _money(tax['net_tax_liability'])
+                          : '—',
                       icon: Icons.account_balance,
                       isRestricted: !_canViewCost,
                       isWarning: _n(tax['net_tax_liability']) > 0,
-                      extraLabel: _n(tax['net_tax_liability']) > 0 ? 'Payable to govt' : 'ITC credit forward',
+                      extraLabel: _n(tax['net_tax_liability']) > 0
+                          ? 'Payable to govt'
+                          : 'ITC credit forward',
                     ),
                     _metricCard(
                       title: 'ITC Balance Carried Forward',
@@ -7419,8 +9069,8 @@ class _OperationsIntelligenceScreenState
         final badgeColor = isCritical
             ? Theme.of(context).colorScheme.error
             : isHigh
-                ? Colors.orange.shade800
-                : Theme.of(context).colorScheme.primary;
+            ? Colors.orange.shade800
+            : Theme.of(context).colorScheme.primary;
 
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
@@ -7432,25 +9082,38 @@ class _OperationsIntelligenceScreenState
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: badgeColor.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Text(
                         severity.toUpperCase(),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: badgeColor),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: badgeColor,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         a['title']?.toString() ?? '',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    if (a['impacted_amount'] != null && _n(a['impacted_amount']) > 0)
+                    if (a['impacted_amount'] != null &&
+                        _n(a['impacted_amount']) > 0)
                       Text(
                         'Impact: ${_canViewCost ? _money(a['impacted_amount']) : '—'}',
                         style: TextStyle(
@@ -7471,12 +9134,20 @@ class _OperationsIntelligenceScreenState
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                      const Icon(
+                        Icons.lightbulb_outline,
+                        size: 16,
+                        color: Colors.amber,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           a['recommendation']?.toString() ?? '',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ],
@@ -7491,7 +9162,9 @@ class _OperationsIntelligenceScreenState
   }
 
   Widget _financialProjectionsTabContent(Map<String, dynamic> projections) {
-    final runRate = Map<String, dynamic>.from(projections['run_rate_basis'] as Map? ?? const {});
+    final runRate = Map<String, dynamic>.from(
+      projections['run_rate_basis'] as Map? ?? const {},
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -7508,7 +9181,10 @@ class _OperationsIntelligenceScreenState
                     SizedBox(width: 8),
                     Text(
                       '30-Day Financial Projections (Deterministic Run-Rate)',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -7519,21 +9195,27 @@ class _OperationsIntelligenceScreenState
                   children: [
                     _metricCard(
                       title: 'Expected AR Collections (30D)',
-                      value: _canViewCost ? _money(projections['expected_collections']) : '—',
+                      value: _canViewCost
+                          ? _money(projections['expected_collections'])
+                          : '—',
                       icon: Icons.trending_up,
                       isRestricted: !_canViewCost,
                       extraLabel: 'From current & 1–30D receivables',
                     ),
                     _metricCard(
                       title: 'Expected AP Payments (30D)',
-                      value: _canViewCost ? _money(projections['expected_payables']) : '—',
+                      value: _canViewCost
+                          ? _money(projections['expected_payables'])
+                          : '—',
                       icon: Icons.trending_down,
                       isRestricted: !_canViewCost,
                       extraLabel: 'Due to suppliers in next 30 days',
                     ),
                     _metricCard(
                       title: 'Projected Monthly Expense Burn',
-                      value: _canViewCost ? _money(projections['projected_monthly_burn']) : '—',
+                      value: _canViewCost
+                          ? _money(projections['projected_monthly_burn'])
+                          : '—',
                       icon: Icons.local_fire_department_outlined,
                       isRestricted: !_canViewCost,
                       extraLabel: 'Based on 30-day operating opex',
@@ -7559,43 +9241,93 @@ class _OperationsIntelligenceScreenState
                 ThqResponsiveTable(
                   columns: const [
                     ThqResponsiveColumn(title: 'Metric', flex: 3),
-                    ThqResponsiveColumn(title: 'Daily Average', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                    ThqResponsiveColumn(
+                      title: 'Daily Average',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
                     ThqResponsiveColumn(title: 'Description', flex: 4),
                   ],
                   rows: [
                     ThqResponsiveRow(
-                      cardTitle: const Text('Average Daily Revenue', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Average Daily Revenue',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('Daily Avg', _canViewCost ? _money(runRate['avg_daily_revenue']) : '—'),
+                        (
+                          'Daily Avg',
+                          _canViewCost
+                              ? _money(runRate['avg_daily_revenue'])
+                              : '—',
+                        ),
                         ('Desc', 'Calculated as net revenue / period days'),
                       ],
                       cells: [
-                        const Text('Average Daily Revenue', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(_canViewCost ? _money(runRate['avg_daily_revenue']) : '—'),
+                        const Text(
+                          'Average Daily Revenue',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          _canViewCost
+                              ? _money(runRate['avg_daily_revenue'])
+                              : '—',
+                        ),
                         const Text('Calculated as net revenue / period days'),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Average Daily Operating Expense', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Average Daily Operating Expense',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('Daily Avg', _canViewCost ? _money(runRate['avg_daily_expense']) : '—'),
+                        (
+                          'Daily Avg',
+                          _canViewCost
+                              ? _money(runRate['avg_daily_expense'])
+                              : '—',
+                        ),
                         ('Desc', 'Calculated as opex / period days'),
                       ],
                       cells: [
-                        const Text('Average Daily Operating Expense', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(_canViewCost ? _money(runRate['avg_daily_expense']) : '—'),
+                        const Text(
+                          'Average Daily Operating Expense',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          _canViewCost
+                              ? _money(runRate['avg_daily_expense'])
+                              : '—',
+                        ),
                         const Text('Calculated as opex / period days'),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Net Daily Cash Flow Rate', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Net Daily Cash Flow Rate',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
-                        ('Daily Avg', _canViewCost ? _money(runRate['net_daily_cashflow']) : '—'),
+                        (
+                          'Daily Avg',
+                          _canViewCost
+                              ? _money(runRate['net_daily_cashflow'])
+                              : '—',
+                        ),
                         ('Desc', 'Daily cash inflow minus outflow'),
                       ],
                       cells: [
-                        const Text('Net Daily Cash Flow Rate', style: TextStyle(fontWeight: FontWeight.bold)),
-                        Text(_canViewCost ? _money(runRate['net_daily_cashflow']) : '—'),
+                        const Text(
+                          'Net Daily Cash Flow Rate',
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(
+                          _canViewCost
+                              ? _money(runRate['net_daily_cashflow'])
+                              : '—',
+                        ),
                         const Text('Daily cash inflow minus outflow'),
                       ],
                     ),
@@ -7628,12 +9360,16 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _expenseIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
     final byCat = (data['by_category'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final trends = Map<String, dynamic>.from(data['trends'] as Map? ?? const {});
+    final trends = Map<String, dynamic>.from(
+      data['trends'] as Map? ?? const {},
+    );
     final dailyTrends = (trends['daily'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -7673,7 +9409,8 @@ class _OperationsIntelligenceScreenState
               ChoiceChip(
                 label: Text('By Category (${byCat.length})'),
                 selected: _expenseSubTab == 'categories',
-                onSelected: (_) => setState(() => _expenseSubTab = 'categories'),
+                onSelected: (_) =>
+                    setState(() => _expenseSubTab = 'categories'),
               ),
               const SizedBox(width: 8),
               ChoiceChip(
@@ -7720,28 +9457,36 @@ class _OperationsIntelligenceScreenState
               value: _canViewCost ? _money(summary['total_expenses']) : '—',
               icon: Icons.receipt_long,
               isRestricted: !_canViewCost,
-              extraLabel: '${_n(summary['growth_pct']).toStringAsFixed(1)}% vs prev',
+              extraLabel:
+                  '${_n(summary['growth_pct']).toStringAsFixed(1)}% vs prev',
             ),
             _metricCard(
               title: 'Expense Transactions',
-              value: ((summary['transaction_count'] as num?)?.toInt() ?? 0).toString(),
+              value: ((summary['transaction_count'] as num?)?.toInt() ?? 0)
+                  .toString(),
               icon: Icons.credit_card,
             ),
             _metricCard(
               title: 'Average Daily Expense',
-              value: _canViewCost ? _money(summary['average_daily_expense']) : '—',
+              value: _canViewCost
+                  ? _money(summary['average_daily_expense'])
+                  : '—',
               icon: Icons.calendar_today,
               isRestricted: !_canViewCost,
             ),
             _metricCard(
               title: 'Average Transaction Size',
-              value: _canViewCost ? _money(summary['average_transaction_size']) : '—',
+              value: _canViewCost
+                  ? _money(summary['average_transaction_size'])
+                  : '—',
               icon: Icons.query_stats,
               isRestricted: !_canViewCost,
             ),
             _metricCard(
               title: 'Active Expense Categories',
-              value: ((summary['active_categories_count'] as num?)?.toInt() ?? 0).toString(),
+              value:
+                  ((summary['active_categories_count'] as num?)?.toInt() ?? 0)
+                      .toString(),
               icon: Icons.category,
             ),
           ],
@@ -7771,7 +9516,12 @@ class _OperationsIntelligenceScreenState
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: Text('No expenses recorded for this period.', style: TextStyle(color: Colors.grey))),
+          child: Center(
+            child: Text(
+              'No expenses recorded for this period.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ),
         ),
       );
     }
@@ -7790,11 +9540,36 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Category', flex: 3),
-                ThqResponsiveColumn(title: 'Current Spend', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Share %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Transactions', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Prior Spend', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Growth %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Current Spend',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Share %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Transactions',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Prior Spend',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Growth %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
               rows: byCat.map((c) {
                 final growth = _n(c['growth_pct']);
@@ -7802,26 +9577,53 @@ class _OperationsIntelligenceScreenState
                     ? '${growth >= 0 ? '+' : ''}${growth.toStringAsFixed(1)}%'
                     : '—';
                 return ThqResponsiveRow(
-                  cardTitle: Text(c['category_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  cardBadge: _canViewCost ? Text(growthStr, style: TextStyle(color: growth > 0 ? Colors.red.shade700 : Colors.green.shade700, fontWeight: FontWeight.bold)) : null,
+                  cardTitle: Text(
+                    c['category_name']?.toString() ?? '',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  cardBadge: _canViewCost
+                      ? Text(
+                          growthStr,
+                          style: TextStyle(
+                            color: growth > 0
+                                ? Colors.red.shade700
+                                : Colors.green.shade700,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
                   cardFields: [
-                    ('Current Spend', _canViewCost ? _money(c['current_spend']) : '—'),
+                    (
+                      'Current Spend',
+                      _canViewCost ? _money(c['current_spend']) : '—',
+                    ),
                     ('Share', '${_n(c['share_pct']).toStringAsFixed(1)}%'),
                     ('Transactions', c['transaction_count']?.toString() ?? '0'),
-                    ('Prior Spend', _canViewCost ? _money(c['prior_spend']) : '—'),
+                    (
+                      'Prior Spend',
+                      _canViewCost ? _money(c['prior_spend']) : '—',
+                    ),
                     ('Growth', growthStr),
                   ],
                   cells: [
-                    Text(c['category_name']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
+                    Text(
+                      c['category_name']?.toString() ?? '',
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     Text(_canViewCost ? _money(c['current_spend']) : '—'),
                     Text('${_n(c['share_pct']).toStringAsFixed(1)}%'),
                     Text(c['transaction_count']?.toString() ?? '0'),
-                    Text(_canViewCost ? _money(c['prior_spend']) : '—', style: const TextStyle(color: Colors.grey)),
+                    Text(
+                      _canViewCost ? _money(c['prior_spend']) : '—',
+                      style: const TextStyle(color: Colors.grey),
+                    ),
                     _canViewCost
                         ? Text(
                             growthStr,
                             style: TextStyle(
-                              color: growth > 0 ? Colors.red.shade700 : Colors.green.shade700,
+                              color: growth > 0
+                                  ? Colors.red.shade700
+                                  : Colors.green.shade700,
                               fontWeight: FontWeight.w600,
                             ),
                           )
@@ -7841,7 +9643,12 @@ class _OperationsIntelligenceScreenState
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: Text('No daily expense records found.', style: TextStyle(color: Colors.grey))),
+          child: Center(
+            child: Text(
+              'No daily expense records found.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ),
         ),
       );
     }
@@ -7880,11 +9687,14 @@ class _OperationsIntelligenceScreenState
                 children: dailyTrends.map((d) {
                   final amount = _n(d['expense_amount']);
                   final count = (d['transaction_count'] as num?)?.toInt() ?? 0;
-                  final heightFactor = maxVal > 0 ? (amount / maxVal).clamp(0.05, 1.0) : 0.05;
+                  final heightFactor = maxVal > 0
+                      ? (amount / maxVal).clamp(0.05, 1.0)
+                      : 0.05;
 
                   return Expanded(
                     child: Tooltip(
-                      message: '${d['date']}\nExpense: ${_canViewCost ? _money(amount) : '—'}\nTransactions: $count',
+                      message:
+                          '${d['date']}\nExpense: ${_canViewCost ? _money(amount) : '—'}\nTransactions: $count',
                       child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 1.5),
                         child: Column(
@@ -7894,15 +9704,23 @@ class _OperationsIntelligenceScreenState
                               height: 100 * heightFactor,
                               decoration: BoxDecoration(
                                 color: amount > 0
-                                    ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.8)
-                                    : Theme.of(context).colorScheme.surfaceContainerHighest,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                                    ? Theme.of(context).colorScheme.primary
+                                          .withValues(alpha: 0.8)
+                                    : Theme.of(
+                                        context,
+                                      ).colorScheme.surfaceContainerHighest,
+                                borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(3),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               (d['date']?.toString() ?? '').split('-').last,
-                              style: const TextStyle(fontSize: 9, color: Colors.grey),
+                              style: const TextStyle(
+                                fontSize: 9,
+                                color: Colors.grey,
+                              ),
                               maxLines: 1,
                               overflow: TextOverflow.clip,
                             ),
@@ -7918,21 +9736,44 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Date', flex: 2),
-                ThqResponsiveColumn(title: 'Expense Amount', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Transactions', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Expense Amount',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Transactions',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
-              rows: dailyTrends.map((d) => ThqResponsiveRow(
-                cardTitle: Text(d['date']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                cardFields: [
-                  ('Amount', _canViewCost ? _money(d['expense_amount']) : '—'),
-                  ('Transactions', d['transaction_count']?.toString() ?? '0'),
-                ],
-                cells: [
-                  Text(d['date']?.toString() ?? ''),
-                  Text(_canViewCost ? _money(d['expense_amount']) : '—'),
-                  Text(d['transaction_count']?.toString() ?? '0'),
-                ],
-              )).toList(),
+              rows: dailyTrends
+                  .map(
+                    (d) => ThqResponsiveRow(
+                      cardTitle: Text(
+                        d['date']?.toString() ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      cardFields: [
+                        (
+                          'Amount',
+                          _canViewCost ? _money(d['expense_amount']) : '—',
+                        ),
+                        (
+                          'Transactions',
+                          d['transaction_count']?.toString() ?? '0',
+                        ),
+                      ],
+                      cells: [
+                        Text(d['date']?.toString() ?? ''),
+                        Text(_canViewCost ? _money(d['expense_amount']) : '—'),
+                        Text(d['transaction_count']?.toString() ?? '0'),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ),
@@ -7945,7 +9786,12 @@ class _OperationsIntelligenceScreenState
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: Text('No payee records found.', style: TextStyle(color: Colors.grey))),
+          child: Center(
+            child: Text(
+              'No payee records found.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ),
         ),
       );
     }
@@ -7964,24 +9810,55 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Payee / Vendor', flex: 3),
-                ThqResponsiveColumn(title: 'Total Spend', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Transactions', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Share %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Total Spend',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Transactions',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Share %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
-              rows: byPayee.map((p) => ThqResponsiveRow(
-                cardTitle: Text(p['payee']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
-                cardFields: [
-                  ('Spend', _canViewCost ? _money(p['total_spend']) : '—'),
-                  ('Transactions', p['transaction_count']?.toString() ?? '0'),
-                  ('Share', '${_n(p['share_pct']).toStringAsFixed(1)}%'),
-                ],
-                cells: [
-                  Text(p['payee']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(_canViewCost ? _money(p['total_spend']) : '—'),
-                  Text(p['transaction_count']?.toString() ?? '0'),
-                  Text('${_n(p['share_pct']).toStringAsFixed(1)}%'),
-                ],
-              )).toList(),
+              rows: byPayee
+                  .map(
+                    (p) => ThqResponsiveRow(
+                      cardTitle: Text(
+                        p['payee']?.toString() ?? 'Unknown',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      cardFields: [
+                        (
+                          'Spend',
+                          _canViewCost ? _money(p['total_spend']) : '—',
+                        ),
+                        (
+                          'Transactions',
+                          p['transaction_count']?.toString() ?? '0',
+                        ),
+                        ('Share', '${_n(p['share_pct']).toStringAsFixed(1)}%'),
+                      ],
+                      cells: [
+                        Text(
+                          p['payee']?.toString() ?? 'Unknown',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(_canViewCost ? _money(p['total_spend']) : '—'),
+                        Text(p['transaction_count']?.toString() ?? '0'),
+                        Text('${_n(p['share_pct']).toStringAsFixed(1)}%'),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ),
@@ -7994,7 +9871,12 @@ class _OperationsIntelligenceScreenState
       return const Card(
         child: Padding(
           padding: EdgeInsets.all(24),
-          child: Center(child: Text('No location expense data found.', style: TextStyle(color: Colors.grey))),
+          child: Center(
+            child: Text(
+              'No location expense data found.',
+              style: TextStyle(color: Colors.grey),
+            ),
+          ),
         ),
       );
     }
@@ -8013,24 +9895,55 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Location', flex: 3),
-                ThqResponsiveColumn(title: 'Total Spend', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Transactions', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Share %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Total Spend',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Transactions',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Share %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
-              rows: byLoc.map((l) => ThqResponsiveRow(
-                cardTitle: Text(l['location_name']?.toString() ?? 'All Locations', style: const TextStyle(fontWeight: FontWeight.bold)),
-                cardFields: [
-                  ('Spend', _canViewCost ? _money(l['total_spend']) : '—'),
-                  ('Transactions', l['transaction_count']?.toString() ?? '0'),
-                  ('Share', '${_n(l['share_pct']).toStringAsFixed(1)}%'),
-                ],
-                cells: [
-                  Text(l['location_name']?.toString() ?? 'All Locations', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(_canViewCost ? _money(l['total_spend']) : '—'),
-                  Text(l['transaction_count']?.toString() ?? '0'),
-                  Text('${_n(l['share_pct']).toStringAsFixed(1)}%'),
-                ],
-              )).toList(),
+              rows: byLoc
+                  .map(
+                    (l) => ThqResponsiveRow(
+                      cardTitle: Text(
+                        l['location_name']?.toString() ?? 'All Locations',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      cardFields: [
+                        (
+                          'Spend',
+                          _canViewCost ? _money(l['total_spend']) : '—',
+                        ),
+                        (
+                          'Transactions',
+                          l['transaction_count']?.toString() ?? '0',
+                        ),
+                        ('Share', '${_n(l['share_pct']).toStringAsFixed(1)}%'),
+                      ],
+                      cells: [
+                        Text(
+                          l['location_name']?.toString() ?? 'All Locations',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(_canViewCost ? _money(l['total_spend']) : '—'),
+                        Text(l['transaction_count']?.toString() ?? '0'),
+                        Text('${_n(l['share_pct']).toStringAsFixed(1)}%'),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ),
@@ -8067,33 +9980,100 @@ class _OperationsIntelligenceScreenState
             ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Payee', flex: 3),
-                ThqResponsiveColumn(title: 'Transactions', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Total Spend', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Avg Txn Size', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Est. Monthly Burn', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Transactions',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Total Spend',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Avg Txn Size',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Est. Monthly Burn',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
                 ThqResponsiveColumn(title: 'First Seen', flex: 2),
                 ThqResponsiveColumn(title: 'Last Seen', flex: 2),
               ],
-              rows: recurring.map((r) => ThqResponsiveRow(
-                cardTitle: Text(r['payee']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                cardFields: [
-                  ('Transactions', r['transaction_count']?.toString() ?? '0'),
-                  ('Total Spend', _canViewCost ? _money(r['total_spend']) : '—'),
-                  ('Avg Txn', _canViewCost ? _money(r['avg_transaction_size']) : '—'),
-                  ('Est. Monthly Burn', _canViewCost ? _money(r['estimated_monthly_spend']) : '—'),
-                  ('First Seen', r['first_seen']?.toString() ?? ''),
-                  ('Last Seen', r['last_seen']?.toString() ?? ''),
-                ],
-                cells: [
-                  Text(r['payee']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text(r['transaction_count']?.toString() ?? '0'),
-                  Text(_canViewCost ? _money(r['total_spend']) : '—'),
-                  Text(_canViewCost ? _money(r['avg_transaction_size']) : '—'),
-                  Text(_canViewCost ? _money(r['estimated_monthly_spend']) : '—', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  Text(r['first_seen']?.toString() ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                  Text(r['last_seen']?.toString() ?? '', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                ],
-              )).toList(),
+              rows: recurring
+                  .map(
+                    (r) => ThqResponsiveRow(
+                      cardTitle: Text(
+                        r['payee']?.toString() ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      cardFields: [
+                        (
+                          'Transactions',
+                          r['transaction_count']?.toString() ?? '0',
+                        ),
+                        (
+                          'Total Spend',
+                          _canViewCost ? _money(r['total_spend']) : '—',
+                        ),
+                        (
+                          'Avg Txn',
+                          _canViewCost
+                              ? _money(r['avg_transaction_size'])
+                              : '—',
+                        ),
+                        (
+                          'Est. Monthly Burn',
+                          _canViewCost
+                              ? _money(r['estimated_monthly_spend'])
+                              : '—',
+                        ),
+                        ('First Seen', r['first_seen']?.toString() ?? ''),
+                        ('Last Seen', r['last_seen']?.toString() ?? ''),
+                      ],
+                      cells: [
+                        Text(
+                          r['payee']?.toString() ?? '',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        Text(r['transaction_count']?.toString() ?? '0'),
+                        Text(_canViewCost ? _money(r['total_spend']) : '—'),
+                        Text(
+                          _canViewCost
+                              ? _money(r['avg_transaction_size'])
+                              : '—',
+                        ),
+                        Text(
+                          _canViewCost
+                              ? _money(r['estimated_monthly_spend'])
+                              : '—',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        Text(
+                          r['first_seen']?.toString() ?? '',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+                        Text(
+                          r['last_seen']?.toString() ?? '',
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
           ],
         ),
@@ -8131,8 +10111,8 @@ class _OperationsIntelligenceScreenState
         final badgeColor = isCritical
             ? Theme.of(context).colorScheme.error
             : isHigh
-                ? Colors.orange.shade800
-                : Theme.of(context).colorScheme.primary;
+            ? Colors.orange.shade800
+            : Theme.of(context).colorScheme.primary;
 
         return Card(
           margin: const EdgeInsets.only(bottom: 12),
@@ -8144,22 +10124,34 @@ class _OperationsIntelligenceScreenState
                 Row(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: badgeColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: badgeColor.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: badgeColor.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Text(
                         severity.toUpperCase(),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: badgeColor),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: badgeColor,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         a['title']?.toString() ?? '',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                     if (a['amount'] != null && _n(a['amount']) > 0)
@@ -8183,12 +10175,20 @@ class _OperationsIntelligenceScreenState
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                      const Icon(
+                        Icons.lightbulb_outline,
+                        size: 16,
+                        color: Colors.amber,
+                      ),
                       const SizedBox(width: 6),
                       Expanded(
                         child: Text(
                           a['recommendation']?.toString() ?? '',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                            fontStyle: FontStyle.italic,
+                          ),
                         ),
                       ),
                     ],
@@ -8206,10 +10206,12 @@ class _OperationsIntelligenceScreenState
   // TAB 9: OPERATIONAL EFFICIENCY INTELLIGENCE
   // ---------------------------------------------------------------------------
   Widget _operationalEfficiencyTab() {
-    if (_operationalEfficiencyState.loading && _operationalEfficiencyState.data.isEmpty) {
+    if (_operationalEfficiencyState.loading &&
+        _operationalEfficiencyState.data.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_operationalEfficiencyState.hasError && _operationalEfficiencyState.data.isEmpty) {
+    if (_operationalEfficiencyState.hasError &&
+        _operationalEfficiencyState.data.isEmpty) {
       return _sectionError(
         'Operational Efficiency',
         _operationalEfficiencyState.error,
@@ -8218,12 +10220,24 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _operationalEfficiencyState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
-    final salesBilling = Map<String, dynamic>.from(data['sales_billing'] as Map? ?? const {});
-    final procurement = Map<String, dynamic>.from(data['procurement'] as Map? ?? const {});
-    final invOps = Map<String, dynamic>.from(data['inventory_operations'] as Map? ?? const {});
-    final custOps = Map<String, dynamic>.from(data['customer_operations'] as Map? ?? const {});
-    final syncOps = Map<String, dynamic>.from(data['system_sync'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
+    final salesBilling = Map<String, dynamic>.from(
+      data['sales_billing'] as Map? ?? const {},
+    );
+    final procurement = Map<String, dynamic>.from(
+      data['procurement'] as Map? ?? const {},
+    );
+    final invOps = Map<String, dynamic>.from(
+      data['inventory_operations'] as Map? ?? const {},
+    );
+    final custOps = Map<String, dynamic>.from(
+      data['customer_operations'] as Map? ?? const {},
+    );
+    final syncOps = Map<String, dynamic>.from(
+      data['system_sync'] as Map? ?? const {},
+    );
     final rawBottlenecks = (data['bottlenecks'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -8232,13 +10246,21 @@ class _OperationsIntelligenceScreenState
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final freshness = Map<String, dynamic>.from(data['data_freshness'] as Map? ?? const {});
+    final freshness = Map<String, dynamic>.from(
+      data['data_freshness'] as Map? ?? const {},
+    );
 
     final bottlenecks = rawBottlenecks.where((b) {
-      if (_operationalEfficiencySubTab == 'sales') return b['affected_process'] == 'sales_billing';
-      if (_operationalEfficiencySubTab == 'procurement') return b['affected_process'] == 'procurement';
+      if (_operationalEfficiencySubTab == 'sales')
+        return b['affected_process'] == 'sales_billing';
+      if (_operationalEfficiencySubTab == 'procurement')
+        return b['affected_process'] == 'procurement';
       if (_operationalEfficiencySubTab == 'transfers') {
-        return ['transfers', 'stock_adjustments', 'pos_sync'].contains(b['affected_process']);
+        return [
+          'transfers',
+          'stock_adjustments',
+          'pos_sync',
+        ].contains(b['affected_process']);
       }
       return true;
     }).toList();
@@ -8275,15 +10297,22 @@ class _OperationsIntelligenceScreenState
             ),
             const SizedBox(width: 12),
             FilledButton.icon(
-              onPressed: _isEfficiencyScanning ? null : _runOperationalEfficiencyScan,
+              onPressed: _isEfficiencyScanning
+                  ? null
+                  : _runOperationalEfficiencyScan,
               icon: _isEfficiencyScanning
                   ? const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.radar, size: 16),
-              label: Text(_isEfficiencyScanning ? 'Scanning...' : 'Run Operational Scan'),
+              label: Text(
+                _isEfficiencyScanning ? 'Scanning...' : 'Run Operational Scan',
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.teal.shade800,
                 foregroundColor: Colors.white,
@@ -8302,11 +10331,31 @@ class _OperationsIntelligenceScreenState
           spacing: 8,
           runSpacing: 6,
           children: [
-            _efficiencyChoiceChip('overview', 'Overview', Icons.dashboard_outlined),
-            _efficiencyChoiceChip('sales', 'Sales & Billing', Icons.point_of_sale_outlined),
-            _efficiencyChoiceChip('procurement', 'Procurement', Icons.local_shipping_outlined),
-            _efficiencyChoiceChip('transfers', 'Transfers & Stock', Icons.swap_horiz_outlined),
-            _efficiencyChoiceChip('benchmarks', 'Branch Benchmarks', Icons.storefront_outlined),
+            _efficiencyChoiceChip(
+              'overview',
+              'Overview',
+              Icons.dashboard_outlined,
+            ),
+            _efficiencyChoiceChip(
+              'sales',
+              'Sales & Billing',
+              Icons.point_of_sale_outlined,
+            ),
+            _efficiencyChoiceChip(
+              'procurement',
+              'Procurement',
+              Icons.local_shipping_outlined,
+            ),
+            _efficiencyChoiceChip(
+              'transfers',
+              'Transfers & Stock',
+              Icons.swap_horiz_outlined,
+            ),
+            _efficiencyChoiceChip(
+              'benchmarks',
+              'Branch Benchmarks',
+              Icons.storefront_outlined,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -8316,22 +10365,26 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 20),
 
         // Domain-specific Process Deep Dives
-        if (_operationalEfficiencySubTab == 'overview' || _operationalEfficiencySubTab == 'sales') ...[
+        if (_operationalEfficiencySubTab == 'overview' ||
+            _operationalEfficiencySubTab == 'sales') ...[
           _efficiencySalesSection(salesBilling),
           const SizedBox(height: 20),
         ],
 
-        if (_operationalEfficiencySubTab == 'overview' || _operationalEfficiencySubTab == 'procurement') ...[
+        if (_operationalEfficiencySubTab == 'overview' ||
+            _operationalEfficiencySubTab == 'procurement') ...[
           _efficiencyProcurementSection(procurement),
           const SizedBox(height: 20),
         ],
 
-        if (_operationalEfficiencySubTab == 'overview' || _operationalEfficiencySubTab == 'transfers') ...[
+        if (_operationalEfficiencySubTab == 'overview' ||
+            _operationalEfficiencySubTab == 'transfers') ...[
           _efficiencyTransfersSection(invOps, syncOps, custOps),
           const SizedBox(height: 20),
         ],
 
-        if (_operationalEfficiencySubTab == 'overview' || _operationalEfficiencySubTab == 'benchmarks') ...[
+        if (_operationalEfficiencySubTab == 'overview' ||
+            _operationalEfficiencySubTab == 'benchmarks') ...[
           _efficiencyBenchmarksSection(branchComparisons),
           const SizedBox(height: 20),
         ],
@@ -8349,7 +10402,11 @@ class _OperationsIntelligenceScreenState
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: isSelected ? Colors.white : Colors.grey.shade700),
+          Icon(
+            icon,
+            size: 14,
+            color: isSelected ? Colors.white : Colors.grey.shade700,
+          ),
           const SizedBox(width: 6),
           Text(label),
         ],
@@ -8365,7 +10422,8 @@ class _OperationsIntelligenceScreenState
   }
 
   Widget _efficiencyScoreCard(Map<String, dynamic> summary) {
-    final score = (summary['overall_efficiency_score'] as num?)?.toDouble() ?? 100.0;
+    final score =
+        (summary['overall_efficiency_score'] as num?)?.toDouble() ?? 100.0;
     final health = summary['health_status']?.toString() ?? 'optimal';
     final activeBottlenecks = summary['active_bottlenecks_count'] ?? 0;
     final poHours = summary['avg_po_cycle_hours'] ?? 0;
@@ -8392,7 +10450,10 @@ class _OperationsIntelligenceScreenState
               children: [
                 // Score Circle / Box
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: healthCol.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(10),
@@ -8410,7 +10471,10 @@ class _OperationsIntelligenceScreenState
                       ),
                       const Text(
                         'Efficiency Score',
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600),
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -8423,7 +10487,10 @@ class _OperationsIntelligenceScreenState
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
                               color: healthCol,
                               borderRadius: BorderRadius.circular(6),
@@ -8443,7 +10510,9 @@ class _OperationsIntelligenceScreenState
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: activeBottlenecks > 0 ? Colors.red.shade700 : Colors.teal.shade700,
+                              color: activeBottlenecks > 0
+                                  ? Colors.red.shade700
+                                  : Colors.teal.shade700,
                             ),
                           ),
                         ],
@@ -8451,7 +10520,10 @@ class _OperationsIntelligenceScreenState
                       const SizedBox(height: 8),
                       Text(
                         'Operational lead times and process health are evaluated continuously against deterministic ERP SLAs.',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                     ],
                   ),
@@ -8462,11 +10534,41 @@ class _OperationsIntelligenceScreenState
             // KPI Summary Row
             Row(
               children: [
-                Expanded(child: _efficiencyKpiTile('PO Cycle', '$poHours hrs', Icons.timer_outlined)),
-                Expanded(child: _efficiencyKpiTile('GRN Lead Time', '$grnDays days', Icons.inventory_2_outlined)),
-                Expanded(child: _efficiencyKpiTile('Transfer Transit', '$transferHours hrs', Icons.local_shipping_outlined)),
-                Expanded(child: _efficiencyKpiTile('Daily Throughput', '$throughput txns', Icons.speed)),
-                Expanded(child: _efficiencyKpiTile('Sync Reliability', '$syncRel%', Icons.cloud_done_outlined)),
+                Expanded(
+                  child: _efficiencyKpiTile(
+                    'PO Cycle',
+                    '$poHours hrs',
+                    Icons.timer_outlined,
+                  ),
+                ),
+                Expanded(
+                  child: _efficiencyKpiTile(
+                    'GRN Lead Time',
+                    '$grnDays days',
+                    Icons.inventory_2_outlined,
+                  ),
+                ),
+                Expanded(
+                  child: _efficiencyKpiTile(
+                    'Transfer Transit',
+                    '$transferHours hrs',
+                    Icons.local_shipping_outlined,
+                  ),
+                ),
+                Expanded(
+                  child: _efficiencyKpiTile(
+                    'Daily Throughput',
+                    '$throughput txns',
+                    Icons.speed,
+                  ),
+                ),
+                Expanded(
+                  child: _efficiencyKpiTile(
+                    'Sync Reliability',
+                    '$syncRel%',
+                    Icons.cloud_done_outlined,
+                  ),
+                ),
               ],
             ),
           ],
@@ -8537,7 +10639,11 @@ class _OperationsIntelligenceScreenState
       children: [
         Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 18, color: Colors.orange),
+            const Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: Colors.orange,
+            ),
             const SizedBox(width: 8),
             Text(
               'Process Bottlenecks & Inefficiencies (${bottlenecks.length})',
@@ -8558,7 +10664,11 @@ class _OperationsIntelligenceScreenState
               padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  Icon(Icons.check_circle_outline, color: Colors.teal, size: 20),
+                  Icon(
+                    Icons.check_circle_outline,
+                    color: Colors.teal,
+                    size: 20,
+                  ),
                   SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -8583,7 +10693,9 @@ class _OperationsIntelligenceScreenState
     final description = b['description']?.toString() ?? '';
     final recommendation = b['recommendation']?.toString() ?? '';
     final route = b['route']?.toString() ?? '';
-    final evidence = Map<String, dynamic>.from(b['evidence'] as Map? ?? const {});
+    final evidence = Map<String, dynamic>.from(
+      b['evidence'] as Map? ?? const {},
+    );
 
     Color sevColor;
     if (severity == 'critical') {
@@ -8609,38 +10721,58 @@ class _OperationsIntelligenceScreenState
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: sevColor,
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     severity.toUpperCase(),
-                    style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     title,
-                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.grey.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     ruleCode,
-                    style: TextStyle(fontSize: 10.5, fontFamily: 'monospace', color: Colors.grey.shade700),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontFamily: 'monospace',
+                      color: Colors.grey.shade700,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
-            Text(description, style: TextStyle(fontSize: 12.5, color: Colors.grey.shade800)),
+            Text(
+              description,
+              style: TextStyle(fontSize: 12.5, color: Colors.grey.shade800),
+            ),
             if (evidence.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(
@@ -8648,14 +10780,20 @@ class _OperationsIntelligenceScreenState
                 runSpacing: 4,
                 children: evidence.entries.map((entry) {
                   return Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.grey.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       '${entry.key}: ${entry.value}',
-                      style: TextStyle(fontSize: 11, color: Colors.grey.shade700),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.grey.shade700,
+                      ),
                     ),
                   );
                 }).toList(),
@@ -8668,16 +10806,25 @@ class _OperationsIntelligenceScreenState
                 decoration: BoxDecoration(
                   color: Colors.amber.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.amber.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: Colors.amber.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                    const Icon(
+                      Icons.lightbulb_outline,
+                      size: 16,
+                      color: Colors.amber,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         recommendation,
-                        style: TextStyle(fontSize: 12, color: Colors.amber.shade900),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.amber.shade900,
+                        ),
                       ),
                     ),
                   ],
@@ -8693,7 +10840,10 @@ class _OperationsIntelligenceScreenState
                     _tabs.animateTo(12); // Go to Action & Risk Centre
                   },
                   icon: const Icon(Icons.rule_folder_outlined, size: 14),
-                  label: const Text('View in Action Centre', style: TextStyle(fontSize: 11.5)),
+                  label: const Text(
+                    'View in Action Centre',
+                    style: TextStyle(fontSize: 11.5),
+                  ),
                   style: OutlinedButton.styleFrom(
                     visualDensity: VisualDensity.compact,
                     foregroundColor: Colors.teal.shade800,
@@ -8703,11 +10853,16 @@ class _OperationsIntelligenceScreenState
                   const SizedBox(width: 8),
                   FilledButton.icon(
                     onPressed: () {
-                      final cleanRoute = route.startsWith('/') ? route.substring(1) : route;
+                      final cleanRoute = route.startsWith('/')
+                          ? route.substring(1)
+                          : route;
                       ClientNavigationScope.navigate(context, cleanRoute);
                     },
                     icon: const Icon(Icons.open_in_new, size: 14),
-                    label: Text('Open $route', style: const TextStyle(fontSize: 11.5)),
+                    label: Text(
+                      'Open $route',
+                      style: const TextStyle(fontSize: 11.5),
+                    ),
                     style: FilledButton.styleFrom(
                       visualDensity: VisualDensity.compact,
                       backgroundColor: Colors.teal.shade800,
@@ -8726,17 +10881,24 @@ class _OperationsIntelligenceScreenState
     final total = sales['total_sales'] ?? 0;
     final completed = sales['completed_sales'] ?? 0;
     final cancelled = sales['cancelled_sales'] ?? 0;
-    final cancelRate = (sales['cancellation_rate_pct'] as num?)?.toDouble() ?? 0.0;
+    final cancelRate =
+        (sales['cancellation_rate_pct'] as num?)?.toDouble() ?? 0.0;
     final throughput = sales['avg_daily_throughput'] ?? 0;
     final held = sales['held_sales_count'] ?? 0;
-    final peakHours = (sales['peak_hours'] as List? ?? const []).whereType<Map>().toList();
+    final peakHours = (sales['peak_hours'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.point_of_sale_outlined, size: 18, color: Colors.teal),
+            const Icon(
+              Icons.point_of_sale_outlined,
+              size: 18,
+              color: Colors.teal,
+            ),
             const SizedBox(width: 8),
             const Text(
               'Sales & Billing Operations',
@@ -8747,17 +10909,59 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _efficiencyMetricCard('Total Sales', '$total', Icons.receipt_long, Colors.blue)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Total Sales',
+                '$total',
+                Icons.receipt_long,
+                Colors.blue,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Completed', '$completed', Icons.check_circle, Colors.green)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Completed',
+                '$completed',
+                Icons.check_circle,
+                Colors.green,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Cancelled / Void', '$cancelled', Icons.cancel, cancelRate > 5 ? Colors.red : Colors.grey)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Cancelled / Void',
+                '$cancelled',
+                Icons.cancel,
+                cancelRate > 5 ? Colors.red : Colors.grey,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Cancel Rate', '${cancelRate.toStringAsFixed(1)}%', Icons.percent, cancelRate > 5 ? Colors.red : Colors.teal)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Cancel Rate',
+                '${cancelRate.toStringAsFixed(1)}%',
+                Icons.percent,
+                cancelRate > 5 ? Colors.red : Colors.teal,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Daily Velocity', '$throughput txns/day', Icons.speed, Colors.purple)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Daily Velocity',
+                '$throughput txns/day',
+                Icons.speed,
+                Colors.purple,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Held Sales', '$held', Icons.pause_circle_outline, Colors.amber)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Held Sales',
+                '$held',
+                Icons.pause_circle_outline,
+                Colors.amber,
+              ),
+            ),
           ],
         ),
         if (peakHours.isNotEmpty) ...[
@@ -8810,15 +11014,22 @@ class _OperationsIntelligenceScreenState
     final approvalHours = proc['avg_approval_hours'] ?? 0;
     final grnLeadDays = proc['avg_grn_lead_time_days'] ?? 0;
     final overdue = proc['overdue_pos'] ?? 0;
-    final delayRate = (proc['supplier_delay_rate_pct'] as num?)?.toDouble() ?? 0.0;
-    final delayedOrders = (proc['delayed_orders'] as List? ?? const []).whereType<Map>().toList();
+    final delayRate =
+        (proc['supplier_delay_rate_pct'] as num?)?.toDouble() ?? 0.0;
+    final delayedOrders = (proc['delayed_orders'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            const Icon(Icons.local_shipping_outlined, size: 18, color: Colors.indigo),
+            const Icon(
+              Icons.local_shipping_outlined,
+              size: 18,
+              color: Colors.indigo,
+            ),
             const SizedBox(width: 8),
             const Text(
               'Procurement & Order Lead Times',
@@ -8829,17 +11040,59 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _efficiencyMetricCard('Total POs', '$total ($completed done)', Icons.assignment, Colors.blue)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Total POs',
+                '$total ($completed done)',
+                Icons.assignment,
+                Colors.blue,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Pending Approval', '$pending', Icons.pending_actions, Colors.orange)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Pending Approval',
+                '$pending',
+                Icons.pending_actions,
+                Colors.orange,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Avg Approval', '$approvalHours hrs', Icons.timer, Colors.teal)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Avg Approval',
+                '$approvalHours hrs',
+                Icons.timer,
+                Colors.teal,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('GRN Lead Time', '$grnLeadDays days', Icons.inventory_2, Colors.purple)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'GRN Lead Time',
+                '$grnLeadDays days',
+                Icons.inventory_2,
+                Colors.purple,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Overdue POs', '$overdue', Icons.error_outline, overdue > 0 ? Colors.red : Colors.green)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Overdue POs',
+                '$overdue',
+                Icons.error_outline,
+                overdue > 0 ? Colors.red : Colors.green,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Supplier Delay Rate', '${delayRate.toStringAsFixed(1)}%', Icons.local_shipping, delayRate > 15 ? Colors.red : Colors.teal)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Supplier Delay Rate',
+                '${delayRate.toStringAsFixed(1)}%',
+                Icons.local_shipping,
+                delayRate > 15 ? Colors.red : Colors.teal,
+              ),
+            ),
           ],
         ),
         if (delayedOrders.isNotEmpty) ...[
@@ -8861,7 +11114,11 @@ class _OperationsIntelligenceScreenState
                       const SizedBox(width: 6),
                       Text(
                         'Delayed Purchase Orders (${delayedOrders.length})',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.red),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.red,
+                        ),
                       ),
                     ],
                   ),
@@ -8873,24 +11130,37 @@ class _OperationsIntelligenceScreenState
                         children: [
                           Text(
                             'PO #${order['po_number'] ?? 'N/A'}',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               'Supplier: ${order['supplier_name'] ?? 'Unknown'}',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade700,
+                              ),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.red.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               '${order['overdue_days'] ?? 0} days overdue',
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.red),
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.red,
+                              ),
                             ),
                           ),
                         ],
@@ -8914,12 +11184,16 @@ class _OperationsIntelligenceScreenState
     final totalTransfers = inv['total_transfers'] ?? 0;
     final avgTransferHours = inv['avg_transfer_hours'] ?? 0;
     final delayedTransfersCount = inv['delayed_transfers_count'] ?? 0;
-    final transferCancelRate = (inv['transfer_cancellation_rate_pct'] as num?)?.toDouble() ?? 0.0;
+    final transferCancelRate =
+        (inv['transfer_cancellation_rate_pct'] as num?)?.toDouble() ?? 0.0;
     final totalAdj = inv['total_adjustments'] ?? 0;
     final pendingAdj = inv['pending_adjustments'] ?? 0;
-    final delayedTransfers = (inv['delayed_transfers'] as List? ?? const []).whereType<Map>().toList();
+    final delayedTransfers = (inv['delayed_transfers'] as List? ?? const [])
+        .whereType<Map>()
+        .toList();
 
-    final syncSuccessRate = (sync['sync_success_rate_pct'] as num?)?.toDouble() ?? 100.0;
+    final syncSuccessRate =
+        (sync['sync_success_rate_pct'] as num?)?.toDouble() ?? 100.0;
     final failedSync = sync['failed_sync_count'] ?? 0;
     final syncLatency = sync['avg_sync_delay_minutes'] ?? 0;
 
@@ -8943,17 +11217,59 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(child: _efficiencyMetricCard('Transfers', '$totalTransfers', Icons.swap_horiz, Colors.blue)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Transfers',
+                '$totalTransfers',
+                Icons.swap_horiz,
+                Colors.blue,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Avg Transit', '$avgTransferHours hrs', Icons.timer, Colors.teal)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Avg Transit',
+                '$avgTransferHours hrs',
+                Icons.timer,
+                Colors.teal,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Delayed Transit', '$delayedTransfersCount (${transferCancelRate.toStringAsFixed(1)}% can)', Icons.alarm_off, delayedTransfersCount > 0 ? Colors.red : Colors.green)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Delayed Transit',
+                '$delayedTransfersCount (${transferCancelRate.toStringAsFixed(1)}% can)',
+                Icons.alarm_off,
+                delayedTransfersCount > 0 ? Colors.red : Colors.green,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Adjustment Requests', '$totalAdj ($pendingAdj pend)', Icons.tune, Colors.orange)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Adjustment Requests',
+                '$totalAdj ($pendingAdj pend)',
+                Icons.tune,
+                Colors.orange,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Sync Success', '${syncSuccessRate.toStringAsFixed(1)}% (${syncLatency}m)', Icons.sync, failedSync > 0 ? Colors.red : Colors.teal)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Sync Success',
+                '${syncSuccessRate.toStringAsFixed(1)}% (${syncLatency}m)',
+                Icons.sync,
+                failedSync > 0 ? Colors.red : Colors.teal,
+              ),
+            ),
             const SizedBox(width: 8),
-            Expanded(child: _efficiencyMetricCard('Returns & Refunds', '$returnsCount ($pendingRefunds pend)', Icons.replay, returnRate > 5 ? Colors.red : Colors.grey)),
+            Expanded(
+              child: _efficiencyMetricCard(
+                'Returns & Refunds',
+                '$returnsCount ($pendingRefunds pend)',
+                Icons.replay,
+                returnRate > 5 ? Colors.red : Colors.grey,
+              ),
+            ),
           ],
         ),
         if (delayedTransfers.isNotEmpty) ...[
@@ -8971,11 +11287,19 @@ class _OperationsIntelligenceScreenState
                 children: [
                   Row(
                     children: [
-                      const Icon(Icons.schedule, size: 16, color: Colors.orange),
+                      const Icon(
+                        Icons.schedule,
+                        size: 16,
+                        color: Colors.orange,
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         'Delayed In-Transit Transfers (${delayedTransfers.length})',
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.orange),
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange,
+                        ),
                       ),
                     ],
                   ),
@@ -8987,24 +11311,37 @@ class _OperationsIntelligenceScreenState
                         children: [
                           Text(
                             'Transfer #${dt['transfer_number'] ?? 'N/A'}',
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
                               '${dt['from_location_name'] ?? 'Origin'} → ${dt['to_location_name'] ?? 'Dest'}',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade700,
+                              ),
                             ),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: Colors.orange.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               '${dt['elapsed_hours'] ?? 0} hrs in transit',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.orange.shade900),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.orange.shade900,
+                              ),
                             ),
                           ),
                         ],
@@ -9059,7 +11396,9 @@ class _OperationsIntelligenceScreenState
         if (branches.isEmpty)
           const Padding(
             padding: EdgeInsets.all(16),
-            child: Text('No store location benchmarks available for this tenant.'),
+            child: Text(
+              'No store location benchmarks available for this tenant.',
+            ),
           )
         else
           Card(
@@ -9072,22 +11411,63 @@ class _OperationsIntelligenceScreenState
               columns: const [
                 ThqResponsiveColumn(title: 'Branch Name', flex: 3),
                 ThqResponsiveColumn(title: 'Code', flex: 2),
-                ThqResponsiveColumn(title: 'Transfers', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Avg Transit', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Delayed', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'POs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Overdue POs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Sync Events', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Sync Errors', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Transfers',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Avg Transit',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Delayed',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'POs',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Overdue POs',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Sync Events',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Sync Errors',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
                 ThqResponsiveColumn(title: 'Data Sufficiency', flex: 2),
               ],
               rows: branches.map((b) {
-                final sufficiency = b['data_sufficiency']?.toString() ?? 'low_volume';
+                final sufficiency =
+                    b['data_sufficiency']?.toString() ?? 'low_volume';
                 final isSufficient = sufficiency == 'sufficient';
                 final badge = Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSufficient ? Colors.green.withValues(alpha: 0.12) : Colors.amber.withValues(alpha: 0.15),
+                    color: isSufficient
+                        ? Colors.green.withValues(alpha: 0.12)
+                        : Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -9095,13 +11475,18 @@ class _OperationsIntelligenceScreenState
                     style: TextStyle(
                       fontSize: 10.5,
                       fontWeight: FontWeight.bold,
-                      color: isSufficient ? Colors.green.shade800 : Colors.amber.shade900,
+                      color: isSufficient
+                          ? Colors.green.shade800
+                          : Colors.amber.shade900,
                     ),
                   ),
                 );
 
                 return ThqResponsiveRow(
-                  cardTitle: Text(b['location_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  cardTitle: Text(
+                    b['location_name']?.toString() ?? 'Unknown',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   cardBadge: badge,
                   cardFields: [
                     ('Code', b['location_code']?.toString() ?? '-'),
@@ -9114,15 +11499,59 @@ class _OperationsIntelligenceScreenState
                     ('Sync Errors', '${b['sync_errors'] ?? 0}'),
                   ],
                   cells: [
-                    Text(b['location_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                    Text(b['location_code']?.toString() ?? '-', style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                    Text('${b['total_transfers'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text('${b['avg_transfer_hours'] ?? 0} hrs', style: const TextStyle(fontSize: 12)),
-                    Text('${b['delayed_transfers'] ?? 0}', style: TextStyle(fontSize: 12, color: (b['delayed_transfers'] ?? 0) > 0 ? Colors.red : null)),
-                    Text('${b['total_pos'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text('${b['overdue_pos'] ?? 0}', style: TextStyle(fontSize: 12, color: (b['overdue_pos'] ?? 0) > 0 ? Colors.red : null)),
-                    Text('${b['sync_events'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text('${b['sync_errors'] ?? 0}', style: TextStyle(fontSize: 12, color: (b['sync_errors'] ?? 0) > 0 ? Colors.red : null)),
+                    Text(
+                      b['location_name']?.toString() ?? 'Unknown',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      b['location_code']?.toString() ?? '-',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontFamily: 'monospace',
+                      ),
+                    ),
+                    Text(
+                      '${b['total_transfers'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${b['avg_transfer_hours'] ?? 0} hrs',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${b['delayed_transfers'] ?? 0}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: (b['delayed_transfers'] ?? 0) > 0
+                            ? Colors.red
+                            : null,
+                      ),
+                    ),
+                    Text(
+                      '${b['total_pos'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${b['overdue_pos'] ?? 0}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: (b['overdue_pos'] ?? 0) > 0 ? Colors.red : null,
+                      ),
+                    ),
+                    Text(
+                      '${b['sync_events'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${b['sync_errors'] ?? 0}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: (b['sync_errors'] ?? 0) > 0 ? Colors.red : null,
+                      ),
+                    ),
                     badge,
                   ],
                 );
@@ -9133,7 +11562,12 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _efficiencyMetricCard(String title, String value, IconData icon, Color color) {
+  Widget _efficiencyMetricCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -9154,7 +11588,10 @@ class _OperationsIntelligenceScreenState
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
                 ),
               ],
@@ -9203,10 +11640,12 @@ class _OperationsIntelligenceScreenState
   // TAB 10: WORKFORCE INTELLIGENCE
   // ---------------------------------------------------------------------------
   Widget _workforceIntelligenceTab() {
-    if (_workforceIntelligenceState.loading && _workforceIntelligenceState.data.isEmpty) {
+    if (_workforceIntelligenceState.loading &&
+        _workforceIntelligenceState.data.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_workforceIntelligenceState.hasError && _workforceIntelligenceState.data.isEmpty) {
+    if (_workforceIntelligenceState.hasError &&
+        _workforceIntelligenceState.data.isEmpty) {
       return _sectionError(
         'Workforce Intelligence',
         _workforceIntelligenceState.error,
@@ -9215,12 +11654,24 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _workforceIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
-    final availability = Map<String, dynamic>.from(data['workforce_availability'] as Map? ?? const {});
-    final attendance = Map<String, dynamic>.from(data['attendance_intelligence'] as Map? ?? const {});
-    final shifts = Map<String, dynamic>.from(data['shift_staffing'] as Map? ?? const {});
-    final capacity = Map<String, dynamic>.from(data['capacity_demand'] as Map? ?? const {});
-    final overtimeCost = Map<String, dynamic>.from(data['overtime_cost'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
+    final availability = Map<String, dynamic>.from(
+      data['workforce_availability'] as Map? ?? const {},
+    );
+    final attendance = Map<String, dynamic>.from(
+      data['attendance_intelligence'] as Map? ?? const {},
+    );
+    final shifts = Map<String, dynamic>.from(
+      data['shift_staffing'] as Map? ?? const {},
+    );
+    final capacity = Map<String, dynamic>.from(
+      data['capacity_demand'] as Map? ?? const {},
+    );
+    final overtimeCost = Map<String, dynamic>.from(
+      data['overtime_cost'] as Map? ?? const {},
+    );
     final rawRisks = (data['risks'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -9229,15 +11680,24 @@ class _OperationsIntelligenceScreenState
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final freshness = Map<String, dynamic>.from(data['data_freshness'] as Map? ?? const {});
-    final canViewPayroll = _canViewPayroll || (data['can_view_payroll'] == true);
+    final freshness = Map<String, dynamic>.from(
+      data['data_freshness'] as Map? ?? const {},
+    );
+    final canViewPayroll =
+        _canViewPayroll || (data['can_view_payroll'] == true);
 
     final risks = rawRisks.where((r) {
-      if (_workforceSubTab == 'attendance') return r['affected_process'] == 'workforce_attendance';
-      if (_workforceSubTab == 'shifts') return r['affected_process'] == 'cashier_shifts';
-      if (_workforceSubTab == 'capacity') return r['affected_process'] == 'workforce_capacity';
+      if (_workforceSubTab == 'attendance')
+        return r['affected_process'] == 'workforce_attendance';
+      if (_workforceSubTab == 'shifts')
+        return r['affected_process'] == 'cashier_shifts';
+      if (_workforceSubTab == 'capacity')
+        return r['affected_process'] == 'workforce_capacity';
       if (_workforceSubTab == 'overtime_cost') {
-        return ['workforce_overtime', 'workforce_expense'].contains(r['affected_process']);
+        return [
+          'workforce_overtime',
+          'workforce_expense',
+        ].contains(r['affected_process']);
       }
       return true;
     }).toList();
@@ -9274,15 +11734,22 @@ class _OperationsIntelligenceScreenState
             ),
             const SizedBox(width: 12),
             FilledButton.icon(
-              onPressed: _isWorkforceScanning ? null : _runWorkforceDiagnosticScan,
+              onPressed: _isWorkforceScanning
+                  ? null
+                  : _runWorkforceDiagnosticScan,
               icon: _isWorkforceScanning
                   ? const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.radar, size: 16),
-              label: Text(_isWorkforceScanning ? 'Scanning...' : 'Run Workforce Scan'),
+              label: Text(
+                _isWorkforceScanning ? 'Scanning...' : 'Run Workforce Scan',
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.indigo.shade800,
                 foregroundColor: Colors.white,
@@ -9301,12 +11768,36 @@ class _OperationsIntelligenceScreenState
           spacing: 8,
           runSpacing: 6,
           children: [
-            _workforceChoiceChip('overview', 'Overview', Icons.dashboard_outlined),
-            _workforceChoiceChip('attendance', 'Attendance Patterns', Icons.event_available_outlined),
-            _workforceChoiceChip('shifts', 'Shift Coverage', Icons.access_time_outlined),
-            _workforceChoiceChip('capacity', 'Capacity & Demand', Icons.trending_up_outlined),
-            _workforceChoiceChip('overtime_cost', 'Overtime & Cost', Icons.payments_outlined),
-            _workforceChoiceChip('benchmarks', 'Branch Benchmarks', Icons.storefront_outlined),
+            _workforceChoiceChip(
+              'overview',
+              'Overview',
+              Icons.dashboard_outlined,
+            ),
+            _workforceChoiceChip(
+              'attendance',
+              'Attendance Patterns',
+              Icons.event_available_outlined,
+            ),
+            _workforceChoiceChip(
+              'shifts',
+              'Shift Coverage',
+              Icons.access_time_outlined,
+            ),
+            _workforceChoiceChip(
+              'capacity',
+              'Capacity & Demand',
+              Icons.trending_up_outlined,
+            ),
+            _workforceChoiceChip(
+              'overtime_cost',
+              'Overtime & Cost',
+              Icons.payments_outlined,
+            ),
+            _workforceChoiceChip(
+              'benchmarks',
+              'Branch Benchmarks',
+              Icons.storefront_outlined,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -9316,7 +11807,8 @@ class _OperationsIntelligenceScreenState
         const SizedBox(height: 20),
 
         // Domain-specific Deep Dives
-        if (_workforceSubTab == 'overview' || _workforceSubTab == 'attendance') ...[
+        if (_workforceSubTab == 'overview' ||
+            _workforceSubTab == 'attendance') ...[
           _workforceAttendanceSection(attendance, availability),
           const SizedBox(height: 20),
         ],
@@ -9326,17 +11818,20 @@ class _OperationsIntelligenceScreenState
           const SizedBox(height: 20),
         ],
 
-        if (_workforceSubTab == 'overview' || _workforceSubTab == 'capacity') ...[
+        if (_workforceSubTab == 'overview' ||
+            _workforceSubTab == 'capacity') ...[
           _workforceCapacitySection(capacity),
           const SizedBox(height: 20),
         ],
 
-        if (_workforceSubTab == 'overview' || _workforceSubTab == 'overtime_cost') ...[
+        if (_workforceSubTab == 'overview' ||
+            _workforceSubTab == 'overtime_cost') ...[
           _workforceCostSection(overtimeCost, canViewPayroll),
           const SizedBox(height: 20),
         ],
 
-        if (_workforceSubTab == 'overview' || _workforceSubTab == 'benchmarks') ...[
+        if (_workforceSubTab == 'overview' ||
+            _workforceSubTab == 'benchmarks') ...[
           _workforceBenchmarksSection(branchBenchmarks),
           const SizedBox(height: 20),
         ],
@@ -9354,7 +11849,11 @@ class _OperationsIntelligenceScreenState
       label: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: isSelected ? Colors.white : Colors.grey.shade700),
+          Icon(
+            icon,
+            size: 14,
+            color: isSelected ? Colors.white : Colors.grey.shade700,
+          ),
           const SizedBox(width: 6),
           Text(label),
         ],
@@ -9370,7 +11869,8 @@ class _OperationsIntelligenceScreenState
   }
 
   Widget _workforceScoreCard(Map<String, dynamic> summary) {
-    final score = (summary['overall_workforce_score'] as num?)?.toDouble() ?? 100.0;
+    final score =
+        (summary['overall_workforce_score'] as num?)?.toDouble() ?? 100.0;
     final health = summary['health_status']?.toString() ?? 'optimal';
     final activeStaff = summary['active_workforce_count'] ?? 0;
     final attRate = _n(summary['attendance_rate_pct']);
@@ -9397,7 +11897,10 @@ class _OperationsIntelligenceScreenState
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: healthCol.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
@@ -9421,7 +11924,10 @@ class _OperationsIntelligenceScreenState
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: healthCol.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -9438,7 +11944,10 @@ class _OperationsIntelligenceScreenState
                 const Spacer(),
                 if (activeRisks > 0)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.red.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
@@ -9462,7 +11971,10 @@ class _OperationsIntelligenceScreenState
                   )
                 else
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.teal.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
@@ -9490,10 +12002,26 @@ class _OperationsIntelligenceScreenState
               spacing: 12,
               runSpacing: 8,
               children: [
-                _miniKpi('Active Workforce', '$activeStaff Staff', Icons.badge_outlined),
-                _miniKpi('Attendance Rate', '${attRate.toStringAsFixed(1)}%', Icons.event_available),
-                _miniKpi('Recorded Operating Hours', '${regHours.toStringAsFixed(0)} hrs', Icons.schedule),
-                _miniKpi('Overtime Recorded', '${otHours.toStringAsFixed(0)} hrs (${otRatio.toStringAsFixed(1)}%)', Icons.more_time),
+                _miniKpi(
+                  'Active Workforce',
+                  '$activeStaff Staff',
+                  Icons.badge_outlined,
+                ),
+                _miniKpi(
+                  'Attendance Rate',
+                  '${attRate.toStringAsFixed(1)}%',
+                  Icons.event_available,
+                ),
+                _miniKpi(
+                  'Recorded Operating Hours',
+                  '${regHours.toStringAsFixed(0)} hrs',
+                  Icons.schedule,
+                ),
+                _miniKpi(
+                  'Overtime Recorded',
+                  '${otHours.toStringAsFixed(0)} hrs (${otRatio.toStringAsFixed(1)}%)',
+                  Icons.more_time,
+                ),
               ],
             ),
           ],
@@ -9525,7 +12053,10 @@ class _OperationsIntelligenceScreenState
               ),
               Text(
                 value,
-                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ],
           ),
@@ -9541,17 +12072,24 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Workforce Operational Risks',
           Icons.warning_amber_rounded,
-          subtitle: 'Algorithmic early-warning signals for attendance drops, overtime spikes, and shift gaps',
+          subtitle:
+              'Algorithmic early-warning signals for attendance drops, overtime spikes, and shift gaps',
         ),
         const SizedBox(height: 10),
         if (risks.isEmpty)
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
                 children: [
-                  Icon(Icons.check_circle_outline, size: 28, color: Colors.teal.shade700),
+                  Icon(
+                    Icons.check_circle_outline,
+                    size: 28,
+                    color: Colors.teal.shade700,
+                  ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -9559,12 +12097,18 @@ class _OperationsIntelligenceScreenState
                       children: [
                         const Text(
                           'No Active Workforce Operational Risks Detected',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13.5,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Branch staffing, attendance patterns, and cashier shift coverage are operating within expected operational bounds.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                       ],
                     ),
@@ -9575,15 +12119,21 @@ class _OperationsIntelligenceScreenState
           )
         else
           ...risks.map((r) {
-            final severity = (r['severity']?.toString() ?? 'warning').toLowerCase();
-            final sevColor = severity == 'critical' ? Colors.red.shade700 : Colors.orange.shade800;
+            final severity = (r['severity']?.toString() ?? 'warning')
+                .toLowerCase();
+            final sevColor = severity == 'critical'
+                ? Colors.red.shade700
+                : Colors.orange.shade800;
             final route = r['route']?.toString() ?? '/staff';
 
             return Card(
               margin: const EdgeInsets.only(bottom: 10),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
-                side: BorderSide(color: sevColor.withValues(alpha: 0.4), width: 1.2),
+                side: BorderSide(
+                  color: sevColor.withValues(alpha: 0.4),
+                  width: 1.2,
+                ),
               ),
               child: Padding(
                 padding: const EdgeInsets.all(14),
@@ -9593,27 +12143,43 @@ class _OperationsIntelligenceScreenState
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: sevColor.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: sevColor.withValues(alpha: 0.5)),
+                            border: Border.all(
+                              color: sevColor.withValues(alpha: 0.5),
+                            ),
                           ),
                           child: Text(
                             severity.toUpperCase(),
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: sevColor),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.bold,
+                              color: sevColor,
+                            ),
                           ),
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.indigo.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
                             r['rule_code']?.toString() ?? 'WORKFORCE_RISK',
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.indigo.shade800),
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.indigo.shade800,
+                            ),
                           ),
                         ),
                       ],
@@ -9621,12 +12187,18 @@ class _OperationsIntelligenceScreenState
                     const SizedBox(height: 8),
                     Text(
                       r['title']?.toString() ?? '',
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       r['description']?.toString() ?? '',
-                      style: TextStyle(fontSize: 12.5, color: Colors.grey.shade800),
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.grey.shade800,
+                      ),
                     ),
                     if (r['recommendation'] != null) ...[
                       const SizedBox(height: 8),
@@ -9635,17 +12207,26 @@ class _OperationsIntelligenceScreenState
                         decoration: BoxDecoration(
                           color: Colors.blueGrey.withValues(alpha: 0.08),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.blueGrey.withValues(alpha: 0.2)),
+                          border: Border.all(
+                            color: Colors.blueGrey.withValues(alpha: 0.2),
+                          ),
                         ),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(Icons.lightbulb_outline, size: 15, color: Colors.blueGrey.shade800),
+                            Icon(
+                              Icons.lightbulb_outline,
+                              size: 15,
+                              color: Colors.blueGrey.shade800,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 r['recommendation']?.toString() ?? '',
-                                style: TextStyle(fontSize: 12, color: Colors.blueGrey.shade900),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.blueGrey.shade900,
+                                ),
                               ),
                             ),
                           ],
@@ -9658,11 +12239,19 @@ class _OperationsIntelligenceScreenState
                       children: [
                         OutlinedButton.icon(
                           onPressed: () {
-                            setState(() => _actionCentreEngineFilter = 'workforce');
+                            setState(
+                              () => _actionCentreEngineFilter = 'workforce',
+                            );
                             _tabs.animateTo(12); // Go to Action & Risk Centre
                           },
-                          icon: const Icon(Icons.rule_folder_outlined, size: 14),
-                          label: const Text('View in Action Centre', style: TextStyle(fontSize: 11.5)),
+                          icon: const Icon(
+                            Icons.rule_folder_outlined,
+                            size: 14,
+                          ),
+                          label: const Text(
+                            'View in Action Centre',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                           style: OutlinedButton.styleFrom(
                             visualDensity: VisualDensity.compact,
                             foregroundColor: Colors.indigo.shade800,
@@ -9672,11 +12261,19 @@ class _OperationsIntelligenceScreenState
                           const SizedBox(width: 8),
                           FilledButton.icon(
                             onPressed: () {
-                              final cleanRoute = route.startsWith('/') ? route.substring(1) : route;
-                              ClientNavigationScope.navigate(context, cleanRoute);
+                              final cleanRoute = route.startsWith('/')
+                                  ? route.substring(1)
+                                  : route;
+                              ClientNavigationScope.navigate(
+                                context,
+                                cleanRoute,
+                              );
                             },
                             icon: const Icon(Icons.open_in_new, size: 14),
-                            label: const Text('Open in Staff Hub', style: TextStyle(fontSize: 11.5)),
+                            label: const Text(
+                              'Open in Staff Hub',
+                              style: TextStyle(fontSize: 11.5),
+                            ),
                             style: FilledButton.styleFrom(
                               visualDensity: VisualDensity.compact,
                               backgroundColor: Colors.indigo.shade800,
@@ -9695,7 +12292,10 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _workforceAttendanceSection(Map<String, dynamic> attendance, Map<String, dynamic> availability) {
+  Widget _workforceAttendanceSection(
+    Map<String, dynamic> attendance,
+    Map<String, dynamic> availability,
+  ) {
     final present = attendance['present_count'] ?? 0;
     final halfDay = attendance['half_day_count'] ?? 0;
     final absent = attendance['absent_count'] ?? 0;
@@ -9762,17 +12362,25 @@ class _OperationsIntelligenceScreenState
         ),
         if (byRole.isNotEmpty) ...[
           const SizedBox(height: 14),
-          const Text('Active Staff by Role:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const Text(
+            'Active Staff by Role:',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Wrap(
             spacing: 8,
             runSpacing: 6,
             children: byRole.map((r) {
-              final roleName = r['role']?.toString().replaceAll('_', ' ').toUpperCase() ?? 'STAFF';
+              final roleName =
+                  r['role']?.toString().replaceAll('_', ' ').toUpperCase() ??
+                  'STAFF';
               final count = r['count'] ?? 0;
               return Chip(
                 avatar: const Icon(Icons.work_outline, size: 14),
-                label: Text('$roleName: $count', style: const TextStyle(fontSize: 11.5)),
+                label: Text(
+                  '$roleName: $count',
+                  style: const TextStyle(fontSize: 11.5),
+                ),
                 visualDensity: VisualDensity.compact,
               );
             }).toList(),
@@ -9780,37 +12388,78 @@ class _OperationsIntelligenceScreenState
         ],
         if (dailyTrends.isNotEmpty) ...[
           const SizedBox(height: 14),
-          const Text('Recent Daily Attendance Activity:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const Text(
+            'Recent Daily Attendance Activity:',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Date', flex: 2),
-                ThqResponsiveColumn(title: 'Present', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Absent', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Leave', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Regular Hrs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Overtime Hrs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Present',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Absent',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Leave',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Regular Hrs',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Overtime Hrs',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
-              rows: dailyTrends.take(10).map((d) => ThqResponsiveRow(
-                cardTitle: Text(d['work_date']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                cardFields: [
-                  ('Present', d['present']?.toString() ?? '0'),
-                  ('Absent', d['absent']?.toString() ?? '0'),
-                  ('Leave', d['leave']?.toString() ?? '0'),
-                  ('Regular', _n(d['regular_hours']).toStringAsFixed(1)),
-                  ('Overtime', _n(d['overtime_hours']).toStringAsFixed(1)),
-                ],
-                cells: [
-                  Text(d['work_date']?.toString() ?? ''),
-                  Text(d['present']?.toString() ?? '0'),
-                  Text(d['absent']?.toString() ?? '0'),
-                  Text(d['leave']?.toString() ?? '0'),
-                  Text(_n(d['regular_hours']).toStringAsFixed(1)),
-                  Text(_n(d['overtime_hours']).toStringAsFixed(1)),
-                ],
-              )).toList(),
+              rows: dailyTrends
+                  .take(10)
+                  .map(
+                    (d) => ThqResponsiveRow(
+                      cardTitle: Text(
+                        d['work_date']?.toString() ?? '',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      cardFields: [
+                        ('Present', d['present']?.toString() ?? '0'),
+                        ('Absent', d['absent']?.toString() ?? '0'),
+                        ('Leave', d['leave']?.toString() ?? '0'),
+                        ('Regular', _n(d['regular_hours']).toStringAsFixed(1)),
+                        (
+                          'Overtime',
+                          _n(d['overtime_hours']).toStringAsFixed(1),
+                        ),
+                      ],
+                      cells: [
+                        Text(d['work_date']?.toString() ?? ''),
+                        Text(d['present']?.toString() ?? '0'),
+                        Text(d['absent']?.toString() ?? '0'),
+                        Text(d['leave']?.toString() ?? '0'),
+                        Text(_n(d['regular_hours']).toStringAsFixed(1)),
+                        Text(_n(d['overtime_hours']).toStringAsFixed(1)),
+                      ],
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ],
@@ -9835,7 +12484,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Shift Execution & Cashier Coverage',
           Icons.access_time_outlined,
-          subtitle: 'Active register shifts, shift closing timeliness, and drawer reconciliations',
+          subtitle:
+              'Active register shifts, shift closing timeliness, and drawer reconciliations',
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -9872,22 +12522,53 @@ class _OperationsIntelligenceScreenState
         ),
         if (dailyShifts.isNotEmpty) ...[
           const SizedBox(height: 14),
-          const Text('Recent Daily Cashier Shifts:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const Text(
+            'Recent Daily Cashier Shifts:',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Date', flex: 2),
-                ThqResponsiveColumn(title: 'Total Shifts', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Closed Shifts', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Discrepancies', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Total Shifts',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Closed Shifts',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Discrepancies',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
               rows: dailyShifts.take(10).map((s) {
                 final disc = s['discrepancies'] ?? 0;
                 return ThqResponsiveRow(
-                  cardTitle: Text(s['work_date']?.toString() ?? '', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  cardBadge: disc > 0 ? Text('$disc discrepancies', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)) : null,
+                  cardTitle: Text(
+                    s['work_date']?.toString() ?? '',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  cardBadge: disc > 0
+                      ? Text(
+                          '$disc discrepancies',
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        )
+                      : null,
                   cardFields: [
                     ('Total Shifts', s['shifts_count']?.toString() ?? '0'),
                     ('Closed', s['closed_count']?.toString() ?? '0'),
@@ -9897,7 +12578,10 @@ class _OperationsIntelligenceScreenState
                     Text(s['work_date']?.toString() ?? ''),
                     Text(s['shifts_count']?.toString() ?? '0'),
                     Text(s['closed_count']?.toString() ?? '0'),
-                    Text('$disc', style: TextStyle(color: disc > 0 ? Colors.red : null)),
+                    Text(
+                      '$disc',
+                      style: TextStyle(color: disc > 0 ? Colors.red : null),
+                    ),
                   ],
                 );
               }).toList(),
@@ -9910,7 +12594,9 @@ class _OperationsIntelligenceScreenState
 
   Widget _workforceCapacitySection(Map<String, dynamic> capacity) {
     final avgTxns = _n(capacity['avg_txns_per_staff_day']);
-    final workload = Map<String, dynamic>.from(capacity['workload_distribution'] as Map? ?? const {});
+    final workload = Map<String, dynamic>.from(
+      capacity['workload_distribution'] as Map? ?? const {},
+    );
     final peakHours = (capacity['peak_demand_hours'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -9922,7 +12608,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Workforce Capacity & Demand Alignment',
           Icons.trending_up_outlined,
-          subtitle: 'Operational throughput versus staffing levels during peak hours',
+          subtitle:
+              'Operational throughput versus staffing levels during peak hours',
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -9953,20 +12640,34 @@ class _OperationsIntelligenceScreenState
         ),
         if (peakHours.isNotEmpty) ...[
           const SizedBox(height: 14),
-          const Text('Hourly Demand Distribution (Sales Volume):', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          const Text(
+            'Hourly Demand Distribution (Sales Volume):',
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+          ),
           const SizedBox(height: 6),
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Operating Hour', flex: 3),
-                ThqResponsiveColumn(title: 'Transactions Volume', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Transactions Volume',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
               ],
               rows: peakHours.map((h) {
                 final hr = h['hour_of_day'] ?? 0;
-                final hrStr = '${hr.toString().padLeft(2, '0')}:00 - ${(hr + 1).toString().padLeft(2, '0')}:00';
+                final hrStr =
+                    '${hr.toString().padLeft(2, '0')}:00 - ${(hr + 1).toString().padLeft(2, '0')}:00';
                 return ThqResponsiveRow(
-                  cardTitle: Text(hrStr, style: const TextStyle(fontWeight: FontWeight.bold)),
+                  cardTitle: Text(
+                    hrStr,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   cardFields: [
                     ('Transactions', h['txns_count']?.toString() ?? '0'),
                   ],
@@ -9983,17 +12684,21 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _workforceCostSection(Map<String, dynamic> overtimeCost, bool canViewPayroll) {
+  Widget _workforceCostSection(
+    Map<String, dynamic> overtimeCost,
+    bool canViewPayroll,
+  ) {
     final regHours = _n(overtimeCost['total_regular_hours']);
     final otHours = _n(overtimeCost['total_overtime_hours']);
     final otRatio = _n(overtimeCost['overtime_ratio_pct']);
     final gross = _n(overtimeCost['gross_workforce_earnings']);
     final net = _n(overtimeCost['net_workforce_earnings']);
     final disbursed = _n(overtimeCost['total_payments_disbursed']);
-    final earningsByKind = (overtimeCost['earnings_by_kind'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    final earningsByKind =
+        (overtimeCost['earnings_by_kind'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -10001,7 +12706,8 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Overtime Analysis & Workforce Costs',
           Icons.payments_outlined,
-          subtitle: 'Recorded overtime hours, overtime-to-regular ratios, and payroll expenditure',
+          subtitle:
+              'Recorded overtime hours, overtime-to-regular ratios, and payroll expenditure',
         ),
         const SizedBox(height: 10),
         Wrap(
@@ -10052,20 +12758,43 @@ class _OperationsIntelligenceScreenState
           ),
           if (earningsByKind.isNotEmpty) ...[
             const SizedBox(height: 14),
-            const Text('Workforce Earnings by Kind:', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            const Text(
+              'Workforce Earnings by Kind:',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
             const SizedBox(height: 6),
             Card(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
               child: ThqResponsiveTable(
                 columns: const [
                   ThqResponsiveColumn(title: 'Earning Kind', flex: 3),
-                  ThqResponsiveColumn(title: 'Disbursed Amount', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                  ThqResponsiveColumn(title: 'Records Count', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                  ThqResponsiveColumn(
+                    title: 'Disbursed Amount',
+                    flex: 2,
+                    isNumeric: true,
+                    alignment: Alignment.centerRight,
+                  ),
+                  ThqResponsiveColumn(
+                    title: 'Records Count',
+                    flex: 2,
+                    isNumeric: true,
+                    alignment: Alignment.centerRight,
+                  ),
                 ],
                 rows: earningsByKind.map((k) {
-                  final kindName = k['earning_kind']?.toString().replaceAll('_', ' ').toUpperCase() ?? '';
+                  final kindName =
+                      k['earning_kind']
+                          ?.toString()
+                          .replaceAll('_', ' ')
+                          .toUpperCase() ??
+                      '';
                   return ThqResponsiveRow(
-                    cardTitle: Text(kindName, style: const TextStyle(fontWeight: FontWeight.bold)),
+                    cardTitle: Text(
+                      kindName,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
+                    ),
                     cardFields: [
                       ('Amount', _money(k['total_amount'])),
                       ('Records', k['count']?.toString() ?? '0'),
@@ -10082,13 +12811,19 @@ class _OperationsIntelligenceScreenState
           ],
         ] else ...[
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             color: Colors.blueGrey.withValues(alpha: 0.05),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.lock_outline, size: 24, color: Colors.blueGrey.shade700),
+                  Icon(
+                    Icons.lock_outline,
+                    size: 24,
+                    color: Colors.blueGrey.shade700,
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(
@@ -10096,12 +12831,18 @@ class _OperationsIntelligenceScreenState
                       children: [
                         const Text(
                           'Payroll Metrics Masked for Privacy & Role Permissions',
-                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           'Detailed workforce wage amounts and disbursement aggregates require \'staff.payroll\' or \'accounting.view\' permission.',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
                         ),
                       ],
                     ),
@@ -10122,23 +12863,56 @@ class _OperationsIntelligenceScreenState
         _sectionHeader(
           'Branch Workforce Benchmarks',
           Icons.storefront_outlined,
-          subtitle: 'Comparative staffing levels, attendance coverage, overtime ratios, and transaction capacity by location',
+          subtitle:
+              'Comparative staffing levels, attendance coverage, overtime ratios, and transaction capacity by location',
         ),
         const SizedBox(height: 10),
         if (benchmarks.isEmpty)
           const Text('No branch comparison records available.')
         else
           Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: ThqResponsiveTable(
               columns: const [
                 ThqResponsiveColumn(title: 'Branch', flex: 3),
-                ThqResponsiveColumn(title: 'Active Staff', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Attendance %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Overtime %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Shifts', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Sales Txns', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                ThqResponsiveColumn(title: 'Txns / Staff', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                ThqResponsiveColumn(
+                  title: 'Active Staff',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Attendance %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Overtime %',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Shifts',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Sales Txns',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
+                ThqResponsiveColumn(
+                  title: 'Txns / Staff',
+                  flex: 2,
+                  isNumeric: true,
+                  alignment: Alignment.centerRight,
+                ),
                 ThqResponsiveColumn(title: 'Data Sufficiency', flex: 2),
               ],
               rows: benchmarks.map((b) {
@@ -10147,19 +12921,33 @@ class _OperationsIntelligenceScreenState
                 final txnsPerStaff = _n(b['txns_per_staff']);
                 final isSufficient = b['data_sufficiency'] == 'Sufficient';
                 final badge = Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 2,
+                  ),
                   decoration: BoxDecoration(
-                    color: isSufficient ? Colors.green.withValues(alpha: 0.15) : Colors.amber.withValues(alpha: 0.15),
+                    color: isSufficient
+                        ? Colors.green.withValues(alpha: 0.15)
+                        : Colors.amber.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     b['data_sufficiency']?.toString() ?? 'Low Volume',
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.bold, color: isSufficient ? Colors.green.shade800 : Colors.amber.shade900),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.bold,
+                      color: isSufficient
+                          ? Colors.green.shade800
+                          : Colors.amber.shade900,
+                    ),
                   ),
                 );
 
                 return ThqResponsiveRow(
-                  cardTitle: Text(b['location_name']?.toString() ?? 'Store', style: const TextStyle(fontWeight: FontWeight.bold)),
+                  cardTitle: Text(
+                    b['location_name']?.toString() ?? 'Store',
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   cardBadge: badge,
                   cardFields: [
                     ('Active Staff', '${b['active_staff'] ?? 0}'),
@@ -10170,13 +12958,40 @@ class _OperationsIntelligenceScreenState
                     ('Txns/Staff', txnsPerStaff.toStringAsFixed(1)),
                   ],
                   cells: [
-                    Text(b['location_name']?.toString() ?? 'Store', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                    Text('${b['active_staff'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text('${attRate.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12)),
-                    Text('${otRatio.toStringAsFixed(1)}%', style: TextStyle(fontSize: 12, color: otRatio > 25 ? Colors.orange.shade800 : null)),
-                    Text('${b['shifts_count'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text('${b['sales_txns_count'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                    Text(txnsPerStaff.toStringAsFixed(1), style: const TextStyle(fontSize: 12)),
+                    Text(
+                      b['location_name']?.toString() ?? 'Store',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 12,
+                      ),
+                    ),
+                    Text(
+                      '${b['active_staff'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${attRate.toStringAsFixed(1)}%',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${otRatio.toStringAsFixed(1)}%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: otRatio > 25 ? Colors.orange.shade800 : null,
+                      ),
+                    ),
+                    Text(
+                      '${b['shifts_count'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      '${b['sales_txns_count'] ?? 0}',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    Text(
+                      txnsPerStaff.toStringAsFixed(1),
+                      style: const TextStyle(fontSize: 12),
+                    ),
                     badge,
                   ],
                 );
@@ -10187,7 +13002,10 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _workforceFreshnessFooter(Map<String, dynamic> freshness, bool canViewPayroll) {
+  Widget _workforceFreshnessFooter(
+    Map<String, dynamic> freshness,
+    bool canViewPayroll,
+  ) {
     final evalAt = freshness['evaluated_at']?.toString() ?? '';
     final hasAtt = freshness['has_attendance_data'] == true;
     final hasShifts = freshness['has_shift_data'] == true;
@@ -10202,7 +13020,11 @@ class _OperationsIntelligenceScreenState
           const SizedBox(height: 6),
           Row(
             children: [
-              Icon(Icons.shield_outlined, size: 14, color: Colors.grey.shade600),
+              Icon(
+                Icons.shield_outlined,
+                size: 14,
+                color: Colors.grey.shade600,
+              ),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -10238,7 +13060,9 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _actionCentreState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
     final rawFindings = (data['findings'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -10292,7 +13116,10 @@ class _OperationsIntelligenceScreenState
                   ? const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.radar, size: 16),
               label: Text(_isScanning ? 'Scanning...' : 'Run Diagnostic Scan'),
@@ -10368,8 +13195,12 @@ class _OperationsIntelligenceScreenState
         // Filter and SubTab Navigation Toolbar
         Card(
           elevation: 0,
-          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          color: Theme.of(
+            context,
+          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Wrap(
@@ -10400,30 +13231,44 @@ class _OperationsIntelligenceScreenState
                   ),
                   selected: _actionCentreSubTab == 'cross_engine',
                   onSelected: (val) {
-                    if (val) setState(() => _actionCentreSubTab = 'cross_engine');
+                    if (val)
+                      setState(() => _actionCentreSubTab = 'cross_engine');
                   },
                 ),
 
                 const SizedBox(width: 10),
 
                 // Severity Filter
-                DropdownButton<String>(
-                  value: _actionCentreSeverityFilter,
-                  isDense: true,
-                  underline: const SizedBox.shrink(),
-                  items: const [
-                    DropdownMenuItem(value: 'all', child: Text('Severity: All')),
-                    DropdownMenuItem(value: 'critical', child: Text('Critical Only')),
-                    DropdownMenuItem(value: 'high', child: Text('High Only')),
-                    DropdownMenuItem(value: 'medium', child: Text('Medium Only')),
-                    DropdownMenuItem(value: 'low', child: Text('Low Only')),
-                  ],
-                  onChanged: (val) {
-                    if (val != null && val != _actionCentreSeverityFilter) {
-                      setState(() => _actionCentreSeverityFilter = val);
-                      _loadActionCentre();
-                    }
-                  },
+                SizedBox(
+                  width: 135,
+                  child: DropdownButton<String>(
+                    isExpanded: true,
+                    value: _actionCentreSeverityFilter,
+                    isDense: true,
+                    underline: const SizedBox.shrink(),
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'all',
+                        child: Text('Severity: All'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'critical',
+                        child: Text('Critical Only'),
+                      ),
+                      DropdownMenuItem(value: 'high', child: Text('High Only')),
+                      DropdownMenuItem(
+                        value: 'medium',
+                        child: Text('Medium Only'),
+                      ),
+                      DropdownMenuItem(value: 'low', child: Text('Low Only')),
+                    ],
+                    onChanged: (val) {
+                      if (val != null && val != _actionCentreSeverityFilter) {
+                        setState(() => _actionCentreSeverityFilter = val);
+                        _loadActionCentre();
+                      }
+                    },
+                  ),
                 ),
 
                 // Engine Filter
@@ -10432,18 +13277,54 @@ class _OperationsIntelligenceScreenState
                   isDense: true,
                   underline: const SizedBox.shrink(),
                   items: const [
-                    DropdownMenuItem(value: 'all', child: Text('Engine: All Engines')),
-                    DropdownMenuItem(value: 'cross_engine', child: Text('Cross-Engine Correlated')),
-                    DropdownMenuItem(value: 'sales', child: Text('Sales Intelligence')),
-                    DropdownMenuItem(value: 'inventory', child: Text('Inventory Intelligence')),
-                    DropdownMenuItem(value: 'rebalancing', child: Text('Inter-Store Rebalancing')),
-                    DropdownMenuItem(value: 'procurement', child: Text('Procurement Intelligence')),
-                    DropdownMenuItem(value: 'supplier', child: Text('Supplier Intelligence')),
-                    DropdownMenuItem(value: 'customer_credit', child: Text('Customer Credit')),
-                    DropdownMenuItem(value: 'financial', child: Text('Financial Intelligence')),
-                    DropdownMenuItem(value: 'expense', child: Text('Expense Intelligence')),
-                    DropdownMenuItem(value: 'operational_efficiency', child: Text('Operational Efficiency')),
-                    DropdownMenuItem(value: 'workforce', child: Text('Workforce Intelligence')),
+                    DropdownMenuItem(
+                      value: 'all',
+                      child: Text('Engine: All Engines'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'cross_engine',
+                      child: Text('Cross-Engine Correlated'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'sales',
+                      child: Text('Sales Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'inventory',
+                      child: Text('Inventory Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'rebalancing',
+                      child: Text('Inter-Store Rebalancing'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'procurement',
+                      child: Text('Procurement Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'supplier',
+                      child: Text('Supplier Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'customer_credit',
+                      child: Text('Customer Credit'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'financial',
+                      child: Text('Financial Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'expense',
+                      child: Text('Expense Intelligence'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'operational_efficiency',
+                      child: Text('Operational Efficiency'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'workforce',
+                      child: Text('Workforce Intelligence'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null && val != _actionCentreEngineFilter) {
@@ -10459,15 +13340,39 @@ class _OperationsIntelligenceScreenState
                   isDense: true,
                   underline: const SizedBox.shrink(),
                   items: const [
-                    DropdownMenuItem(value: 'unresolved', child: Text('Status: Unresolved')),
-                    DropdownMenuItem(value: 'all', child: Text('Status: All Statuses')),
+                    DropdownMenuItem(
+                      value: 'unresolved',
+                      child: Text('Status: Unresolved'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'all',
+                      child: Text('Status: All Statuses'),
+                    ),
                     DropdownMenuItem(value: 'new', child: Text('New Only')),
-                    DropdownMenuItem(value: 'under_review', child: Text('Under Review')),
-                    DropdownMenuItem(value: 'accepted', child: Text('Accepted')),
-                    DropdownMenuItem(value: 'approved', child: Text('Approved')),
-                    DropdownMenuItem(value: 'completed', child: Text('Completed')),
-                    DropdownMenuItem(value: 'resolved', child: Text('Resolved')),
-                    DropdownMenuItem(value: 'dismissed', child: Text('Dismissed')),
+                    DropdownMenuItem(
+                      value: 'under_review',
+                      child: Text('Under Review'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'accepted',
+                      child: Text('Accepted'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'approved',
+                      child: Text('Approved'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'completed',
+                      child: Text('Completed'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'resolved',
+                      child: Text('Resolved'),
+                    ),
+                    DropdownMenuItem(
+                      value: 'dismissed',
+                      child: Text('Dismissed'),
+                    ),
                   ],
                   onChanged: (val) {
                     if (val != null && val != _actionCentreStatusFilter) {
@@ -10486,24 +13391,36 @@ class _OperationsIntelligenceScreenState
         if (findings.isEmpty)
           Card(
             margin: const EdgeInsets.symmetric(vertical: 24),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(36),
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.check_circle_outline, size: 48, color: Colors.teal.shade400),
+                    Icon(
+                      Icons.check_circle_outline,
+                      size: 48,
+                      color: Colors.teal.shade400,
+                    ),
                     const SizedBox(height: 12),
                     const Text(
                       'No Active Risks or Action Items',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'No intelligence findings match the selected filters. Click "Run Diagnostic Scan" above to run live rule checks across all ERP data.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.grey.shade600,
+                      ),
                     ),
                   ],
                 ),
@@ -10516,7 +13433,12 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _actionCentreKpiCard(String title, String value, IconData icon, Color color) {
+  Widget _actionCentreKpiCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+  ) {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -10547,7 +13469,11 @@ class _OperationsIntelligenceScreenState
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
             ),
           ],
         ),
@@ -10609,7 +13535,9 @@ class _OperationsIntelligenceScreenState
     final occurrences = (f['occurrence_count'] as num?)?.toInt() ?? 1;
     final priorityScore = _n(f['priority_score']);
     final priorityReason = f['priority_reason']?.toString() ?? 'Priority score';
-    final recAction = f['recommended_action'] is Map ? Map<String, dynamic>.from(f['recommended_action'] as Map) : null;
+    final recAction = f['recommended_action'] is Map
+        ? Map<String, dynamic>.from(f['recommended_action'] as Map)
+        : null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -10629,11 +13557,16 @@ class _OperationsIntelligenceScreenState
                 Tooltip(
                   message: priorityReason,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.amber.shade900.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
-                      border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.5)),
+                      border: Border.all(
+                        color: Colors.amber.shade700.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -10642,7 +13575,11 @@ class _OperationsIntelligenceScreenState
                         const SizedBox(width: 4),
                         Text(
                           'Score: ${priorityScore.toStringAsFixed(1)}',
-                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.amber),
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber,
+                          ),
                         ),
                       ],
                     ),
@@ -10652,7 +13589,10 @@ class _OperationsIntelligenceScreenState
 
                 // Severity
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: sevColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -10660,25 +13600,42 @@ class _OperationsIntelligenceScreenState
                   ),
                   child: Text(
                     severity.toUpperCase(),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: sevColor),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: sevColor,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
 
                 // Engine
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
-                    color: (isCross ? Colors.purple : Colors.teal).withValues(alpha: 0.12),
+                    color: (isCross ? Colors.purple : Colors.teal).withValues(
+                      alpha: 0.12,
+                    ),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: (isCross ? Colors.purple : Colors.teal).withValues(alpha: 0.4)),
+                    border: Border.all(
+                      color: (isCross ? Colors.purple : Colors.teal).withValues(
+                        alpha: 0.4,
+                      ),
+                    ),
                   ),
                   child: Text(
-                    isCross ? 'CROSS-ENGINE' : engine.toUpperCase().replaceAll('_', ' '),
+                    isCross
+                        ? 'CROSS-ENGINE'
+                        : engine.toUpperCase().replaceAll('_', ' '),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
-                      color: isCross ? Colors.purple.shade700 : Colors.teal.shade800,
+                      color: isCross
+                          ? Colors.purple.shade700
+                          : Colors.teal.shade800,
                     ),
                   ),
                 ),
@@ -10686,14 +13643,21 @@ class _OperationsIntelligenceScreenState
                 if (occurrences > 1) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.grey.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       'Detected ${occurrences}x',
-                      style: TextStyle(fontSize: 10.5, color: Colors.grey.shade700, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: Colors.grey.shade700,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -10702,15 +13666,24 @@ class _OperationsIntelligenceScreenState
 
                 // Status Pill
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: statusColor.withValues(alpha: 0.6)),
+                    border: Border.all(
+                      color: statusColor.withValues(alpha: 0.6),
+                    ),
                   ),
                   child: Text(
                     status.toUpperCase().replaceAll('_', ' '),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: statusColor),
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: statusColor,
+                    ),
                   ),
                 ),
               ],
@@ -10735,25 +13708,41 @@ class _OperationsIntelligenceScreenState
               runSpacing: 4,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                if (f['affected_record_ref'] != null || f['affected_entity_id'] != null)
+                if (f['affected_record_ref'] != null ||
+                    f['affected_entity_id'] != null)
                   Text(
                     'Entity: ${f['affected_entity_type'] ?? 'record'} • ${f['affected_record_ref'] ?? f['affected_entity_id']}',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontWeight: FontWeight.w500),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Colors.grey.shade700,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 if (f['rule_code'] != null)
                   Text(
                     'Rule: ${f['rule_code']}',
-                    style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
-                if (f['impacted_amount'] != null && _n(f['impacted_amount']) > 0)
+                if (f['impacted_amount'] != null &&
+                    _n(f['impacted_amount']) > 0)
                   Text(
                     'Exposure: ${_canViewCost ? _money(f['impacted_amount']) : '—'}',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: sevColor),
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: sevColor,
+                    ),
                   ),
                 if (f['confidence'] != null)
                   Text(
                     '${(_n(f['confidence']) * 100).toStringAsFixed(0)}% confidence',
-                    style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
               ],
             ),
@@ -10761,20 +13750,33 @@ class _OperationsIntelligenceScreenState
             if (recAction != null) ...[
               const SizedBox(height: 10),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.amber.shade900.withValues(alpha: 0.08),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: Colors.amber.shade700.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_outline, size: 16, color: Colors.amber),
+                    const Icon(
+                      Icons.lightbulb_outline,
+                      size: 16,
+                      color: Colors.amber,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        recAction['label']?.toString() ?? 'Recommended resolution action available.',
-                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                        recAction['label']?.toString() ??
+                            'Recommended resolution action available.',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                     ),
                   ],
@@ -10792,8 +13794,13 @@ class _OperationsIntelligenceScreenState
                 OutlinedButton.icon(
                   onPressed: () => _showFindingDetailsDialog(f),
                   icon: const Icon(Icons.manage_search, size: 15),
-                  label: const Text('Inspect & Review', style: TextStyle(fontSize: 12)),
-                  style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
+                  label: const Text(
+                    'Inspect & Review',
+                    style: TextStyle(fontSize: 12),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
                 ),
                 const SizedBox(width: 8),
 
@@ -10810,7 +13817,9 @@ class _OperationsIntelligenceScreenState
                       'Open in ${recAction['route']}',
                       style: const TextStyle(fontSize: 12),
                     ),
-                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
                   const SizedBox(width: 8),
                 ],
@@ -10825,7 +13834,10 @@ class _OperationsIntelligenceScreenState
                       backgroundColor: Colors.purple.shade700,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Start Review', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'Start Review',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   )
                 else if (status == 'under_review') ...[
                   OutlinedButton(
@@ -10852,7 +13864,10 @@ class _OperationsIntelligenceScreenState
                       backgroundColor: Colors.cyan.shade800,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Approve', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'Approve',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   )
                 else if (status == 'approved')
                   FilledButton(
@@ -10861,7 +13876,10 @@ class _OperationsIntelligenceScreenState
                       backgroundColor: Colors.teal.shade700,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Mark Completed', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'Mark Completed',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   )
                 else if (status == 'completed')
                   FilledButton(
@@ -10870,14 +13888,19 @@ class _OperationsIntelligenceScreenState
                       backgroundColor: Colors.green.shade700,
                       visualDensity: VisualDensity.compact,
                     ),
-                    child: const Text('Resolve', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'Resolve',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   )
                 else if (status == 'resolved' || status == 'dismissed')
                   TextButton.icon(
                     onPressed: () => _openTransitionDialog(f, 'new'),
                     icon: const Icon(Icons.refresh, size: 14),
                     label: const Text('Reopen', style: TextStyle(fontSize: 12)),
-                    style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                    ),
                   ),
               ],
             ),
@@ -10891,16 +13914,23 @@ class _OperationsIntelligenceScreenState
     final findingId = f['id']?.toString() ?? '';
     final severity = (f['severity']?.toString() ?? 'medium').toLowerCase();
     final status = (f['status']?.toString() ?? 'new').toLowerCase();
-    final evidence = f['evidence'] is Map ? Map<String, dynamic>.from(f['evidence'] as Map) : <String, dynamic>{};
-    final recAction = f['recommended_action'] is Map ? Map<String, dynamic>.from(f['recommended_action'] as Map) : null;
+    final evidence = f['evidence'] is Map
+        ? Map<String, dynamic>.from(f['evidence'] as Map)
+        : <String, dynamic>{};
+    final recAction = f['recommended_action'] is Map
+        ? Map<String, dynamic>.from(f['recommended_action'] as Map)
+        : null;
     final priorityScore = _n(f['priority_score']);
-    final priorityReason = f['priority_reason']?.toString() ?? 'Transparent priority formula';
+    final priorityReason =
+        f['priority_reason']?.toString() ?? 'Transparent priority formula';
 
     showDialog(
       context: context,
       builder: (ctx) {
         return Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720, maxHeight: 800),
             child: Padding(
@@ -10912,26 +13942,41 @@ class _OperationsIntelligenceScreenState
                   Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade900.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.5)),
+                          border: Border.all(
+                            color: Colors.amber.shade700.withValues(alpha: 0.5),
+                          ),
                         ),
                         child: Text(
                           'Score: ${priorityScore.toStringAsFixed(1)}',
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.bold, color: Colors.amber),
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.amber,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         severity.toUpperCase(),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         '• Status: ${status.toUpperCase().replaceAll('_', ' ')}',
-                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                       const Spacer(),
                       IconButton(
@@ -10944,7 +13989,10 @@ class _OperationsIntelligenceScreenState
 
                   Text(
                     f['title']?.toString() ?? '',
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -10962,8 +14010,13 @@ class _OperationsIntelligenceScreenState
                         // Detection Rule & Priority Calculation
                         Card(
                           elevation: 0,
-                          color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest
+                              .withValues(alpha: 0.3),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                           child: Padding(
                             padding: const EdgeInsets.all(12),
                             child: Column(
@@ -10971,23 +14024,36 @@ class _OperationsIntelligenceScreenState
                               children: [
                                 const Text(
                                   'DETECTION RULE & PRIORITY CALCULATION',
-                                  style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.grey,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  f['detection_rule']?.toString() ?? 'Deterministic rule check on ERP transactional records.',
+                                  f['detection_rule']?.toString() ??
+                                      'Deterministic rule check on ERP transactional records.',
                                   style: const TextStyle(fontSize: 13),
                                 ),
                                 const SizedBox(height: 6),
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.calculate_outlined, size: 15, color: Colors.amber),
+                                    const Icon(
+                                      Icons.calculate_outlined,
+                                      size: 15,
+                                      color: Colors.amber,
+                                    ),
                                     const SizedBox(width: 6),
                                     Expanded(
                                       child: Text(
                                         'Formula breakdown: $priorityReason',
-                                        style: TextStyle(fontSize: 12, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Colors.grey.shade700,
+                                          fontStyle: FontStyle.italic,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -11001,16 +14067,27 @@ class _OperationsIntelligenceScreenState
                         // Structured Evidence
                         const Text(
                           'Structured Diagnostic Evidence',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         if (evidence.isEmpty)
-                          Text('No structured evidence recorded.', style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600))
+                          Text(
+                            'No structured evidence recorded.',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          )
                         else
                           Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey.withValues(alpha: 0.25)),
+                              border: Border.all(
+                                color: Colors.grey.withValues(alpha: 0.25),
+                              ),
                             ),
                             child: Table(
                               columnWidths: const {
@@ -11018,27 +14095,54 @@ class _OperationsIntelligenceScreenState
                                 1: FlexColumnWidth(),
                               },
                               children: evidence.entries.map((e) {
-                                final isFinancialKey = e.key.contains('amount') || e.key.contains('capital') || e.key.contains('spend') || e.key.contains('balance');
+                                final isFinancialKey =
+                                    e.key.contains('amount') ||
+                                    e.key.contains('capital') ||
+                                    e.key.contains('spend') ||
+                                    e.key.contains('balance');
                                 final valStr = isFinancialKey && !_canViewCost
                                     ? '—'
-                                    : (e.value is num && isFinancialKey ? _money(e.value) : e.value.toString());
+                                    : (e.value is num && isFinancialKey
+                                          ? _money(e.value)
+                                          : e.value.toString());
                                 return TableRow(
                                   decoration: BoxDecoration(
-                                    border: Border(bottom: BorderSide(color: Colors.grey.withValues(alpha: 0.15))),
+                                    border: Border(
+                                      bottom: BorderSide(
+                                        color: Colors.grey.withValues(
+                                          alpha: 0.15,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                   children: [
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
                                       child: Text(
-                                        e.key.replaceAll('_', ' ').toUpperCase(),
-                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.grey.shade700),
+                                        e.key
+                                            .replaceAll('_', ' ')
+                                            .toUpperCase(),
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold,
+                                          color: Colors.grey.shade700,
+                                        ),
                                       ),
                                     ),
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 8,
+                                      ),
                                       child: Text(
                                         valStr,
-                                        style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500),
+                                        style: const TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -11052,39 +14156,66 @@ class _OperationsIntelligenceScreenState
                         if (recAction != null) ...[
                           const Text(
                             'Recommended Action & Safe ERP Handoff',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 6),
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.amber.shade900.withValues(alpha: 0.08),
+                              color: Colors.amber.shade900.withValues(
+                                alpha: 0.08,
+                              ),
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.3)),
+                              border: Border.all(
+                                color: Colors.amber.shade700.withValues(
+                                  alpha: 0.3,
+                                ),
+                              ),
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  recAction['label']?.toString() ?? 'Action Recommendation',
-                                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.bold),
+                                  recAction['label']?.toString() ??
+                                      'Action Recommendation',
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   'Action Type: ${recAction['action_type'] ?? 'inspection'} • Target Module: ${recAction['route'] ?? 'Manual'}',
-                                  style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade700,
+                                  ),
                                 ),
                                 const SizedBox(height: 8),
                                 if (recAction['route'] != null)
                                   FilledButton.icon(
                                     onPressed: () {
                                       Navigator.of(ctx).pop();
-                                      final rawRoute = recAction['route'].toString();
-                                      final cleanRoute = rawRoute.replaceAll('/', '').trim();
-                                      ClientNavigationScope.navigate(context, cleanRoute);
+                                      final rawRoute = recAction['route']
+                                          .toString();
+                                      final cleanRoute = rawRoute
+                                          .replaceAll('/', '')
+                                          .trim();
+                                      ClientNavigationScope.navigate(
+                                        context,
+                                        cleanRoute,
+                                      );
                                     },
-                                    icon: const Icon(Icons.open_in_new, size: 14),
-                                    label: Text('Open ${recAction['route']} in ERP Shell'),
+                                    icon: const Icon(
+                                      Icons.open_in_new,
+                                      size: 14,
+                                    ),
+                                    label: Text(
+                                      'Open ${recAction['route']} in ERP Shell',
+                                    ),
                                     style: FilledButton.styleFrom(
                                       backgroundColor: Colors.teal.shade800,
                                       visualDensity: VisualDensity.compact,
@@ -11099,7 +14230,10 @@ class _OperationsIntelligenceScreenState
                         // Audit Review History Timeline
                         const Text(
                           'Traceable Review & Audit Trail',
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         FutureBuilder<List<Map<String, dynamic>>>(
@@ -11108,62 +14242,95 @@ class _OperationsIntelligenceScreenState
                             findingId: findingId,
                           ),
                           builder: (context, snapshot) {
-                            if (snapshot.connectionState == ConnectionState.waiting) {
-                              return const Center(child: Padding(padding: EdgeInsets.all(12), child: CircularProgressIndicator()));
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(12),
+                                  child: CircularProgressIndicator(),
+                                ),
+                              );
                             }
                             final reviews = snapshot.data ?? const [];
                             if (reviews.isEmpty) {
                               return Text(
                                 'No review actions recorded yet for this finding.',
-                                style: TextStyle(fontSize: 12.5, color: Colors.grey.shade600, fontStyle: FontStyle.italic),
+                                style: TextStyle(
+                                  fontSize: 12.5,
+                                  color: Colors.grey.shade600,
+                                  fontStyle: FontStyle.italic,
+                                ),
                               );
                             }
                             return ListView.separated(
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: reviews.length,
-                              separatorBuilder: (_, _) => const Divider(height: 12),
+                              separatorBuilder: (_, _) =>
+                                  const Divider(height: 12),
                               itemBuilder: (context, i) {
                                 final rev = reviews[i];
-                                final dt = DateTime.tryParse(rev['created_at']?.toString() ?? '');
+                                final dt = DateTime.tryParse(
+                                  rev['created_at']?.toString() ?? '',
+                                );
                                 final dateStr = dt != null
                                     ? '${dt.year}-${dt.month.toString().padLeft(2, '0')}-${dt.day.toString().padLeft(2, '0')} ${dt.hour.toString().padLeft(2, '0')}:${dt.minute.toString().padLeft(2, '0')}'
                                     : rev['created_at']?.toString() ?? '';
                                 return Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    const Icon(Icons.history, size: 16, color: Colors.teal),
+                                    const Icon(
+                                      Icons.history,
+                                      size: 16,
+                                      color: Colors.teal,
+                                    ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Text(
                                                 '${rev['from_status'] ?? 'new'} → ${rev['to_status'] ?? ''}',
-                                                style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold),
+                                                style: const TextStyle(
+                                                  fontSize: 12.5,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
                                               ),
                                               const SizedBox(width: 8),
                                               Expanded(
                                                 child: Text(
                                                   'by ${rev['reviewer_name'] ?? 'Authorized User'}',
-                                                  style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
-                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 11.5,
+                                                    color: Colors.grey.shade600,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
                                               Text(
                                                 dateStr,
-                                                style: TextStyle(fontSize: 11, color: Colors.grey.shade500),
+                                                style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Colors.grey.shade500,
+                                                ),
                                               ),
                                             ],
                                           ),
-                                          if (rev['review_notes'] != null && rev['review_notes'].toString().isNotEmpty) ...[
+                                          if (rev['review_notes'] != null &&
+                                              rev['review_notes']
+                                                  .toString()
+                                                  .isNotEmpty) ...[
                                             const SizedBox(height: 3),
                                             Text(
                                               rev['review_notes'].toString(),
-                                              style: const TextStyle(fontSize: 12),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
                                             ),
                                           ],
                                         ],
@@ -11191,7 +14358,11 @@ class _OperationsIntelligenceScreenState
                     children: [
                       Text(
                         'Change Finding Status:',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.grey.shade700),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Colors.grey.shade700,
+                        ),
                       ),
                       const SizedBox(width: 4),
 
@@ -11201,15 +14372,23 @@ class _OperationsIntelligenceScreenState
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'dismissed');
                           },
-                          child: const Text('Dismiss', style: TextStyle(fontSize: 11.5)),
+                          child: const Text(
+                            'Dismiss',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                         FilledButton(
                           onPressed: () {
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'under_review');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.purple.shade700),
-                          child: const Text('Start Review', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.purple.shade700,
+                          ),
+                          child: const Text(
+                            'Start Review',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                       ] else if (status == 'under_review') ...[
                         OutlinedButton(
@@ -11217,16 +14396,26 @@ class _OperationsIntelligenceScreenState
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'rejected');
                           },
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
-                          child: const Text('Reject', style: TextStyle(fontSize: 11.5)),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.red.shade700,
+                          ),
+                          child: const Text(
+                            'Reject',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                         FilledButton(
                           onPressed: () {
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'accepted');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.indigo.shade700),
-                          child: const Text('Accept', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.indigo.shade700,
+                          ),
+                          child: const Text(
+                            'Accept',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                       ] else if (status == 'accepted') ...[
                         OutlinedButton(
@@ -11234,16 +14423,26 @@ class _OperationsIntelligenceScreenState
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'rejected');
                           },
-                          style: OutlinedButton.styleFrom(foregroundColor: Colors.red.shade700),
-                          child: const Text('Reject', style: TextStyle(fontSize: 11.5)),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: Colors.red.shade700,
+                          ),
+                          child: const Text(
+                            'Reject',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                         FilledButton(
                           onPressed: () {
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'approved');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.cyan.shade800),
-                          child: const Text('Approve', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.cyan.shade800,
+                          ),
+                          child: const Text(
+                            'Approve',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                       ] else if (status == 'approved') ...[
                         FilledButton(
@@ -11251,8 +14450,13 @@ class _OperationsIntelligenceScreenState
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'completed');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.teal.shade700),
-                          child: const Text('Mark Completed', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.teal.shade700,
+                          ),
+                          child: const Text(
+                            'Mark Completed',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                       ] else if (status == 'completed') ...[
                         FilledButton(
@@ -11260,17 +14464,29 @@ class _OperationsIntelligenceScreenState
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'resolved');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.green.shade700),
-                          child: const Text('Verify & Resolve', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.green.shade700,
+                          ),
+                          child: const Text(
+                            'Verify & Resolve',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
-                      ] else if (status == 'resolved' || status == 'dismissed' || status == 'rejected') ...[
+                      ] else if (status == 'resolved' ||
+                          status == 'dismissed' ||
+                          status == 'rejected') ...[
                         FilledButton(
                           onPressed: () {
                             Navigator.of(ctx).pop();
                             _openTransitionDialog(f, 'new');
                           },
-                          style: FilledButton.styleFrom(backgroundColor: Colors.blue.shade700),
-                          child: const Text('Reopen Finding', style: TextStyle(fontSize: 11.5)),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: Colors.blue.shade700,
+                          ),
+                          child: const Text(
+                            'Reopen Finding',
+                            style: TextStyle(fontSize: 11.5),
+                          ),
                         ),
                       ],
 
@@ -11294,10 +14510,12 @@ class _OperationsIntelligenceScreenState
   // ============================================================================
 
   Widget _predictiveIntelligenceTab() {
-    if (_predictiveIntelligenceState.loading && _predictiveIntelligenceState.data.isEmpty) {
+    if (_predictiveIntelligenceState.loading &&
+        _predictiveIntelligenceState.data.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_predictiveIntelligenceState.hasError && _predictiveIntelligenceState.data.isEmpty) {
+    if (_predictiveIntelligenceState.hasError &&
+        _predictiveIntelligenceState.data.isEmpty) {
       return _sectionError(
         'Predictive Intelligence',
         _predictiveIntelligenceState.error,
@@ -11306,14 +14524,30 @@ class _OperationsIntelligenceScreenState
     }
 
     final data = _predictiveIntelligenceState.data;
-    final summary = Map<String, dynamic>.from(data['summary'] as Map? ?? const {});
-    final salesForecast = Map<String, dynamic>.from(data['sales_demand_forecast'] as Map? ?? const {});
-    final invForecast = Map<String, dynamic>.from(data['inventory_depletion_forecast'] as Map? ?? const {});
-    final cashForecast = Map<String, dynamic>.from(data['cash_flow_forecast'] as Map? ?? const {});
-    final recPayForecast = Map<String, dynamic>.from(data['receivables_payables_forecast'] as Map? ?? const {});
-    final churnRisk = Map<String, dynamic>.from(data['customer_churn_risk'] as Map? ?? const {});
-    final supplierRisk = Map<String, dynamic>.from(data['supplier_delivery_risk'] as Map? ?? const {});
-    final accuracy = Map<String, dynamic>.from(data['backtesting_accuracy'] as Map? ?? const {});
+    final summary = Map<String, dynamic>.from(
+      data['summary'] as Map? ?? const {},
+    );
+    final salesForecast = Map<String, dynamic>.from(
+      data['sales_demand_forecast'] as Map? ?? const {},
+    );
+    final invForecast = Map<String, dynamic>.from(
+      data['inventory_depletion_forecast'] as Map? ?? const {},
+    );
+    final cashForecast = Map<String, dynamic>.from(
+      data['cash_flow_forecast'] as Map? ?? const {},
+    );
+    final recPayForecast = Map<String, dynamic>.from(
+      data['receivables_payables_forecast'] as Map? ?? const {},
+    );
+    final churnRisk = Map<String, dynamic>.from(
+      data['customer_churn_risk'] as Map? ?? const {},
+    );
+    final supplierRisk = Map<String, dynamic>.from(
+      data['supplier_delivery_risk'] as Map? ?? const {},
+    );
+    final accuracy = Map<String, dynamic>.from(
+      data['backtesting_accuracy'] as Map? ?? const {},
+    );
     final rawRisks = (data['risks'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -11353,21 +14587,53 @@ class _OperationsIntelligenceScreenState
             const SizedBox(width: 12),
             // Horizon selector
             Container(
+              width: 148,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
               decoration: BoxDecoration(
                 border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
                 borderRadius: BorderRadius.circular(6),
               ),
               child: DropdownButton<int>(
+                isExpanded: true,
                 value: _forecastHorizonDays,
                 underline: const SizedBox(),
                 isDense: true,
                 items: const [
-                  DropdownMenuItem(value: 7, child: Text('7-Day Forecast', style: TextStyle(fontSize: 12))),
-                  DropdownMenuItem(value: 14, child: Text('14-Day Forecast', style: TextStyle(fontSize: 12))),
-                  DropdownMenuItem(value: 30, child: Text('30-Day Forecast', style: TextStyle(fontSize: 12))),
-                  DropdownMenuItem(value: 60, child: Text('60-Day Forecast', style: TextStyle(fontSize: 12))),
-                  DropdownMenuItem(value: 90, child: Text('90-Day Forecast', style: TextStyle(fontSize: 12))),
+                  DropdownMenuItem(
+                    value: 7,
+                    child: Text(
+                      '7-Day Forecast',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 14,
+                    child: Text(
+                      '14-Day Forecast',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 30,
+                    child: Text(
+                      '30-Day Forecast',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 60,
+                    child: Text(
+                      '60-Day Forecast',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 90,
+                    child: Text(
+                      '90-Day Forecast',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -11379,15 +14645,22 @@ class _OperationsIntelligenceScreenState
             ),
             const SizedBox(width: 10),
             FilledButton.icon(
-              onPressed: _isPredictiveScanning ? null : _runPredictiveDiagnosticScan,
+              onPressed: _isPredictiveScanning
+                  ? null
+                  : _runPredictiveDiagnosticScan,
               icon: _isPredictiveScanning
                   ? const SizedBox(
                       width: 14,
                       height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
                     )
                   : const Icon(Icons.radar, size: 16),
-              label: Text(_isPredictiveScanning ? 'Scanning...' : 'Run Predictive Scan'),
+              label: Text(
+                _isPredictiveScanning ? 'Scanning...' : 'Run Predictive Scan',
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.indigo.shade800,
                 foregroundColor: Colors.white,
@@ -11406,26 +14679,61 @@ class _OperationsIntelligenceScreenState
           spacing: 8,
           runSpacing: 6,
           children: [
-            _predictiveChoiceChip('overview', 'Overview', Icons.dashboard_outlined),
-            _predictiveChoiceChip('sales', 'Sales & Demand', Icons.trending_up_outlined),
-            _predictiveChoiceChip('inventory', 'Inventory Depletion', Icons.inventory_2_outlined),
-            _predictiveChoiceChip('cash_flow', 'Cash Flow & Working Capital', Icons.account_balance_wallet_outlined),
-            _predictiveChoiceChip('risks', 'Customer & Supplier Risk', Icons.warning_amber_outlined),
-            _predictiveChoiceChip('simulations', 'What-If Simulations', Icons.science_outlined),
-            _predictiveChoiceChip('accuracy', 'Backtesting & Accuracy', Icons.fact_check_outlined),
+            _predictiveChoiceChip(
+              'overview',
+              'Overview',
+              Icons.dashboard_outlined,
+            ),
+            _predictiveChoiceChip(
+              'sales',
+              'Sales & Demand',
+              Icons.trending_up_outlined,
+            ),
+            _predictiveChoiceChip(
+              'inventory',
+              'Inventory Depletion',
+              Icons.inventory_2_outlined,
+            ),
+            _predictiveChoiceChip(
+              'cash_flow',
+              'Cash Flow & Working Capital',
+              Icons.account_balance_wallet_outlined,
+            ),
+            _predictiveChoiceChip(
+              'risks',
+              'Customer & Supplier Risk',
+              Icons.warning_amber_outlined,
+            ),
+            _predictiveChoiceChip(
+              'simulations',
+              'What-If Simulations',
+              Icons.science_outlined,
+            ),
+            _predictiveChoiceChip(
+              'accuracy',
+              'Backtesting & Accuracy',
+              Icons.fact_check_outlined,
+            ),
           ],
         ),
         const SizedBox(height: 16),
 
         // Risks Section
-        if (_predictiveSubTab == 'overview' || _predictiveSubTab == 'risks') ...[
+        if (_predictiveSubTab == 'overview' ||
+            _predictiveSubTab == 'risks') ...[
           _predictiveRisksSection(rawRisks),
           const SizedBox(height: 20),
         ],
 
         // Content Panels
         if (_predictiveSubTab == 'overview') ...[
-          _predictiveOverviewContent(summary, salesForecast, invForecast, cashForecast, canViewCost),
+          _predictiveOverviewContent(
+            summary,
+            salesForecast,
+            invForecast,
+            cashForecast,
+            canViewCost,
+          ),
         ] else if (_predictiveSubTab == 'sales') ...[
           _predictiveSalesContent(salesForecast, canViewCost),
         ] else if (_predictiveSubTab == 'inventory') ...[
@@ -11448,10 +14756,22 @@ class _OperationsIntelligenceScreenState
     return ChoiceChip(
       selected: isSelected,
       showCheckmark: false,
-      avatar: Icon(icon, size: 15, color: isSelected ? Colors.white : Colors.grey.shade700),
-      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      avatar: Icon(
+        icon,
+        size: 15,
+        color: isSelected ? Colors.white : Colors.grey.shade700,
+      ),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
       selectedColor: Colors.indigo.shade700,
-      labelStyle: TextStyle(color: isSelected ? Colors.white : Colors.grey.shade800),
+      labelStyle: TextStyle(
+        color: isSelected ? Colors.white : Colors.grey.shade800,
+      ),
       onSelected: (val) {
         if (val) {
           setState(() => _predictiveSubTab = id);
@@ -11463,7 +14783,10 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _predictiveScoreCard(Map<String, dynamic> summary, Map<String, dynamic> accuracy) {
+  Widget _predictiveScoreCard(
+    Map<String, dynamic> summary,
+    Map<String, dynamic> accuracy,
+  ) {
     final score = _n(summary['predictive_health_score']).round();
     final acc = _n(accuracy['accuracy_score'] ?? 88.5).toStringAsFixed(1);
     final days = summary['forecast_horizon_days'] ?? _forecastHorizonDays;
@@ -11489,7 +14812,11 @@ class _OperationsIntelligenceScreenState
               child: Center(
                 child: Text(
                   '$score',
-                  style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -11502,18 +14829,28 @@ class _OperationsIntelligenceScreenState
                     children: [
                       Text(
                         'Predictive Health Score: $score / 100',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.indigo.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           '$days-Day Forward Model',
-                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.indigo.shade900),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.indigo.shade900,
+                          ),
                         ),
                       ),
                     ],
@@ -11546,7 +14883,10 @@ class _OperationsIntelligenceScreenState
             children: [
               Icon(Icons.check_circle_outline, color: Colors.green, size: 20),
               SizedBox(width: 12),
-              Text('No imminent predictive operational risks detected in forward horizon.', style: TextStyle(fontSize: 13)),
+              Text(
+                'No imminent predictive operational risks detected in forward horizon.',
+                style: TextStyle(fontSize: 13),
+              ),
             ],
           ),
         ),
@@ -11558,7 +14898,11 @@ class _OperationsIntelligenceScreenState
       children: [
         Row(
           children: [
-            const Icon(Icons.warning_amber_rounded, size: 18, color: Colors.amber),
+            const Icon(
+              Icons.warning_amber_rounded,
+              size: 18,
+              color: Colors.amber,
+            ),
             const SizedBox(width: 6),
             Text(
               'Predictive Operational Risks (${risks.length})',
@@ -11571,7 +14915,10 @@ class _OperationsIntelligenceScreenState
                 _tabs.animateTo(12);
               },
               icon: const Icon(Icons.arrow_forward, size: 14),
-              label: const Text('Manage in Action Centre', style: TextStyle(fontSize: 12)),
+              label: const Text(
+                'Manage in Action Centre',
+                style: TextStyle(fontSize: 12),
+              ),
             ),
           ],
         ),
@@ -11594,14 +14941,21 @@ class _OperationsIntelligenceScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: badgeColor.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       severity.toUpperCase(),
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: badgeColor.shade800),
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.bold,
+                        color: badgeColor.shade800,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -11611,12 +14965,18 @@ class _OperationsIntelligenceScreenState
                       children: [
                         Text(
                           r['title']?.toString() ?? 'Predictive Finding',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           r['description']?.toString() ?? '',
-                          style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade700,
+                          ),
                         ),
                       ],
                     ),
@@ -11646,7 +15006,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Projected Total Revenue',
-                canViewCost ? _money(summary['projected_revenue']) : 'Confidential',
+                canViewCost
+                    ? _money(summary['projected_revenue'])
+                    : 'Confidential',
                 Icons.trending_up,
                 Colors.green,
                 'Slope: ₹${_n(salesForecast['trend_slope_per_day']).toStringAsFixed(1)}/day',
@@ -11656,7 +15018,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Projected Net Cash Flow',
-                canViewCost ? _money(summary['projected_net_cash']) : 'Confidential',
+                canViewCost
+                    ? _money(summary['projected_net_cash'])
+                    : 'Confidential',
                 Icons.account_balance_wallet,
                 Colors.blue,
                 'Closing: ${canViewCost ? _money(summary['projected_closing_cash']) : 'Confidential'}',
@@ -11713,131 +15077,367 @@ class _OperationsIntelligenceScreenState
                   ],
                   rows: [
                     ThqResponsiveRow(
-                      cardTitle: const Text('Sales & Demand', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Sales & Demand',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Gross Revenue Demand'),
-                        ('Projected Value', canViewCost ? _money(salesForecast['projected_total_revenue']) : 'Confidential'),
+                        (
+                          'Projected Value',
+                          canViewCost
+                              ? _money(salesForecast['projected_total_revenue'])
+                              : 'Confidential',
+                        ),
                         ('Model', 'OLS Linear Regression & WMA'),
                         ('Confidence', '80% Prediction Band'),
                       ],
                       cells: [
-                        const Text('Sales & Demand', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Gross Revenue Demand', style: TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(salesForecast['projected_total_revenue']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                        const Text('OLS Linear Regression & WMA', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('80% Prediction Band', style: TextStyle(fontSize: 11, color: Colors.green)),
+                        const Text(
+                          'Sales & Demand',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Gross Revenue Demand',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(salesForecast['projected_total_revenue'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'OLS Linear Regression & WMA',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          '80% Prediction Band',
+                          style: TextStyle(fontSize: 11, color: Colors.green),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Inventory Depletion', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Inventory Depletion',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Days of Cover & Stockout Date'),
-                        ('Projected Value', '${summary['stockouts_imminent_count'] ?? 0} Critical Items'),
+                        (
+                          'Projected Value',
+                          '${summary['stockouts_imminent_count'] ?? 0} Critical Items',
+                        ),
                         ('Model', '30d Daily Burn-Rate Velocity'),
                         ('Confidence', 'High (Physical Ledger)'),
                       ],
                       cells: [
-                        const Text('Inventory Depletion', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Days of Cover & Stockout Date', style: TextStyle(fontSize: 12)),
-                        Text('${summary['stockouts_imminent_count'] ?? 0} Critical Items', style: const TextStyle(fontSize: 12)),
-                        const Text('30d Daily Burn-Rate Velocity', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('High (Physical Ledger)', style: TextStyle(fontSize: 11, color: Colors.green)),
+                        const Text(
+                          'Inventory Depletion',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Days of Cover & Stockout Date',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          '${summary['stockouts_imminent_count'] ?? 0} Critical Items',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          '30d Daily Burn-Rate Velocity',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'High (Physical Ledger)',
+                          style: TextStyle(fontSize: 11, color: Colors.green),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Cash Flow Forecast', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Cash Flow Forecast',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Net Liquidity Position'),
-                        ('Projected Value', canViewCost ? _money(cashForecast['projected_net_cash']) : 'Confidential'),
+                        (
+                          'Projected Value',
+                          canViewCost
+                              ? _money(cashForecast['projected_net_cash'])
+                              : 'Confidential',
+                        ),
                         ('Model', 'Inflow/Outflow Probability Matrix'),
                         ('Confidence', 'Moderate (85% Inflow Ratio)'),
                       ],
                       cells: [
-                        const Text('Cash Flow Forecast', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Net Liquidity Position', style: TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(cashForecast['projected_net_cash']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                        const Text('Inflow/Outflow Probability Matrix', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('Moderate (85% Inflow Ratio)', style: TextStyle(fontSize: 11, color: Colors.blue)),
+                        const Text(
+                          'Cash Flow Forecast',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Net Liquidity Position',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(cashForecast['projected_net_cash'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'Inflow/Outflow Probability Matrix',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'Moderate (85% Inflow Ratio)',
+                          style: TextStyle(fontSize: 11, color: Colors.blue),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Receivables & Collections', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Receivables & Collections',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Projected Inflows & DSO'),
-                        ('Projected Value', canViewCost ? _money(cashForecast['projected_inflows']) : 'Confidential'),
+                        (
+                          'Projected Value',
+                          canViewCost
+                              ? _money(cashForecast['projected_inflows'])
+                              : 'Confidential',
+                        ),
                         ('Model', 'Customer Credit Aging Schedule'),
                         ('Confidence', 'High (Authoritative GL)'),
                       ],
                       cells: [
-                        const Text('Receivables & Collections', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Projected Inflows & DSO', style: TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(cashForecast['projected_inflows']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                        const Text('Customer Credit Aging Schedule', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('High (Authoritative GL)', style: TextStyle(fontSize: 11, color: Colors.green)),
+                        const Text(
+                          'Receivables & Collections',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Projected Inflows & DSO',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(cashForecast['projected_inflows'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'Customer Credit Aging Schedule',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'High (Authoritative GL)',
+                          style: TextStyle(fontSize: 11, color: Colors.green),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Payables Obligations', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Payables Obligations',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Upcoming Supplier Outflows'),
-                        ('Projected Value', canViewCost ? _money(cashForecast['total_payables']) : 'Confidential'),
+                        (
+                          'Projected Value',
+                          canViewCost
+                              ? _money(cashForecast['total_payables'])
+                              : 'Confidential',
+                        ),
                         ('Model', 'Purchase Invoice Due Dates'),
                         ('Confidence', 'Authoritative (Due Ledger)'),
                       ],
                       cells: [
-                        const Text('Payables Obligations', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Upcoming Supplier Outflows', style: TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(cashForecast['total_payables']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                        const Text('Purchase Invoice Due Dates', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('Authoritative (Due Ledger)', style: TextStyle(fontSize: 11, color: Colors.green)),
+                        const Text(
+                          'Payables Obligations',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Upcoming Supplier Outflows',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(cashForecast['total_payables'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'Purchase Invoice Due Dates',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'Authoritative (Due Ledger)',
+                          style: TextStyle(fontSize: 11, color: Colors.green),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Operating Expenses', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Operating Expenses',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Run-Rate Expenses Outflow'),
-                        ('Projected Value', canViewCost ? _money(cashForecast['projected_expenses']) : 'Confidential'),
+                        (
+                          'Projected Value',
+                          canViewCost
+                              ? _money(cashForecast['projected_expenses'])
+                              : 'Confidential',
+                        ),
                         ('Model', '60-Day Expense Average Run-Rate'),
                         ('Confidence', 'Moderate'),
                       ],
                       cells: [
-                        const Text('Operating Expenses', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Run-Rate Expenses Outflow', style: TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(cashForecast['projected_expenses']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                        const Text('60-Day Expense Average Run-Rate', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('Moderate', style: TextStyle(fontSize: 11, color: Colors.blue)),
+                        const Text(
+                          'Operating Expenses',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Run-Rate Expenses Outflow',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(cashForecast['projected_expenses'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          '60-Day Expense Average Run-Rate',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'Moderate',
+                          style: TextStyle(fontSize: 11, color: Colors.blue),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Customer Inactivity', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Customer Inactivity',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Churn Probability Rate'),
-                        ('Projected Value', '${summary['churn_risk_customers_count'] ?? 0} Inactive Accounts'),
+                        (
+                          'Projected Value',
+                          '${summary['churn_risk_customers_count'] ?? 0} Inactive Accounts',
+                        ),
                         ('Model', 'Recency vs Order Frequency Model'),
                         ('Confidence', 'High (>45d Threshold)'),
                       ],
                       cells: [
-                        const Text('Customer Inactivity', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Churn Probability Rate', style: TextStyle(fontSize: 12)),
-                        Text('${summary['churn_risk_customers_count'] ?? 0} Inactive Accounts', style: const TextStyle(fontSize: 12)),
-                        const Text('Recency vs Order Frequency Model', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('High (>45d Threshold)', style: TextStyle(fontSize: 11, color: Colors.green)),
+                        const Text(
+                          'Customer Inactivity',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Churn Probability Rate',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          '${summary['churn_risk_customers_count'] ?? 0} Inactive Accounts',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'Recency vs Order Frequency Model',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'High (>45d Threshold)',
+                          style: TextStyle(fontSize: 11, color: Colors.green),
+                        ),
                       ],
                     ),
                     ThqResponsiveRow(
-                      cardTitle: const Text('Supplier Delivery', style: TextStyle(fontWeight: FontWeight.bold)),
+                      cardTitle: const Text(
+                        'Supplier Delivery',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                       cardFields: [
                         ('Primary Metric', 'Lead-Time Delay Risk'),
-                        ('Projected Value', '${summary['at_risk_suppliers_count'] ?? 0} Delayed Vendors'),
+                        (
+                          'Projected Value',
+                          '${summary['at_risk_suppliers_count'] ?? 0} Delayed Vendors',
+                        ),
                         ('Model', 'PO Lead Variance & Fulfillment Rate'),
                         ('Confidence', 'Moderate'),
                       ],
                       cells: [
-                        const Text('Supplier Delivery', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        const Text('Lead-Time Delay Risk', style: TextStyle(fontSize: 12)),
-                        Text('${summary['at_risk_suppliers_count'] ?? 0} Delayed Vendors', style: const TextStyle(fontSize: 12)),
-                        const Text('PO Lead Variance & Fulfillment Rate', style: TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        const Text('Moderate', style: TextStyle(fontSize: 11, color: Colors.blue)),
+                        const Text(
+                          'Supplier Delivery',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Lead-Time Delay Risk',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          '${summary['at_risk_suppliers_count'] ?? 0} Delayed Vendors',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text(
+                          'PO Lead Variance & Fulfillment Rate',
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontFamily: 'monospace',
+                          ),
+                        ),
+                        const Text(
+                          'Moderate',
+                          style: TextStyle(fontSize: 11, color: Colors.blue),
+                        ),
                       ],
                     ),
                   ],
@@ -11850,11 +15450,15 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _predictiveSalesContent(Map<String, dynamic> salesForecast, bool canViewCost) {
-    final dailyProjections = (salesForecast['daily_projections'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+  Widget _predictiveSalesContent(
+    Map<String, dynamic> salesForecast,
+    bool canViewCost,
+  ) {
+    final dailyProjections =
+        (salesForecast['daily_projections'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -11887,7 +15491,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Historical Baseline Sales',
-                canViewCost ? _money(salesForecast['historical_sales_total']) : 'Confidential',
+                canViewCost
+                    ? _money(salesForecast['historical_sales_total'])
+                    : 'Confidential',
                 Icons.history,
                 Colors.grey,
                 '60-day historical basis',
@@ -11897,7 +15503,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Forward Revenue Demand',
-                canViewCost ? _money(salesForecast['projected_total_revenue']) : 'Confidential',
+                canViewCost
+                    ? _money(salesForecast['projected_total_revenue'])
+                    : 'Confidential',
                 Icons.trending_up,
                 Colors.green,
                 '$_forecastHorizonDays-day forward total',
@@ -11928,35 +15536,118 @@ class _OperationsIntelligenceScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Daily Projection & Prediction Interval Table', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Daily Projection & Prediction Interval Table',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 10),
                 if (dailyProjections.isEmpty)
-                  const Text('No daily projections available.', style: TextStyle(fontSize: 12))
+                  const Text(
+                    'No daily projections available.',
+                    style: TextStyle(fontSize: 12),
+                  )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Date', flex: 2),
-                      ThqResponsiveColumn(title: 'Day #', flex: 1, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Trend Value', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: '80% Low Bound', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: '80% High Bound', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Day #',
+                        flex: 1,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Trend Value',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: '80% Low Bound',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: '80% High Bound',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                     ],
-                    rows: dailyProjections.map((p) => ThqResponsiveRow(
-                      cardTitle: Text(p['date']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      cardFields: [
-                        ('Day #', '${p['day_index'] ?? 0}'),
-                        ('Trend Value', canViewCost ? _money(p['trend_value']) : 'Confidential'),
-                        ('80% Low', canViewCost ? _money(p['low_bound_80']) : 'Confidential'),
-                        ('80% High', canViewCost ? _money(p['high_bound_80']) : 'Confidential'),
-                      ],
-                      cells: [
-                        Text(p['date']?.toString() ?? '-', style: const TextStyle(fontSize: 12, fontFamily: 'monospace')),
-                        Text('${p['day_index'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(p['trend_value']) : 'Confidential', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        Text(canViewCost ? _money(p['low_bound_80']) : 'Confidential', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                        Text(canViewCost ? _money(p['high_bound_80']) : 'Confidential', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-                      ],
-                    )).toList(),
+                    rows: dailyProjections
+                        .map(
+                          (p) => ThqResponsiveRow(
+                            cardTitle: Text(
+                              p['date']?.toString() ?? '-',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            cardFields: [
+                              ('Day #', '${p['day_index'] ?? 0}'),
+                              (
+                                'Trend Value',
+                                canViewCost
+                                    ? _money(p['trend_value'])
+                                    : 'Confidential',
+                              ),
+                              (
+                                '80% Low',
+                                canViewCost
+                                    ? _money(p['low_bound_80'])
+                                    : 'Confidential',
+                              ),
+                              (
+                                '80% High',
+                                canViewCost
+                                    ? _money(p['high_bound_80'])
+                                    : 'Confidential',
+                              ),
+                            ],
+                            cells: [
+                              Text(
+                                p['date']?.toString() ?? '-',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              Text(
+                                '${p['day_index'] ?? 0}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              Text(
+                                canViewCost
+                                    ? _money(p['trend_value'])
+                                    : 'Confidential',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                canViewCost
+                                    ? _money(p['low_bound_80'])
+                                    : 'Confidential',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                              Text(
+                                canViewCost
+                                    ? _money(p['high_bound_80'])
+                                    : 'Confidential',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                        .toList(),
                   ),
               ],
             ),
@@ -11966,11 +15657,15 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _predictiveInventoryContent(Map<String, dynamic> invForecast, bool canViewCost) {
-    final imminentStockouts = (invForecast['imminent_stockouts'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+  Widget _predictiveInventoryContent(
+    Map<String, dynamic> invForecast,
+    bool canViewCost,
+  ) {
+    final imminentStockouts =
+        (invForecast['imminent_stockouts'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
     final excessStock = (invForecast['excess_stock_items'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
@@ -12016,29 +15711,60 @@ class _OperationsIntelligenceScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Imminent Depletion & Stockout Risk Table', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Imminent Depletion & Stockout Risk Table',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 10),
                 if (imminentStockouts.isEmpty)
-                  const Text('No imminent stockouts within selected forward horizon.', style: TextStyle(fontSize: 12))
+                  const Text(
+                    'No imminent stockouts within selected forward horizon.',
+                    style: TextStyle(fontSize: 12),
+                  )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Product Name', flex: 3),
                       ThqResponsiveColumn(title: 'SKU', flex: 2),
-                      ThqResponsiveColumn(title: 'Stock', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Burn Rate/Day', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Days Cover', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Stock',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Burn Rate/Day',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Days Cover',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                       ThqResponsiveColumn(title: 'Predicted Stockout', flex: 2),
-                      ThqResponsiveColumn(title: 'Reorder Qty', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Reorder Qty',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                       ThqResponsiveColumn(title: 'Risk', flex: 2),
                     ],
                     rows: imminentStockouts.map((r) {
                       final urgency = r['risk_urgency']?.toString() ?? 'medium';
                       final isCritical = urgency == 'critical';
                       final badge = Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
-                          color: isCritical ? Colors.red.withValues(alpha: 0.15) : Colors.orange.withValues(alpha: 0.15),
+                          color: isCritical
+                              ? Colors.red.withValues(alpha: 0.15)
+                              : Colors.orange.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
@@ -12046,30 +15772,84 @@ class _OperationsIntelligenceScreenState
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: isCritical ? Colors.red.shade900 : Colors.orange.shade900,
+                            color: isCritical
+                                ? Colors.red.shade900
+                                : Colors.orange.shade900,
                           ),
                         ),
                       );
 
                       return ThqResponsiveRow(
-                        cardTitle: Text(r['product_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        cardTitle: Text(
+                          r['product_name']?.toString() ?? 'Unknown',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         cardBadge: badge,
                         cardFields: [
                           ('SKU', r['sku']?.toString() ?? '-'),
                           ('Stock', '${r['current_stock'] ?? 0}'),
-                          ('Burn Rate', '${_n(r['daily_burn_rate']).toStringAsFixed(1)}/d'),
-                          ('Days Cover', '${_n(r['days_of_stock_cover']).toStringAsFixed(1)} d'),
-                          ('Predicted Date', r['predicted_stockout_date']?.toString() ?? '-'),
-                          ('Reorder Qty', '${r['recommended_reorder_qty'] ?? 0}'),
+                          (
+                            'Burn Rate',
+                            '${_n(r['daily_burn_rate']).toStringAsFixed(1)}/d',
+                          ),
+                          (
+                            'Days Cover',
+                            '${_n(r['days_of_stock_cover']).toStringAsFixed(1)} d',
+                          ),
+                          (
+                            'Predicted Date',
+                            r['predicted_stockout_date']?.toString() ?? '-',
+                          ),
+                          (
+                            'Reorder Qty',
+                            '${r['recommended_reorder_qty'] ?? 0}',
+                          ),
                         ],
                         cells: [
-                          Text(r['product_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text(r['sku']?.toString() ?? '-', style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                          Text('${r['current_stock'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                          Text('${_n(r['daily_burn_rate']).toStringAsFixed(1)}/d', style: const TextStyle(fontSize: 12)),
-                          Text('${_n(r['days_of_stock_cover']).toStringAsFixed(1)} d', style: TextStyle(color: isCritical ? Colors.red : Colors.orange, fontWeight: FontWeight.bold, fontSize: 12)),
-                          Text(r['predicted_stockout_date']?.toString() ?? '-', style: const TextStyle(fontSize: 11, color: Colors.grey)),
-                          Text('${r['recommended_reorder_qty'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
+                          Text(
+                            r['product_name']?.toString() ?? 'Unknown',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            r['sku']?.toString() ?? '-',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          Text(
+                            '${r['current_stock'] ?? 0}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          Text(
+                            '${_n(r['daily_burn_rate']).toStringAsFixed(1)}/d',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          Text(
+                            '${_n(r['days_of_stock_cover']).toStringAsFixed(1)} d',
+                            style: TextStyle(
+                              color: isCritical ? Colors.red : Colors.orange,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            r['predicted_stockout_date']?.toString() ?? '-',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Colors.grey,
+                            ),
+                          ),
+                          Text(
+                            '${r['recommended_reorder_qty'] ?? 0}',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
                           badge,
                         ],
                       );
@@ -12093,35 +15873,102 @@ class _OperationsIntelligenceScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Excess Stock & Stagnant Capital (>45 Days Zero Sales)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Excess Stock & Stagnant Capital (>45 Days Zero Sales)',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 10),
                 if (excessStock.isEmpty)
-                  const Text('No dormant stock detected.', style: TextStyle(fontSize: 12))
+                  const Text(
+                    'No dormant stock detected.',
+                    style: TextStyle(fontSize: 12),
+                  )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Product Name', flex: 3),
                       ThqResponsiveColumn(title: 'SKU', flex: 2),
-                      ThqResponsiveColumn(title: 'Stock Quantity', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Tied Capital Value', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Stagnation Indicator', flex: 2),
+                      ThqResponsiveColumn(
+                        title: 'Stock Quantity',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Tied Capital Value',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Stagnation Indicator',
+                        flex: 2,
+                      ),
                     ],
-                    rows: excessStock.map((r) => ThqResponsiveRow(
-                      cardTitle: Text(r['product_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
-                      cardFields: [
-                        ('SKU', r['sku']?.toString() ?? '-'),
-                        ('Stock', '${r['current_stock'] ?? 0}'),
-                        ('Value', canViewCost ? _money(r['stock_value']) : 'Confidential'),
-                        ('Indicator', r['stagnation_reason']?.toString() ?? 'Stagnant'),
-                      ],
-                      cells: [
-                        Text(r['product_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        Text(r['sku']?.toString() ?? '-', style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                        Text('${r['current_stock'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                        Text(canViewCost ? _money(r['stock_value']) : 'Confidential', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                        Text(r['stagnation_reason']?.toString() ?? 'Stagnant', style: TextStyle(fontSize: 11, color: Colors.amber.shade900)),
-                      ],
-                    )).toList(),
+                    rows: excessStock
+                        .map(
+                          (r) => ThqResponsiveRow(
+                            cardTitle: Text(
+                              r['product_name']?.toString() ?? 'Unknown',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            cardFields: [
+                              ('SKU', r['sku']?.toString() ?? '-'),
+                              ('Stock', '${r['current_stock'] ?? 0}'),
+                              (
+                                'Value',
+                                canViewCost
+                                    ? _money(r['stock_value'])
+                                    : 'Confidential',
+                              ),
+                              (
+                                'Indicator',
+                                r['stagnation_reason']?.toString() ??
+                                    'Stagnant',
+                              ),
+                            ],
+                            cells: [
+                              Text(
+                                r['product_name']?.toString() ?? 'Unknown',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                r['sku']?.toString() ?? '-',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'monospace',
+                                ),
+                              ),
+                              Text(
+                                '${r['current_stock'] ?? 0}',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                              Text(
+                                canViewCost
+                                    ? _money(r['stock_value'])
+                                    : 'Confidential',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12,
+                                ),
+                              ),
+                              Text(
+                                r['stagnation_reason']?.toString() ??
+                                    'Stagnant',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: Colors.amber.shade900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                        .toList(),
                   ),
               ],
             ),
@@ -12144,7 +15991,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Projected Inflows',
-                canViewCost ? _money(cashForecast['projected_inflows']) : 'Confidential',
+                canViewCost
+                    ? _money(cashForecast['projected_inflows'])
+                    : 'Confidential',
                 Icons.arrow_downward,
                 Colors.green,
                 '80% Rec + 65% Sales Cash',
@@ -12154,7 +16003,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Projected Outflows',
-                canViewCost ? _money(cashForecast['projected_outflows']) : 'Confidential',
+                canViewCost
+                    ? _money(cashForecast['projected_outflows'])
+                    : 'Confidential',
                 Icons.arrow_upward,
                 Colors.red,
                 'Payables + Operating Exp',
@@ -12164,7 +16015,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Projected Net Cash',
-                canViewCost ? _money(cashForecast['projected_net_cash']) : 'Confidential',
+                canViewCost
+                    ? _money(cashForecast['projected_net_cash'])
+                    : 'Confidential',
                 Icons.swap_vert,
                 Colors.blue,
                 'Inflows - Outflows',
@@ -12174,7 +16027,9 @@ class _OperationsIntelligenceScreenState
             Expanded(
               child: _predictiveMetricCard(
                 'Closing Cash Position',
-                canViewCost ? _money(cashForecast['closing_cash_position']) : 'Confidential',
+                canViewCost
+                    ? _money(cashForecast['closing_cash_position'])
+                    : 'Confidential',
                 Icons.account_balance,
                 Colors.indigo,
                 'Forward liquidity posture',
@@ -12196,60 +16051,174 @@ class _OperationsIntelligenceScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Receivables & Payables Forward Horizon Breakdown', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Receivables & Payables Forward Horizon Breakdown',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 10),
                 ThqResponsiveTable(
-                    columns: const [
-                      ThqResponsiveColumn(title: 'Working Capital Stream', flex: 3),
-                      ThqResponsiveColumn(title: 'Current Balance', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Overdue / Delinquent', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Key Operational Risk', flex: 3),
-                    ],
-                    rows: [
-                      ThqResponsiveRow(
-                        cardTitle: const Text('Customer Receivables (A/R)', style: TextStyle(fontWeight: FontWeight.bold)),
-                        cardFields: [
-                          ('Balance', canViewCost ? _money(recPayForecast['total_receivables']) : 'Confidential'),
-                          ('Overdue', canViewCost ? _money(recPayForecast['overdue_receivables']) : 'Confidential'),
-                          ('Risk', '${recPayForecast['high_risk_customers_count'] ?? 0} High-Risk Accounts'),
-                        ],
-                        cells: [
-                          const Text('Customer Receivables (A/R)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text(canViewCost ? _money(recPayForecast['total_receivables']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                          Text(canViewCost ? _money(recPayForecast['overdue_receivables']) : 'Confidential', style: const TextStyle(color: Colors.red, fontSize: 12)),
-                          Text('${recPayForecast['high_risk_customers_count'] ?? 0} High-Risk Accounts', style: const TextStyle(fontSize: 12, color: Colors.orange)),
-                        ],
+                  columns: const [
+                    ThqResponsiveColumn(
+                      title: 'Working Capital Stream',
+                      flex: 3,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Current Balance',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(
+                      title: 'Overdue / Delinquent',
+                      flex: 2,
+                      isNumeric: true,
+                      alignment: Alignment.centerRight,
+                    ),
+                    ThqResponsiveColumn(title: 'Key Operational Risk', flex: 3),
+                  ],
+                  rows: [
+                    ThqResponsiveRow(
+                      cardTitle: const Text(
+                        'Customer Receivables (A/R)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      ThqResponsiveRow(
-                        cardTitle: const Text('Supplier Payables (A/P)', style: TextStyle(fontWeight: FontWeight.bold)),
-                        cardFields: [
-                          ('Balance', canViewCost ? _money(recPayForecast['total_payables']) : 'Confidential'),
-                          ('Overdue', canViewCost ? _money(recPayForecast['overdue_payables']) : 'Confidential'),
-                          ('Risk', 'Strict vendor credit term preservation'),
-                        ],
-                        cells: [
-                          const Text('Supplier Payables (A/P)', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text(canViewCost ? _money(recPayForecast['total_payables']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                          Text(canViewCost ? _money(recPayForecast['overdue_payables']) : 'Confidential', style: const TextStyle(color: Colors.red, fontSize: 12)),
-                          const Text('Strict vendor credit term preservation', style: TextStyle(fontSize: 12)),
-                        ],
+                      cardFields: [
+                        (
+                          'Balance',
+                          canViewCost
+                              ? _money(recPayForecast['total_receivables'])
+                              : 'Confidential',
+                        ),
+                        (
+                          'Overdue',
+                          canViewCost
+                              ? _money(recPayForecast['overdue_receivables'])
+                              : 'Confidential',
+                        ),
+                        (
+                          'Risk',
+                          '${recPayForecast['high_risk_customers_count'] ?? 0} High-Risk Accounts',
+                        ),
+                      ],
+                      cells: [
+                        const Text(
+                          'Customer Receivables (A/R)',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(recPayForecast['total_receivables'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(recPayForecast['overdue_receivables'])
+                              : 'Confidential',
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                          ),
+                        ),
+                        Text(
+                          '${recPayForecast['high_risk_customers_count'] ?? 0} High-Risk Accounts',
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.orange,
+                          ),
+                        ),
+                      ],
+                    ),
+                    ThqResponsiveRow(
+                      cardTitle: const Text(
+                        'Supplier Payables (A/P)',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                      ThqResponsiveRow(
-                        cardTitle: const Text('Operating Expenses Run-Rate', style: TextStyle(fontWeight: FontWeight.bold)),
-                        cardFields: [
-                          ('Balance', canViewCost ? _money(cashForecast['projected_expenses']) : 'Confidential'),
-                          ('Overdue', 'N/A'),
-                          ('Risk', 'Projected from 60-day recurring velocity'),
-                        ],
-                        cells: [
-                          const Text('Operating Expenses Run-Rate', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text(canViewCost ? _money(cashForecast['projected_expenses']) : 'Confidential', style: const TextStyle(fontSize: 12)),
-                          const Text('N/A', style: TextStyle(fontSize: 12)),
-                          const Text('Projected from 60-day recurring velocity', style: TextStyle(fontSize: 12)),
-                        ],
+                      cardFields: [
+                        (
+                          'Balance',
+                          canViewCost
+                              ? _money(recPayForecast['total_payables'])
+                              : 'Confidential',
+                        ),
+                        (
+                          'Overdue',
+                          canViewCost
+                              ? _money(recPayForecast['overdue_payables'])
+                              : 'Confidential',
+                        ),
+                        ('Risk', 'Strict vendor credit term preservation'),
+                      ],
+                      cells: [
+                        const Text(
+                          'Supplier Payables (A/P)',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(recPayForecast['total_payables'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(recPayForecast['overdue_payables'])
+                              : 'Confidential',
+                          style: const TextStyle(
+                            color: Colors.red,
+                            fontSize: 12,
+                          ),
+                        ),
+                        const Text(
+                          'Strict vendor credit term preservation',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                    ThqResponsiveRow(
+                      cardTitle: const Text(
+                        'Operating Expenses Run-Rate',
+                        style: TextStyle(fontWeight: FontWeight.bold),
                       ),
-                    ],
-                  ),
+                      cardFields: [
+                        (
+                          'Balance',
+                          canViewCost
+                              ? _money(cashForecast['projected_expenses'])
+                              : 'Confidential',
+                        ),
+                        ('Overdue', 'N/A'),
+                        ('Risk', 'Projected from 60-day recurring velocity'),
+                      ],
+                      cells: [
+                        const Text(
+                          'Operating Expenses Run-Rate',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 12,
+                          ),
+                        ),
+                        Text(
+                          canViewCost
+                              ? _money(cashForecast['projected_expenses'])
+                              : 'Confidential',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        const Text('N/A', style: TextStyle(fontSize: 12)),
+                        const Text(
+                          'Projected from 60-day recurring velocity',
+                          style: TextStyle(fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
@@ -12267,10 +16236,11 @@ class _OperationsIntelligenceScreenState
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final delaySuppliers = (supplierRisk['at_risk_suppliers'] as List? ?? const [])
-        .whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList();
+    final delaySuppliers =
+        (supplierRisk['at_risk_suppliers'] as List? ?? const [])
+            .whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -12289,57 +16259,131 @@ class _OperationsIntelligenceScreenState
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.person_off_outlined, size: 18, color: Colors.orange),
+                    Icon(
+                      Icons.person_off_outlined,
+                      size: 18,
+                      color: Colors.orange,
+                    ),
                     SizedBox(width: 8),
-                    Text('Customer Inactivity & Churn Probability', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Customer Inactivity & Churn Probability',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 if (churnCustomers.isEmpty)
-                  const Text('No accounts meeting churn inactivity threshold (>45 days).', style: TextStyle(fontSize: 12))
+                  const Text(
+                    'No accounts meeting churn inactivity threshold (>45 days).',
+                    style: TextStyle(fontSize: 12),
+                  )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Customer Name', flex: 3),
                       ThqResponsiveColumn(title: 'Contact', flex: 2),
-                      ThqResponsiveColumn(title: 'Days Inactive', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Historical Orders', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Lifetime Volume', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Days Inactive',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Historical Orders',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Lifetime Volume',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                       ThqResponsiveColumn(title: 'Churn Risk', flex: 2),
                     ],
                     rows: churnCustomers.map((c) {
                       final badge = Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.orange.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          c['churn_risk_level']?.toString().toUpperCase() ?? 'HIGH',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.orange.shade900),
+                          c['churn_risk_level']?.toString().toUpperCase() ??
+                              'HIGH',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.orange.shade900,
+                          ),
                         ),
                       );
 
                       return ThqResponsiveRow(
-                        cardTitle: Text(c['customer_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        cardTitle: Text(
+                          c['customer_name']?.toString() ?? 'Unknown',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         cardBadge: badge,
                         cardFields: [
                           ('Contact', c['phone']?.toString() ?? '-'),
-                          ('Days Inactive', '${c['days_since_last_order'] ?? 0} d'),
+                          (
+                            'Days Inactive',
+                            '${c['days_since_last_order'] ?? 0} d',
+                          ),
                           ('Orders', '${c['total_orders'] ?? 0}'),
-                          ('Lifetime', canViewCost ? _money(c['historical_spend']) : 'Confidential'),
+                          (
+                            'Lifetime',
+                            canViewCost
+                                ? _money(c['historical_spend'])
+                                : 'Confidential',
+                          ),
                         ],
                         cells: [
-                          Text(c['customer_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text(c['phone']?.toString() ?? '-', style: const TextStyle(fontSize: 11, fontFamily: 'monospace')),
-                          Text('${c['days_since_last_order'] ?? 0} d', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 12)),
-                          Text('${c['total_orders'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                          Text(canViewCost ? _money(c['historical_spend']) : 'Confidential', style: const TextStyle(fontSize: 12)),
+                          Text(
+                            c['customer_name']?.toString() ?? 'Unknown',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            c['phone']?.toString() ?? '-',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontFamily: 'monospace',
+                            ),
+                          ),
+                          Text(
+                            '${c['days_since_last_order'] ?? 0} d',
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            '${c['total_orders'] ?? 0}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          Text(
+                            canViewCost
+                                ? _money(c['historical_spend'])
+                                : 'Confidential',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                           badge,
                         ],
                       );
                     }).toList(),
-                  )
+                  ),
               ],
             ),
           ),
@@ -12360,43 +16404,111 @@ class _OperationsIntelligenceScreenState
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.local_shipping_outlined, size: 18, color: Colors.red),
+                    Icon(
+                      Icons.local_shipping_outlined,
+                      size: 18,
+                      color: Colors.red,
+                    ),
                     SizedBox(width: 8),
-                    Text('Supplier Delivery & Delay Risk Table', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                    Text(
+                      'Supplier Delivery & Delay Risk Table',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
                 if (delaySuppliers.isEmpty)
-                  const Text('No suppliers exceeding 30% delivery delay threshold.', style: TextStyle(fontSize: 12))
+                  const Text(
+                    'No suppliers exceeding 30% delivery delay threshold.',
+                    style: TextStyle(fontSize: 12),
+                  )
                 else
                   ThqResponsiveTable(
                     columns: const [
                       ThqResponsiveColumn(title: 'Supplier Name', flex: 3),
-                      ThqResponsiveColumn(title: 'Total POs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Delayed POs', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'Delay Rate %', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                      ThqResponsiveColumn(title: 'PO Volume', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                      ThqResponsiveColumn(
+                        title: 'Total POs',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Delayed POs',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'Delay Rate %',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
+                      ThqResponsiveColumn(
+                        title: 'PO Volume',
+                        flex: 2,
+                        isNumeric: true,
+                        alignment: Alignment.centerRight,
+                      ),
                     ],
                     rows: delaySuppliers.map((s) {
                       final rate = _n(s['delay_rate_pct']);
                       return ThqResponsiveRow(
-                        cardTitle: Text(s['supplier_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.bold)),
+                        cardTitle: Text(
+                          s['supplier_name']?.toString() ?? 'Unknown',
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
                         cardFields: [
                           ('Total POs', '${s['total_pos'] ?? 0}'),
                           ('Delayed', '${s['delayed_pos'] ?? 0}'),
                           ('Delay Rate', '$rate%'),
-                          ('PO Volume', canViewCost ? _money(s['po_volume']) : 'Confidential'),
+                          (
+                            'PO Volume',
+                            canViewCost
+                                ? _money(s['po_volume'])
+                                : 'Confidential',
+                          ),
                         ],
                         cells: [
-                          Text(s['supplier_name']?.toString() ?? 'Unknown', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-                          Text('${s['total_pos'] ?? 0}', style: const TextStyle(fontSize: 12)),
-                          Text('${s['delayed_pos'] ?? 0}', style: const TextStyle(color: Colors.red, fontSize: 12)),
-                          Text('$rate%', style: TextStyle(fontWeight: FontWeight.bold, color: rate >= 50.0 ? Colors.red : Colors.orange, fontSize: 12)),
-                          Text(canViewCost ? _money(s['po_volume']) : 'Confidential', style: const TextStyle(fontSize: 12)),
+                          Text(
+                            s['supplier_name']?.toString() ?? 'Unknown',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            '${s['total_pos'] ?? 0}',
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          Text(
+                            '${s['delayed_pos'] ?? 0}',
+                            style: const TextStyle(
+                              color: Colors.red,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            '$rate%',
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: rate >= 50.0 ? Colors.red : Colors.orange,
+                              fontSize: 12,
+                            ),
+                          ),
+                          Text(
+                            canViewCost
+                                ? _money(s['po_volume'])
+                                : 'Confidential',
+                            style: const TextStyle(fontSize: 12),
+                          ),
                         ],
                       );
                     }).toList(),
-                  )
+                  ),
               ],
             ),
           ),
@@ -12437,11 +16549,31 @@ class _OperationsIntelligenceScreenState
           spacing: 8,
           runSpacing: 6,
           children: [
-            _simCategoryButton('pricing', 'Pricing Optimization', Icons.sell_outlined),
-            _simCategoryButton('bulk_purchasing', 'Bulk Purchasing Discount', Icons.shopping_bag_outlined),
-            _simCategoryButton('credit_policy', 'Credit Policy Terms', Icons.credit_score_outlined),
-            _simCategoryButton('staffing', 'Staffing & Shifts', Icons.badge_outlined),
-            _simCategoryButton('stock_transfer', 'Stock Rebalancing', Icons.move_up_outlined),
+            _simCategoryButton(
+              'pricing',
+              'Pricing Optimization',
+              Icons.sell_outlined,
+            ),
+            _simCategoryButton(
+              'bulk_purchasing',
+              'Bulk Purchasing Discount',
+              Icons.shopping_bag_outlined,
+            ),
+            _simCategoryButton(
+              'credit_policy',
+              'Credit Policy Terms',
+              Icons.credit_score_outlined,
+            ),
+            _simCategoryButton(
+              'staffing',
+              'Staffing & Shifts',
+              Icons.badge_outlined,
+            ),
+            _simCategoryButton(
+              'stock_transfer',
+              'Stock Rebalancing',
+              Icons.move_up_outlined,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -12462,16 +16594,34 @@ class _OperationsIntelligenceScreenState
                   children: [
                     Text(
                       'Scenario Parameters: ${_simulationCategory.toUpperCase()}',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const Spacer(),
                     FilledButton.icon(
-                      onPressed: _simulationResultState.loading ? null : _runSimulation,
+                      onPressed: _simulationResultState.loading
+                          ? null
+                          : _runSimulation,
                       icon: _simulationResultState.loading
-                          ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                          ? const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
                           : const Icon(Icons.play_arrow, size: 16),
-                      label: Text(_simulationResultState.loading ? 'Simulating...' : 'Run Simulation'),
-                      style: FilledButton.styleFrom(backgroundColor: Colors.teal.shade800),
+                      label: Text(
+                        _simulationResultState.loading
+                            ? 'Simulating...'
+                            : 'Run Simulation',
+                      ),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.teal.shade800,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     if (_simulationResultState.data.isNotEmpty)
@@ -12492,14 +16642,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Price Adjustment (%): ${_simPriceChangePct > 0 ? '+' : ''}${_simPriceChangePct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Price Adjustment (%): ${_simPriceChangePct > 0 ? '+' : ''}${_simPriceChangePct.toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simPriceChangePct,
                               min: -30.0,
                               max: 50.0,
                               divisions: 80,
-                              label: '${_simPriceChangePct.toStringAsFixed(1)}%',
-                              onChanged: (val) => setState(() => _simPriceChangePct = val),
+                              label:
+                                  '${_simPriceChangePct.toStringAsFixed(1)}%',
+                              onChanged: (val) =>
+                                  setState(() => _simPriceChangePct = val),
                             ),
                           ],
                         ),
@@ -12509,14 +16667,21 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Assumed Price Elasticity: ${_simPriceElasticity.toStringAsFixed(2)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Assumed Price Elasticity: ${_simPriceElasticity.toStringAsFixed(2)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simPriceElasticity,
                               min: -2.5,
                               max: 0.0,
                               divisions: 25,
                               label: _simPriceElasticity.toStringAsFixed(2),
-                              onChanged: (val) => setState(() => _simPriceElasticity = val),
+                              onChanged: (val) =>
+                                  setState(() => _simPriceElasticity = val),
                             ),
                           ],
                         ),
@@ -12530,14 +16695,21 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Order Quantity: ${_simBulkQuantity.toStringAsFixed(0)} units', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Order Quantity: ${_simBulkQuantity.toStringAsFixed(0)} units',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simBulkQuantity,
                               min: 50.0,
                               max: 1000.0,
                               divisions: 95,
                               label: _simBulkQuantity.toStringAsFixed(0),
-                              onChanged: (val) => setState(() => _simBulkQuantity = val),
+                              onChanged: (val) =>
+                                  setState(() => _simBulkQuantity = val),
                             ),
                           ],
                         ),
@@ -12547,14 +16719,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Supplier Discount (%): ${_simBulkDiscountPct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Supplier Discount (%): ${_simBulkDiscountPct.toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simBulkDiscountPct,
                               min: 1.0,
                               max: 30.0,
                               divisions: 29,
-                              label: '${_simBulkDiscountPct.toStringAsFixed(1)}%',
-                              onChanged: (val) => setState(() => _simBulkDiscountPct = val),
+                              label:
+                                  '${_simBulkDiscountPct.toStringAsFixed(1)}%',
+                              onChanged: (val) =>
+                                  setState(() => _simBulkDiscountPct = val),
                             ),
                           ],
                         ),
@@ -12564,14 +16744,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Carrying Cost (%/yr): ${_simBulkCarryingCostPct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Carrying Cost (%/yr): ${_simBulkCarryingCostPct.toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simBulkCarryingCostPct,
                               min: 5.0,
                               max: 35.0,
                               divisions: 30,
-                              label: '${_simBulkCarryingCostPct.toStringAsFixed(1)}%',
-                              onChanged: (val) => setState(() => _simBulkCarryingCostPct = val),
+                              label:
+                                  '${_simBulkCarryingCostPct.toStringAsFixed(1)}%',
+                              onChanged: (val) =>
+                                  setState(() => _simBulkCarryingCostPct = val),
                             ),
                           ],
                         ),
@@ -12585,14 +16773,21 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Credit Days Delta: ${_simCreditDaysDelta > 0 ? '+' : ''}${_simCreditDaysDelta.toStringAsFixed(0)} days', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Credit Days Delta: ${_simCreditDaysDelta > 0 ? '+' : ''}${_simCreditDaysDelta.toStringAsFixed(0)} days',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simCreditDaysDelta,
                               min: -30.0,
                               max: 60.0,
                               divisions: 90,
                               label: _simCreditDaysDelta.toStringAsFixed(0),
-                              onChanged: (val) => setState(() => _simCreditDaysDelta = val),
+                              onChanged: (val) =>
+                                  setState(() => _simCreditDaysDelta = val),
                             ),
                           ],
                         ),
@@ -12602,14 +16797,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Sales Boost (%): +${_simCreditSalesBoostPct.toStringAsFixed(1)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Sales Boost (%): +${_simCreditSalesBoostPct.toStringAsFixed(1)}%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simCreditSalesBoostPct,
                               min: 0.0,
                               max: 30.0,
                               divisions: 30,
-                              label: '+${_simCreditSalesBoostPct.toStringAsFixed(1)}%',
-                              onChanged: (val) => setState(() => _simCreditSalesBoostPct = val),
+                              label:
+                                  '+${_simCreditSalesBoostPct.toStringAsFixed(1)}%',
+                              onChanged: (val) =>
+                                  setState(() => _simCreditSalesBoostPct = val),
                             ),
                           ],
                         ),
@@ -12619,14 +16822,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Default Risk Multiplier: ${_simCreditRiskMult.toStringAsFixed(2)}x', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Default Risk Multiplier: ${_simCreditRiskMult.toStringAsFixed(2)}x',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simCreditRiskMult,
                               min: 0.5,
                               max: 2.5,
                               divisions: 20,
-                              label: '${_simCreditRiskMult.toStringAsFixed(2)}x',
-                              onChanged: (val) => setState(() => _simCreditRiskMult = val),
+                              label:
+                                  '${_simCreditRiskMult.toStringAsFixed(2)}x',
+                              onChanged: (val) =>
+                                  setState(() => _simCreditRiskMult = val),
                             ),
                           ],
                         ),
@@ -12640,14 +16851,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Shift Capacity Change (%): ${_simStaffingDeltaPct > 0 ? '+' : ''}${_simStaffingDeltaPct.toStringAsFixed(0)}%', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Shift Capacity Change (%): ${_simStaffingDeltaPct > 0 ? '+' : ''}${_simStaffingDeltaPct.toStringAsFixed(0)}%',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simStaffingDeltaPct,
                               min: -30.0,
                               max: 80.0,
                               divisions: 110,
-                              label: '${_simStaffingDeltaPct.toStringAsFixed(0)}%',
-                              onChanged: (val) => setState(() => _simStaffingDeltaPct = val),
+                              label:
+                                  '${_simStaffingDeltaPct.toStringAsFixed(0)}%',
+                              onChanged: (val) =>
+                                  setState(() => _simStaffingDeltaPct = val),
                             ),
                           ],
                         ),
@@ -12657,14 +16876,22 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Hourly Wage Rate: ₹${_simStaffingHourlyWage.toStringAsFixed(0)}/hr', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Hourly Wage Rate: ₹${_simStaffingHourlyWage.toStringAsFixed(0)}/hr',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simStaffingHourlyWage,
                               min: 80.0,
                               max: 400.0,
                               divisions: 32,
-                              label: '₹${_simStaffingHourlyWage.toStringAsFixed(0)}',
-                              onChanged: (val) => setState(() => _simStaffingHourlyWage = val),
+                              label:
+                                  '₹${_simStaffingHourlyWage.toStringAsFixed(0)}',
+                              onChanged: (val) =>
+                                  setState(() => _simStaffingHourlyWage = val),
                             ),
                           ],
                         ),
@@ -12678,14 +16905,21 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Transfer Quantity: ${_simTransferQuantity.toStringAsFixed(0)} units', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Transfer Quantity: ${_simTransferQuantity.toStringAsFixed(0)} units',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simTransferQuantity,
                               min: 10.0,
                               max: 300.0,
                               divisions: 29,
                               label: _simTransferQuantity.toStringAsFixed(0),
-                              onChanged: (val) => setState(() => _simTransferQuantity = val),
+                              onChanged: (val) =>
+                                  setState(() => _simTransferQuantity = val),
                             ),
                           ],
                         ),
@@ -12695,14 +16929,23 @@ class _OperationsIntelligenceScreenState
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Freight / Unit: ₹${_simTransferFreightPerUnit.toStringAsFixed(1)}', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
+                            Text(
+                              'Freight / Unit: ₹${_simTransferFreightPerUnit.toStringAsFixed(1)}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                             Slider(
                               value: _simTransferFreightPerUnit,
                               min: 1.0,
                               max: 50.0,
                               divisions: 49,
-                              label: '₹${_simTransferFreightPerUnit.toStringAsFixed(1)}',
-                              onChanged: (val) => setState(() => _simTransferFreightPerUnit = val),
+                              label:
+                                  '₹${_simTransferFreightPerUnit.toStringAsFixed(1)}',
+                              onChanged: (val) => setState(
+                                () => _simTransferFreightPerUnit = val,
+                              ),
                             ),
                           ],
                         ),
@@ -12737,22 +16980,40 @@ class _OperationsIntelligenceScreenState
           _simulationResultState = const SectionState(data: {});
         });
       },
-      icon: Icon(icon, size: 15, color: isSelected ? Colors.teal.shade800 : Colors.grey.shade700),
-      label: Text(label, style: TextStyle(fontSize: 12, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      icon: Icon(
+        icon,
+        size: 15,
+        color: isSelected ? Colors.teal.shade800 : Colors.grey.shade700,
+      ),
+      label: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
       style: OutlinedButton.styleFrom(
-        backgroundColor: isSelected ? Colors.teal.withValues(alpha: 0.12) : null,
-        side: BorderSide(color: isSelected ? Colors.teal : Colors.grey.withValues(alpha: 0.3)),
+        backgroundColor: isSelected
+            ? Colors.teal.withValues(alpha: 0.12)
+            : null,
+        side: BorderSide(
+          color: isSelected ? Colors.teal : Colors.grey.withValues(alpha: 0.3),
+        ),
       ),
     );
   }
 
   Widget _simulationResultPanel(Map<String, dynamic> result, bool canViewCost) {
-    final simResults = Map<String, dynamic>.from(result['simulation_results'] as Map? ?? const {});
+    final simResults = Map<String, dynamic>.from(
+      result['simulation_results'] as Map? ?? const {},
+    );
     final sensitivity = (result['sensitivity_analysis'] as List? ?? const [])
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .toList();
-    final rec = simResults['recommendation_summary']?.toString() ?? 'Simulation calculated successfully.';
+    final rec =
+        simResults['recommendation_summary']?.toString() ??
+        'Simulation calculated successfully.';
 
     return Card(
       elevation: 0,
@@ -12768,19 +17029,34 @@ class _OperationsIntelligenceScreenState
           children: [
             Row(
               children: [
-                const Icon(Icons.analytics_outlined, color: Colors.teal, size: 20),
+                const Icon(
+                  Icons.analytics_outlined,
+                  color: Colors.teal,
+                  size: 20,
+                ),
                 const SizedBox(width: 8),
-                const Text('Simulation Outcome & Impact Summary', style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                const Text(
+                  'Simulation Outcome & Impact Summary',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.teal.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
-                    result['simulation_category']?.toString().toUpperCase() ?? '',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.teal.shade900),
+                    result['simulation_category']?.toString().toUpperCase() ??
+                        '',
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.teal.shade900,
+                    ),
                   ),
                 ),
               ],
@@ -12795,9 +17071,21 @@ class _OperationsIntelligenceScreenState
               ),
               child: Row(
                 children: [
-                  const Icon(Icons.tips_and_updates_outlined, size: 16, color: Colors.amber),
+                  const Icon(
+                    Icons.tips_and_updates_outlined,
+                    size: 16,
+                    color: Colors.amber,
+                  ),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(rec, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600))),
+                  Expanded(
+                    child: Text(
+                      rec,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -12807,54 +17095,126 @@ class _OperationsIntelligenceScreenState
             Wrap(
               spacing: 12,
               runSpacing: 10,
-              children: simResults.entries.where((e) => e.key != 'recommendation_summary').map((e) {
-                final keyName = e.key.replaceAll('_', ' ').toUpperCase();
-                final val = e.value;
-                final displayVal = val is num
-                    ? (e.key.contains('pct') ? '$val%' : (canViewCost ? _money(val) : 'Confidential'))
-                    : val.toString();
+              children: simResults.entries
+                  .where((e) => e.key != 'recommendation_summary')
+                  .map((e) {
+                    final keyName = e.key.replaceAll('_', ' ').toUpperCase();
+                    final val = e.value;
+                    final displayVal = val is num
+                        ? (e.key.contains('pct')
+                              ? '$val%'
+                              : (canViewCost ? _money(val) : 'Confidential'))
+                        : val.toString();
 
-                return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(keyName, style: TextStyle(fontSize: 10, color: Colors.grey.shade600)),
-                      const SizedBox(height: 3),
-                      Text(displayVal, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                );
-              }).toList(),
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(
+                          color: Colors.grey.withValues(alpha: 0.2),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            keyName,
+                            style: TextStyle(
+                              fontSize: 10,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            displayVal,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  })
+                  .toList(),
             ),
 
             if (sensitivity.isNotEmpty) ...[
               const SizedBox(height: 16),
-              const Text('Sensitivity Analysis Matrix', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+              const Text(
+                'Sensitivity Analysis Matrix',
+                style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
               ThqResponsiveTable(
                 columns: const [
                   ThqResponsiveColumn(title: 'Scenario Variation', flex: 3),
-                  ThqResponsiveColumn(title: 'Impact Shift', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
-                  ThqResponsiveColumn(title: 'Projected Outcome', flex: 2, isNumeric: true, alignment: Alignment.centerRight),
+                  ThqResponsiveColumn(
+                    title: 'Impact Shift',
+                    flex: 2,
+                    isNumeric: true,
+                    alignment: Alignment.centerRight,
+                  ),
+                  ThqResponsiveColumn(
+                    title: 'Projected Outcome',
+                    flex: 2,
+                    isNumeric: true,
+                    alignment: Alignment.centerRight,
+                  ),
                 ],
-                rows: sensitivity.map((s) => ThqResponsiveRow(
-                  cardTitle: Text(s['scenario']?.toString() ?? '-', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                  cardFields: [
-                    ('Impact Shift', '${s['change_pct'] ?? 0}%'),
-                    ('Projected', canViewCost ? _money(s['projected_rev'] ?? s['projected_outcome'] ?? 0) : 'Confidential'),
-                  ],
-                  cells: [
-                    Text(s['scenario']?.toString() ?? '-', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
-                    Text('${s['change_pct'] ?? 0}%', style: const TextStyle(fontSize: 11)),
-                    Text(canViewCost ? _money(s['projected_rev'] ?? s['projected_outcome'] ?? 0) : 'Confidential', style: const TextStyle(fontSize: 11)),
-                  ],
-                )).toList(),
+                rows: sensitivity
+                    .map(
+                      (s) => ThqResponsiveRow(
+                        cardTitle: Text(
+                          s['scenario']?.toString() ?? '-',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
+                        cardFields: [
+                          ('Impact Shift', '${s['change_pct'] ?? 0}%'),
+                          (
+                            'Projected',
+                            canViewCost
+                                ? _money(
+                                    s['projected_rev'] ??
+                                        s['projected_outcome'] ??
+                                        0,
+                                  )
+                                : 'Confidential',
+                          ),
+                        ],
+                        cells: [
+                          Text(
+                            s['scenario']?.toString() ?? '-',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          Text(
+                            '${s['change_pct'] ?? 0}%',
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                          Text(
+                            canViewCost
+                                ? _money(
+                                    s['projected_rev'] ??
+                                        s['projected_outcome'] ??
+                                        0,
+                                  )
+                                : 'Confidential',
+                            style: const TextStyle(fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    )
+                    .toList(),
               ),
             ],
           ],
@@ -12881,7 +17241,13 @@ class _OperationsIntelligenceScreenState
               children: [
                 const Icon(Icons.bookmark_outline, size: 18),
                 const SizedBox(width: 8),
-                Text('Saved Business Scenarios (${list.length})', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(
+                  'Saved Business Scenarios (${list.length})',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.refresh, size: 16),
@@ -12892,7 +17258,10 @@ class _OperationsIntelligenceScreenState
             ),
             const SizedBox(height: 10),
             if (list.isEmpty)
-              const Text('No saved simulation scenarios yet. Run a simulation above and save it for future comparison.', style: TextStyle(fontSize: 12))
+              const Text(
+                'No saved simulation scenarios yet. Run a simulation above and save it for future comparison.',
+                style: TextStyle(fontSize: 12),
+              )
             else
               ...list.map((s) {
                 final id = s['id']?.toString() ?? '';
@@ -12906,30 +17275,58 @@ class _OperationsIntelligenceScreenState
                   decoration: BoxDecoration(
                     color: Colors.grey.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: Colors.grey.withValues(alpha: 0.2)),
+                    border: Border.all(
+                      color: Colors.grey.withValues(alpha: 0.2),
+                    ),
                   ),
                   child: Row(
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.blue.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(4),
                         ),
-                        child: Text(cat.toUpperCase(), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Colors.blue.shade900)),
+                        child: Text(
+                          cat.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.blue.shade900,
+                          ),
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(name, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold)),
-                            Text('Saved: $date', style: TextStyle(fontSize: 11, color: Colors.grey.shade600)),
+                            Text(
+                              name,
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              'Saved: $date',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Colors.grey.shade600,
+                              ),
+                            ),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          size: 16,
+                          color: Colors.red,
+                        ),
                         onPressed: () => _deleteSimulation(id),
                         tooltip: 'Delete Scenario',
                       ),
@@ -13008,7 +17405,10 @@ class _OperationsIntelligenceScreenState
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Continuous Backtesting Methodology', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                Text(
+                  'Continuous Backtesting Methodology',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
                 SizedBox(height: 8),
                 Text(
                   '1. Sliding Window Validation: Prior 14-day sales trends were projected using historical data prior to that period and compared directly against realized transaction amounts.\n'
@@ -13024,7 +17424,13 @@ class _OperationsIntelligenceScreenState
     );
   }
 
-  Widget _predictiveMetricCard(String title, String value, IconData icon, Color color, String sub) {
+  Widget _predictiveMetricCard(
+    String title,
+    String value,
+    IconData icon,
+    Color color,
+    String sub,
+  ) {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
@@ -13045,15 +17451,24 @@ class _OperationsIntelligenceScreenState
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 10.5, color: Colors.grey.shade600),
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      color: Colors.grey.shade600,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+            Text(
+              value,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 2),
-            Text(sub, style: TextStyle(fontSize: 10, color: Colors.grey.shade500)),
+            Text(
+              sub,
+              style: TextStyle(fontSize: 10, color: Colors.grey.shade500),
+            ),
           ],
         ),
       ),

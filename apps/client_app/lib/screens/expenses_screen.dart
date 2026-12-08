@@ -69,10 +69,8 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
   Future<void> _openManageCategoriesDialog() async {
     await showThqDialog<void>(
       context: context,
-      builder: (context) => _ManageCategoriesDialog(
-        session: widget.session,
-        service: _service,
-      ),
+      builder: (context) =>
+          _ManageCategoriesDialog(session: widget.session, service: _service),
     );
     if (mounted) {
       await _refresh();
@@ -330,11 +328,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                           .map(
                             (item) => SizedBox(
                               width: item.$1 == 'Period' ? 180 : 140,
-                              child: _expenseMetric(
-                                item.$1,
-                                item.$2,
-                                item.$3,
-                              ),
+                              child: _expenseMetric(item.$1, item.$2, item.$3),
                             ),
                           )
                           .toList(),
@@ -883,8 +877,10 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
                         if (ctx.mounted) {
                           setDlgState(() {
                             creating = false;
-                            createErr =
-                                e.toString().replaceFirst('Exception: ', '');
+                            createErr = e.toString().replaceFirst(
+                              'Exception: ',
+                              '',
+                            );
                           });
                         }
                       }
@@ -1017,6 +1013,7 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
                         }
                         final hasSelected = rows.any((r) => r.id == _cat);
                         return DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: hasSelected ? _cat : null,
                           decoration: const InputDecoration(
                             labelText: 'Category *',
@@ -1147,6 +1144,7 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
               ),
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _method,
                 decoration: const InputDecoration(
                   labelText: 'Payment Method',
@@ -1230,10 +1228,7 @@ class _ManageCategoriesDialog extends StatefulWidget {
   final ClientSession session;
   final ExpenseService service;
 
-  const _ManageCategoriesDialog({
-    required this.session,
-    required this.service,
-  });
+  const _ManageCategoriesDialog({required this.session, required this.service});
 
   @override
   State<_ManageCategoriesDialog> createState() =>
@@ -1453,9 +1448,7 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
       }
     } catch (e) {
       if (mounted) {
-        setState(
-          () => _error = e.toString().replaceFirst('Exception: ', ''),
-        );
+        setState(() => _error = e.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
       if (mounted) {
@@ -1597,10 +1590,7 @@ class _ManageCategoriesDialogState extends State<_ManageCategoriesDialog> {
                           children: [
                             IconButton(
                               tooltip: 'Rename / Edit description',
-                              icon: const Icon(
-                                Icons.edit_outlined,
-                                size: 18,
-                              ),
+                              icon: const Icon(Icons.edit_outlined, size: 18),
                               onPressed: _busy
                                   ? null
                                   : () => _renameCategory(item),

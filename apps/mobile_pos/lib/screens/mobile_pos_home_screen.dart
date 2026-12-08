@@ -1195,6 +1195,7 @@ class _State extends State<MobilePosHomeScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: orderType,
                 items: const [
                   DropdownMenuItem(value: 'takeaway', child: Text('Takeaway')),

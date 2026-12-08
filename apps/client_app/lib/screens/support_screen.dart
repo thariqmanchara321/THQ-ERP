@@ -112,7 +112,9 @@ class _SupportScreenState extends State<SupportScreen> {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Update will install automatically when THQ Business is closed.'),
+                    content: Text(
+                      'Update will install automatically when THQ Business is closed.',
+                    ),
                   ),
                 );
               },
@@ -199,7 +201,10 @@ class _SupportScreenState extends State<SupportScreen> {
                       children: [
                         const Text(
                           'Submit Support Request',
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Wrap(
@@ -239,6 +244,7 @@ class _SupportScreenState extends State<SupportScreen> {
                           children: [
                             Expanded(
                               child: DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _category,
                                 decoration: const InputDecoration(
                                   labelText: 'Category',
@@ -276,6 +282,7 @@ class _SupportScreenState extends State<SupportScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: DropdownButtonFormField<String>(
+                                isExpanded: true,
                                 initialValue: _priority,
                                 decoration: const InputDecoration(
                                   labelText: 'Priority',
@@ -338,7 +345,10 @@ class _SupportScreenState extends State<SupportScreen> {
     );
   }
 
-  Widget _buildSoftwareUpdatesCard(BuildContext context, SoftwareUpdateState updateState) {
+  Widget _buildSoftwareUpdatesCard(
+    BuildContext context,
+    SoftwareUpdateState updateState,
+  ) {
     final scheme = Theme.of(context).colorScheme;
     final rel = updateState.release;
     final isBusy = updateState.status.isBusy;
@@ -448,7 +458,11 @@ class _SupportScreenState extends State<SupportScreen> {
           children: [
             Row(
               children: [
-                Icon(Icons.system_update_alt_rounded, color: scheme.primary, size: 22),
+                Icon(
+                  Icons.system_update_alt_rounded,
+                  color: scheme.primary,
+                  size: 22,
+                ),
                 const SizedBox(width: 8),
                 const Text(
                   'Software Updates',
@@ -456,7 +470,10 @@ class _SupportScreenState extends State<SupportScreen> {
                 ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: badgeBg,
                     borderRadius: BorderRadius.circular(12),
@@ -484,7 +501,11 @@ class _SupportScreenState extends State<SupportScreen> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.verified_rounded, size: 16, color: Colors.teal.shade700),
+                  Icon(
+                    Icons.verified_rounded,
+                    size: 16,
+                    color: Colors.teal.shade700,
+                  ),
                   const SizedBox(width: 8),
                   const Flexible(
                     child: Text(
@@ -512,7 +533,9 @@ class _SupportScreenState extends State<SupportScreen> {
               decoration: BoxDecoration(
                 color: scheme.surfaceContainerLowest,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+                border: Border.all(
+                  color: scheme.outlineVariant.withValues(alpha: 0.5),
+                ),
               ),
               child: Column(
                 children: [
@@ -525,11 +548,14 @@ class _SupportScreenState extends State<SupportScreen> {
                   _infoRow(
                     context,
                     label: 'Latest Eligible Version',
-                    value: (rel != null && rel.latestVersion.isNotEmpty && rel.isUpdateAvailable)
+                    value:
+                        (rel != null &&
+                            rel.latestVersion.isNotEmpty &&
+                            rel.isUpdateAvailable)
                         ? 'v${rel.latestVersion} (Build ${rel.latestBuild})'
                         : (updateState.failedTargetVersion != null
-                            ? 'v${updateState.failedTargetVersion} (Build ${updateState.failedTargetBuild})'
-                            : updateState.latestEligibleVersionDisplay),
+                              ? 'v${updateState.failedTargetVersion} (Build ${updateState.failedTargetBuild})'
+                              : updateState.latestEligibleVersionDisplay),
                   ),
                   if (updateState.pendingUpdateDisplay != null) ...[
                     const Divider(height: 12),
@@ -545,7 +571,8 @@ class _SupportScreenState extends State<SupportScreen> {
                     _infoRow(
                       context,
                       label: 'Last Update Attempt',
-                      value: 'Failed (v${updateState.failedTargetVersion} b${updateState.failedTargetBuild})',
+                      value:
+                          'Failed (v${updateState.failedTargetVersion} b${updateState.failedTargetBuild})',
                       valueColor: scheme.error,
                     ),
                   ] else if (updateState.lastSuccessfulUpdate != null) ...[
@@ -553,7 +580,8 @@ class _SupportScreenState extends State<SupportScreen> {
                     _infoRow(
                       context,
                       label: 'Last Update Attempt',
-                      value: 'Success at ${formatDateTime(updateState.lastSuccessfulUpdate)}',
+                      value:
+                          'Success at ${formatDateTime(updateState.lastSuccessfulUpdate)}',
                       valueColor: Colors.green.shade700,
                     ),
                   ],
@@ -582,14 +610,20 @@ class _SupportScreenState extends State<SupportScreen> {
                 decoration: BoxDecoration(
                   color: scheme.errorContainer.withValues(alpha: 0.45),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: scheme.error.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: scheme.error.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.error_outline_rounded, color: scheme.error, size: 20),
+                        Icon(
+                          Icons.error_outline_rounded,
+                          color: scheme.error,
+                          size: 20,
+                        ),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -606,7 +640,10 @@ class _SupportScreenState extends State<SupportScreen> {
                     const SizedBox(height: 6),
                     Text(
                       'Reason: ${updateState.lastAttemptReason ?? "Installation could not complete. Original application was preserved safely."}',
-                      style: TextStyle(fontSize: 12, color: scheme.onErrorContainer),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onErrorContainer,
+                      ),
                     ),
                     if (updateState.lastAttemptTimestamp != null) ...[
                       const SizedBox(height: 4),
@@ -614,7 +651,9 @@ class _SupportScreenState extends State<SupportScreen> {
                         'Attempted: ${formatDateTime(updateState.lastAttemptTimestamp)}',
                         style: TextStyle(
                           fontSize: 11,
-                          color: scheme.onErrorContainer.withValues(alpha: 0.75),
+                          color: scheme.onErrorContainer.withValues(
+                            alpha: 0.75,
+                          ),
                         ),
                       ),
                     ],
@@ -637,14 +676,19 @@ class _SupportScreenState extends State<SupportScreen> {
                     Expanded(
                       child: Text(
                         updateState.errorMessage!,
-                        style: TextStyle(fontSize: 12, color: scheme.onErrorContainer),
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: scheme.onErrorContainer,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ],
-            if (rel != null && rel.releaseNotes.isNotEmpty && rel.isUpdateAvailable) ...[
+            if (rel != null &&
+                rel.releaseNotes.isNotEmpty &&
+                rel.isUpdateAvailable) ...[
               const SizedBox(height: 12),
               const Text(
                 'Release Notes:',
@@ -660,7 +704,10 @@ class _SupportScreenState extends State<SupportScreen> {
                 ),
                 child: Text(
                   rel.releaseNotes,
-                  style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: scheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -675,11 +722,17 @@ class _SupportScreenState extends State<SupportScreen> {
                     children: [
                       Text(
                         updateState.downloadProgress!.statusText,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       Text(
                         updateState.downloadProgress!.percentageText,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ],
                   ),
@@ -696,7 +749,10 @@ class _SupportScreenState extends State<SupportScreen> {
                     alignment: Alignment.centerRight,
                     child: Text(
                       updateState.downloadProgress!.downloadedFormatted,
-                      style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ),
                 ],
@@ -712,57 +768,59 @@ class _SupportScreenState extends State<SupportScreen> {
                     onPressed: isBusy
                         ? null
                         : () => _updateService.checkForUpdate(
-                              tenantId: widget.session.business.id,
-                              deviceId: widget.session.device?.deviceId,
-                              locationId: widget.session.device?.locationId,
-                            ),
+                            tenantId: widget.session.business.id,
+                            deviceId: widget.session.device?.deviceId,
+                            locationId: widget.session.device?.locationId,
+                          ),
                     icon: const Icon(Icons.refresh_rounded, size: 16),
                     label: const Text('Check for Updates'),
                   ),
-                if (updateState.status == UpdateStatus.available && !updateState.status.canInstall)
-                  FilledButton.icon(
-                    onPressed: () => _updateService.downloadRelease(
-                      tenantId: widget.session.business.id,
-                      deviceId: widget.session.device?.deviceId,
+                  if (updateState.status == UpdateStatus.available &&
+                      !updateState.status.canInstall)
+                    FilledButton.icon(
+                      onPressed: () => _updateService.downloadRelease(
+                        tenantId: widget.session.business.id,
+                        deviceId: widget.session.device?.deviceId,
+                      ),
+                      icon: const Icon(Icons.download_rounded, size: 16),
+                      label: const Text('Download Update'),
                     ),
-                    icon: const Icon(Icons.download_rounded, size: 16),
-                    label: const Text('Download Update'),
-                  ),
-                if (updateState.status == UpdateStatus.downloading)
-                  OutlinedButton.icon(
-                    onPressed: _updateService.cancelDownload,
-                    icon: const Icon(Icons.cancel_outlined, size: 16),
-                    label: const Text('Cancel Download'),
-                  ),
-                if (updateState.status.canInstall)
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.green.shade700,
-                      foregroundColor: Colors.white,
+                  if (updateState.status == UpdateStatus.downloading)
+                    OutlinedButton.icon(
+                      onPressed: _updateService.cancelDownload,
+                      icon: const Icon(Icons.cancel_outlined, size: 16),
+                      label: const Text('Cancel Download'),
                     ),
-                    onPressed: _confirmAndInstall,
-                    icon: const Icon(Icons.system_update_rounded, size: 16),
-                    label: const Text('Update & Restart'),
-                  ),
-                if (updateState.hasFailedAttempt ||
-                    updateState.status == UpdateStatus.failed ||
-                    updateState.status == UpdateStatus.error) ...[
-                  FilledButton.icon(
-                    onPressed: isBusy
-                        ? null
-                        : () => _updateService.retryUpdate(
+                  if (updateState.status.canInstall)
+                    FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.green.shade700,
+                        foregroundColor: Colors.white,
+                      ),
+                      onPressed: _confirmAndInstall,
+                      icon: const Icon(Icons.system_update_rounded, size: 16),
+                      label: const Text('Update & Restart'),
+                    ),
+                  if (updateState.hasFailedAttempt ||
+                      updateState.status == UpdateStatus.failed ||
+                      updateState.status == UpdateStatus.error) ...[
+                    FilledButton.icon(
+                      onPressed: isBusy
+                          ? null
+                          : () => _updateService.retryUpdate(
                               tenantId: widget.session.business.id,
                               deviceId: widget.session.device?.deviceId,
                               locationId: widget.session.device?.locationId,
                             ),
-                    icon: const Icon(Icons.replay_rounded, size: 16),
-                    label: const Text('Retry Update'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () => _showErrorDetailsModal(context, updateState),
-                    icon: const Icon(Icons.bug_report_outlined, size: 16),
-                    label: const Text('View Error Details'),
-                  ),
+                      icon: const Icon(Icons.replay_rounded, size: 16),
+                      label: const Text('Retry Update'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () =>
+                          _showErrorDetailsModal(context, updateState),
+                      icon: const Icon(Icons.bug_report_outlined, size: 16),
+                      label: const Text('View Error Details'),
+                    ),
                     OutlinedButton.icon(
                       onPressed: () => _copyDiagnosticReport(context),
                       icon: const Icon(Icons.copy_rounded, size: 16),
@@ -778,7 +836,10 @@ class _SupportScreenState extends State<SupportScreen> {
     );
   }
 
-  void _showErrorDetailsModal(BuildContext context, SoftwareUpdateState updateState) {
+  void _showErrorDetailsModal(
+    BuildContext context,
+    SoftwareUpdateState updateState,
+  ) {
     showThqDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -825,7 +886,8 @@ class _SupportScreenState extends State<SupportScreen> {
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                    color: Theme.of(context).colorScheme.surfaceContainerHighest
+                        .withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: SelectableText(
@@ -836,7 +898,10 @@ class _SupportScreenState extends State<SupportScreen> {
                     'Attempt ID: ${updateState.lastAttemptId ?? "None"}\n'
                     'Timestamp: ${updateState.lastAttemptTimestamp?.toIso8601String() ?? "None"}\n'
                     'Raw Error: ${updateState.lastAttemptRawError ?? updateState.errorMessage ?? "None"}',
-                    style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                    style: const TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 11,
+                    ),
                   ),
                 ),
               ],
@@ -853,7 +918,9 @@ class _SupportScreenState extends State<SupportScreen> {
               Clipboard.setData(ClipboardData(text: report));
               Navigator.pop(ctx);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Diagnostic report copied to clipboard.')),
+                const SnackBar(
+                  content: Text('Diagnostic report copied to clipboard.'),
+                ),
               );
             },
             icon: const Icon(Icons.copy, size: 16),
@@ -889,7 +956,10 @@ class _SupportScreenState extends State<SupportScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant)),
+        Text(
+          label,
+          style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+        ),
         Text(
           value,
           style: TextStyle(
@@ -907,4 +977,3 @@ class _SupportScreenState extends State<SupportScreen> {
     label: Text(value.isEmpty ? 'Unknown' : value),
   );
 }
-

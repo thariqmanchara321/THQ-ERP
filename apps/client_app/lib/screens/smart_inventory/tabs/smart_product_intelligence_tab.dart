@@ -30,13 +30,16 @@ class SmartProductIntelligenceTab extends StatefulWidget {
   });
 
   @override
-  State<SmartProductIntelligenceTab> createState() => _SmartProductIntelligenceTabState();
+  State<SmartProductIntelligenceTab> createState() =>
+      _SmartProductIntelligenceTabState();
 }
 
-class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTab> {
+class _SmartProductIntelligenceTabState
+    extends State<SmartProductIntelligenceTab> {
   late final ExternalProductIntelligenceEngine _engine;
   final InventoryService _inventoryService = InventoryService();
-  final ClientSmartInventoryService _smartInventoryService = ClientSmartInventoryService.instance;
+  final ClientSmartInventoryService _smartInventoryService =
+      ClientSmartInventoryService.instance;
 
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
@@ -50,7 +53,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
   CatalogueComparison? _activeComparison;
   Map<String, dynamic>? _existingProductMatch;
 
-  String _selectedProviderFilter = 'all'; // 'all', 'open_product_facts', 'gs1_registry', 'mock_external'
+  String _selectedProviderFilter =
+      'all'; // 'all', 'open_product_facts', 'gs1_registry', 'mock_external'
   bool _isEnriching = false;
   String? _statusBanner;
   bool _isStatusSuccess = true;
@@ -69,7 +73,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
   @override
   void initState() {
     super.initState();
-    _engine = widget.customEngine ??
+    _engine =
+        widget.customEngine ??
         ExternalProductIntelligenceEngine(
           providers: [
             OpenProductFactsProvider(),
@@ -139,7 +144,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
             productName: trimmed,
             tenantId: widget.session.business.id,
             locationId: location?.id,
-            preferredProviders: _selectedProviderFilter != 'all' ? [_selectedProviderFilter] : null,
+            preferredProviders: _selectedProviderFilter != 'all'
+                ? [_selectedProviderFilter]
+                : null,
           ),
         );
       }
@@ -147,7 +154,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
       if (!mounted) return;
 
       if (_selectedProviderFilter != 'all') {
-        results = results.where((c) => c.providerId == _selectedProviderFilter).toList();
+        results = results
+            .where((c) => c.providerId == _selectedProviderFilter)
+            .toList();
       }
 
       setState(() {
@@ -169,7 +178,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
     }
   }
 
-  Future<void> _selectCandidateForComparison(ExternalProductCandidate candidate) async {
+  Future<void> _selectCandidateForComparison(
+    ExternalProductCandidate candidate,
+  ) async {
     setState(() {
       _selectedCandidate = candidate;
       _activeComparison = null;
@@ -224,7 +235,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
   Future<void> _applyEnrichment(Map<String, String?> payload) async {
     if (!_canManageInventory) {
       setState(() {
-        _statusBanner = 'Access Denied: inventory.manage permission required to update catalogue.';
+        _statusBanner =
+            'Access Denied: inventory.manage permission required to update catalogue.';
         _isStatusSuccess = false;
       });
       return;
@@ -243,25 +255,62 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
       if (isExisting && _existingProductMatch != null) {
         // ENRICH EXISTING PRODUCT
         // Never allow modification of protected fields!
-        final existingVariantId = _existingProductMatch!['variant_id']?.toString() ??
+        final existingVariantId =
+            _existingProductMatch!['variant_id']?.toString() ??
             _existingProductMatch!['id']?.toString() ??
             '';
 
         // Read current values and merge with accepted non-protected fields
-        final newName = payload['productName'] ?? _existingProductMatch!['name']?.toString() ?? '';
-        final newBrand = payload['brand'] ?? _existingProductMatch!['brand']?.toString() ?? '';
-        final newCategory = payload['category'] ?? _existingProductMatch!['category']?.toString() ?? '';
-        final newDescription = payload['description'] ?? _existingProductMatch!['description']?.toString() ?? '';
-        final newPartNumber = payload['partNumber'] ?? _existingProductMatch!['part_number']?.toString() ?? '';
-        final newBarcode = payload['barcode'] ?? _existingProductMatch!['barcode']?.toString() ?? '';
+        final newName =
+            payload['productName'] ??
+            _existingProductMatch!['name']?.toString() ??
+            '';
+        final newBrand =
+            payload['brand'] ??
+            _existingProductMatch!['brand']?.toString() ??
+            '';
+        final newCategory =
+            payload['category'] ??
+            _existingProductMatch!['category']?.toString() ??
+            '';
+        final newDescription =
+            payload['description'] ??
+            _existingProductMatch!['description']?.toString() ??
+            '';
+        final newPartNumber =
+            payload['partNumber'] ??
+            _existingProductMatch!['part_number']?.toString() ??
+            '';
+        final newBarcode =
+            payload['barcode'] ??
+            _existingProductMatch!['barcode']?.toString() ??
+            '';
         final sku = _existingProductMatch!['sku']?.toString() ?? '';
 
         // Protected accounting fields: strictly preserved from existing record
-        final costPrice = double.tryParse(_existingProductMatch!['cost_price']?.toString() ?? '0') ?? 0.0;
-        final sellingPrice = double.tryParse(_existingProductMatch!['selling_price']?.toString() ?? '0') ?? 0.0;
-        final listPrice = double.tryParse(_existingProductMatch!['list_price']?.toString() ?? '');
-        final taxRate = double.tryParse(_existingProductMatch!['tax_rate']?.toString() ?? '0') ?? 0.0;
-        final reorderLevel = double.tryParse(_existingProductMatch!['reorder_level']?.toString() ?? '0') ?? 0.0;
+        final costPrice =
+            double.tryParse(
+              _existingProductMatch!['cost_price']?.toString() ?? '0',
+            ) ??
+            0.0;
+        final sellingPrice =
+            double.tryParse(
+              _existingProductMatch!['selling_price']?.toString() ?? '0',
+            ) ??
+            0.0;
+        final listPrice = double.tryParse(
+          _existingProductMatch!['list_price']?.toString() ?? '',
+        );
+        final taxRate =
+            double.tryParse(
+              _existingProductMatch!['tax_rate']?.toString() ?? '0',
+            ) ??
+            0.0;
+        final reorderLevel =
+            double.tryParse(
+              _existingProductMatch!['reorder_level']?.toString() ?? '0',
+            ) ??
+            0.0;
 
         await _inventoryService.updateProduct(
           tenantId: widget.session.business.id,
@@ -285,9 +334,12 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
           final provenance = _activeComparison!.buildAuditProvenance(
             approvedByUserId: widget.session.username,
           );
-          await Supabase.instance.client.from('product_variants').update({
-            'custom_fields': {'external_provenance': provenance},
-          }).eq('id', existingVariantId);
+          await Supabase.instance.client
+              .from('product_variants')
+              .update({
+                'custom_fields': {'external_provenance': provenance},
+              })
+              .eq('id', existingVariantId);
         } catch (_) {
           // Provenance logging fallback
         }
@@ -295,26 +347,34 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
         if (mounted) {
           setState(() {
             _isEnriching = false;
-            _statusBanner = 'Product "$newName" enriched successfully with ${_activeComparison!.acceptedFieldsCount} external field(s). Protected operational fields were preserved.';
+            _statusBanner =
+                'Product "$newName" enriched successfully with ${_activeComparison!.acceptedFieldsCount} external field(s). Protected operational fields were preserved.';
             _isStatusSuccess = true;
           });
         }
       } else {
         // CREATE NEW PRODUCT DRAFT
-        final nextSku = await _inventoryService.nextSku(tenantId: widget.session.business.id);
+        final nextSku = await _inventoryService.nextSku(
+          tenantId: widget.session.business.id,
+        );
         final candidate = _selectedCandidate!;
 
         final newName = payload['productName'] ?? candidate.productName;
         final newBrand = payload['brand'] ?? candidate.brand ?? '';
-        final newCategory = payload['category'] ?? candidate.category ?? 'General';
-        final newDescription = payload['description'] ?? candidate.description ?? '';
+        final newCategory =
+            payload['category'] ?? candidate.category ?? 'General';
+        final newDescription =
+            payload['description'] ?? candidate.description ?? '';
         final newBarcode = payload['barcode'] ?? candidate.barcode;
-        final newPartNumber = payload['partNumber'] ?? candidate.modelOrPartNumber ?? '';
+        final newPartNumber =
+            payload['partNumber'] ?? candidate.modelOrPartNumber ?? '';
 
         final res = await _inventoryService.createProduct(
           tenantId: widget.session.business.id,
           name: newName,
-          sku: nextSku.isNotEmpty ? nextSku : 'SKU-${DateTime.now().millisecondsSinceEpoch}',
+          sku: nextSku.isNotEmpty
+              ? nextSku
+              : 'SKU-${DateTime.now().millisecondsSinceEpoch}',
           itemType: 'goods',
           description: newDescription,
           categoryName: newCategory,
@@ -333,7 +393,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
         if (mounted) {
           setState(() {
             _isEnriching = false;
-            _statusBanner = 'New product "$newName" (SKU: ${res["sku"] ?? nextSku}) created successfully from external intelligence.';
+            _statusBanner =
+                'New product "$newName" (SKU: ${res["sku"] ?? nextSku}) created successfully from external intelligence.';
             _isStatusSuccess = true;
           });
         }
@@ -376,29 +437,40 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                       children: [
                         CircularProgressIndicator(),
                         SizedBox(height: 16),
-                        Text('Querying external product intelligence and GS1 registry...'),
+                        Text(
+                          'Querying external product intelligence and GS1 registry...',
+                        ),
                       ],
                     ),
                   )
                 : _searchError != null && _discoveredCandidates.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(ThqTokens.space24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.search_off_rounded, size: 48, color: theme.colorScheme.onSurfaceVariant),
-                              const SizedBox(height: 12),
-                              Text(_searchError!, style: theme.textTheme.titleMedium),
-                              const SizedBox(height: 8),
-                              const Text('Try scanning a valid EAN-13 / UPC-A barcode or searching by product title.'),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(ThqTokens.space24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_rounded,
+                            size: 48,
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
-                        ),
-                      )
-                    : _discoveredCandidates.isEmpty
-                        ? _buildEmptyState(context)
-                        : _buildDiscoveredContent(context),
+                          const SizedBox(height: 12),
+                          Text(
+                            _searchError!,
+                            style: theme.textTheme.titleMedium,
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Try scanning a valid EAN-13 / UPC-A barcode or searching by product title.',
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : _discoveredCandidates.isEmpty
+                ? _buildEmptyState(context)
+                : _buildDiscoveredContent(context),
           ),
         ],
       ),
@@ -409,46 +481,49 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
     final theme = Theme.of(context);
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: ThqTokens.space16, vertical: ThqTokens.space12),
+      padding: const EdgeInsets.symmetric(
+        horizontal: ThqTokens.space16,
+        vertical: ThqTokens.space12,
+      ),
       color: theme.colorScheme.surface,
-      child: Row(
-        children: [
-          // Search Input
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              focusNode: _searchFocusNode,
-              textInputAction: TextInputAction.search,
-              onSubmitted: _triggerLookup,
-              decoration: InputDecoration(
-                hintText: 'Scan GTIN / Barcode (e.g. 8901030383748) or enter product name...',
-                prefixIcon: const Icon(Icons.qr_code_scanner),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.clear),
-                        onPressed: () {
-                          _searchController.clear();
-                          setState(() {
-                            _discoveredCandidates = [];
-                            _selectedCandidate = null;
-                            _activeComparison = null;
-                            _searchError = null;
-                          });
-                        },
-                      )
-                    : null,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
-                ),
-                isDense: true,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final searchField = TextField(
+            controller: _searchController,
+            focusNode: _searchFocusNode,
+            textInputAction: TextInputAction.search,
+            onSubmitted: _triggerLookup,
+            decoration: InputDecoration(
+              hintText:
+                  'Scan GTIN / Barcode (e.g. 8901030383748) or enter product name...',
+              prefixIcon: const Icon(Icons.qr_code_scanner),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _searchController.clear();
+                        setState(() {
+                          _discoveredCandidates = [];
+                          _selectedCandidate = null;
+                          _activeComparison = null;
+                          _searchError = null;
+                        });
+                      },
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 10,
               ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
+              ),
+              isDense: true,
             ),
-          ),
-          const SizedBox(width: 12),
+          );
 
-          // Provider Filter Dropdown
-          Container(
+          final providerDropdown = Container(
+            width: constraints.maxWidth < 680 ? constraints.maxWidth : 185,
             padding: const EdgeInsets.symmetric(horizontal: 10),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(ThqTokens.radiusMedium),
@@ -456,13 +531,38 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
             ),
             child: DropdownButtonHideUnderline(
               child: DropdownButton<String>(
+                isExpanded: true,
                 value: _selectedProviderFilter,
                 isDense: true,
                 items: const [
-                  DropdownMenuItem(value: 'all', child: Text('All Providers')),
-                  DropdownMenuItem(value: 'open_product_facts', child: Text('Open Food Facts')),
-                  DropdownMenuItem(value: 'gs1_registry', child: Text('Verified by GS1')),
-                  DropdownMenuItem(value: 'mock_external', child: Text('Mock Catalogue')),
+                  DropdownMenuItem(
+                    value: 'all',
+                    child: Text(
+                      'All Providers',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'open_product_facts',
+                    child: Text(
+                      'Open Food Facts',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'gs1_registry',
+                    child: Text(
+                      'Verified by GS1',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  DropdownMenuItem(
+                    value: 'mock_external',
+                    child: Text(
+                      'Mock Catalogue',
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
                 ],
                 onChanged: (val) {
                   if (val != null) {
@@ -474,20 +574,16 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                 },
               ),
             ),
-          ),
-          const SizedBox(width: 12),
+          );
 
-          // Search Button
-          ThqPrimaryButton(
+          final searchButton = ThqPrimaryButton(
             label: 'Search Intelligence',
             icon: Icons.search,
             busy: _isSearching,
             onPressed: () => _triggerLookup(_searchController.text),
-          ),
-          const SizedBox(width: 8),
+          );
 
-          // Evict Cache Button
-          Tooltip(
+          final evictButton = Tooltip(
             message: 'Evict local 15-minute lookup cache',
             child: IconButton.outlined(
               icon: const Icon(Icons.cached, size: 20),
@@ -495,14 +591,42 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                 final count = _engine.clearCache();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Evicted $count cached product intelligence records.'),
+                    content: Text(
+                      'Evicted $count cached product intelligence records.',
+                    ),
                     duration: const Duration(seconds: 2),
                   ),
                 );
               },
             ),
-          ),
-        ],
+          );
+
+          if (constraints.maxWidth < 680) {
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                SizedBox(width: constraints.maxWidth, child: searchField),
+                providerDropdown,
+                searchButton,
+                evictButton,
+              ],
+            );
+          }
+
+          return Row(
+            children: [
+              Expanded(child: searchField),
+              const SizedBox(width: 12),
+              providerDropdown,
+              const SizedBox(width: 12),
+              searchButton,
+              const SizedBox(width: 8),
+              evictButton,
+            ],
+          );
+        },
       ),
     );
   }
@@ -515,7 +639,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
         children: [
           Icon(
             _isStatusSuccess ? Icons.check_circle : Icons.error_outline,
-            color: _isStatusSuccess ? Colors.green.shade800 : Colors.red.shade800,
+            color: _isStatusSuccess
+                ? Colors.green.shade800
+                : Colors.red.shade800,
             size: 20,
           ),
           const SizedBox(width: 10),
@@ -523,7 +649,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
             child: Text(
               _statusBanner!,
               style: TextStyle(
-                color: _isStatusSuccess ? Colors.green.shade900 : Colors.red.shade900,
+                color: _isStatusSuccess
+                    ? Colors.green.shade900
+                    : Colors.red.shade900,
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
               ),
@@ -555,12 +683,18 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                 color: theme.colorScheme.primaryContainer.withAlpha(90),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.auto_awesome, size: 36, color: theme.colorScheme.primary),
+              child: Icon(
+                Icons.auto_awesome,
+                size: 36,
+                color: theme.colorScheme.primary,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               'External Product Intelligence & GS1 Lookup',
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             const SizedBox(height: 8),
             ConstrainedBox(
@@ -614,7 +748,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
           Container(
             width: 280,
             decoration: BoxDecoration(
-              border: Border(right: BorderSide(color: theme.dividerColor.withAlpha(90))),
+              border: Border(
+                right: BorderSide(color: theme.dividerColor.withAlpha(90)),
+              ),
             ),
             child: ListView.separated(
               itemCount: _discoveredCandidates.length,
@@ -625,7 +761,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                 return ListTile(
                   dense: true,
                   selected: isSelected,
-                  selectedTileColor: theme.colorScheme.primaryContainer.withAlpha(80),
+                  selectedTileColor: theme.colorScheme.primaryContainer
+                      .withAlpha(80),
                   leading: c.imageUrl != null
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(4),
@@ -634,7 +771,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                             width: 36,
                             height: 36,
                             fit: BoxFit.cover,
-                            errorBuilder: (ctx, err, stack) => const Icon(Icons.inventory_2_outlined),
+                            errorBuilder: (ctx, err, stack) =>
+                                const Icon(Icons.inventory_2_outlined),
                           ),
                         )
                       : const Icon(Icons.inventory_2_outlined),
@@ -643,7 +781,9 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                       fontSize: 12,
                     ),
                   ),
@@ -664,7 +804,8 @@ class _SmartProductIntelligenceTabState extends State<SmartProductIntelligenceTa
                   comparison: _activeComparison!,
                   approvedByUserId: widget.session.username,
                   canManage: _canManageInventory,
-                  permissionTooltip: 'Permission required: inventory.manage or owner role',
+                  permissionTooltip:
+                      'Permission required: inventory.manage or owner role',
                   onApplyEnrichment: _applyEnrichment,
                   onDiscard: () {
                     setState(() {

@@ -161,6 +161,7 @@ class _GstReturnsV600PanelState extends State<GstReturnsV600Panel> {
                   SizedBox(
                     width: 340,
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: _registrationId,
                       decoration: const InputDecoration(
                         labelText: 'GST registration',
@@ -896,6 +897,7 @@ class _GstEwaybillV600PanelState extends State<GstEwaybillV600Panel> {
           SizedBox(
             width: 180,
             child: DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _mode,
               decoration: const InputDecoration(
                 labelText: 'Mode',
@@ -994,6 +996,7 @@ class _CancelDialogState extends State<_CancelDialog> {
           mainAxisSize: MainAxisSize.min,
           children: [
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _reason,
               decoration: const InputDecoration(
                 labelText: 'Reason code',

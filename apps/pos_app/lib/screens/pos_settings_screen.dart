@@ -243,28 +243,29 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
     final navService = NavigationService();
     try {
       final results = await Future.wait([
-        navService.load(
-          tenantId: _tenantId,
-          appKey: 'pos',
-        ),
+        navService.load(tenantId: _tenantId, appKey: 'pos'),
         navService.loadUserPreferences('pos'),
       ]);
       final nodes = results[0] as List<AppMenuNode>;
       final prefs = results[1] as ThqUserUiPreferences;
 
-      final thqNodes = nodes.map((n) => ThqNavigationNode(
-        id: n.id,
-        nodeKey: n.nodeKey,
-        nodeType: n.nodeType,
-        moduleKey: n.moduleKey,
-        parentId: n.parentId,
-        label: n.label,
-        iconKey: n.iconKey,
-        sortOrder: n.sortOrder,
-        enabled: n.enabled,
-        collapsedByDefault: n.collapsedByDefault,
-        metadata: n.metadata,
-      )).toList();
+      final thqNodes = nodes
+          .map(
+            (n) => ThqNavigationNode(
+              id: n.id,
+              nodeKey: n.nodeKey,
+              nodeType: n.nodeType,
+              moduleKey: n.moduleKey,
+              parentId: n.parentId,
+              label: n.label,
+              iconKey: n.iconKey,
+              sortOrder: n.sortOrder,
+              enabled: n.enabled,
+              collapsedByDefault: n.collapsedByDefault,
+              metadata: n.metadata,
+            ),
+          )
+          .toList();
 
       final controller = ThqWorkspaceCustomizationController(
         appScope: 'pos',
@@ -432,6 +433,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                       SizedBox(
                         width: 190,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: _paperSize,
                           decoration: const InputDecoration(labelText: 'Paper'),
                           items: const [
@@ -464,6 +466,7 @@ class _PosSettingsScreenState extends State<PosSettingsScreen> {
                   if (_cashDrawer) ...[
                     const SizedBox(height: 9),
                     DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue:
                           const ['standard', 'drawer2'].contains(_drawerCommand)
                           ? _drawerCommand

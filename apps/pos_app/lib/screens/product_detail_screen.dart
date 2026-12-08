@@ -484,7 +484,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         children: [
           _LargeValue(
             label: 'Cost Price',
-            value: _canViewCost ? _money(product.costPrice) : '• • • • (Restricted)',
+            value: _canViewCost
+                ? _money(product.costPrice)
+                : '• • • • (Restricted)',
           ),
 
           _LargeValue(
@@ -1246,6 +1248,7 @@ class _StockAdjustmentDialogState extends State<_StockAdjustmentDialog> {
             const SizedBox(height: 20),
 
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _direction,
               decoration: const InputDecoration(
                 labelText: 'Adjustment Type',

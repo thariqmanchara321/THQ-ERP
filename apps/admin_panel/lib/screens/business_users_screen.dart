@@ -690,6 +690,7 @@ class _AddUserDialogState extends State<_AddUserDialog> {
               const SizedBox(height: 14),
 
               DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _roleKey,
                 decoration: const InputDecoration(
                   labelText: 'Role',

@@ -616,6 +616,7 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _fromLocationId,
                     decoration: InputDecoration(
                       labelText: 'Source Location (Dispatched From) *',
@@ -647,6 +648,7 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _toLocationId,
                     decoration: InputDecoration(
                       labelText: 'Destination Location (Delivered To) *',

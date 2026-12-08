@@ -19,7 +19,8 @@ class AdvancedExpenseReportScreen extends StatefulWidget {
 }
 
 class _AdvancedExpenseReportScreenState
-    extends State<AdvancedExpenseReportScreen> with SingleTickerProviderStateMixin {
+    extends State<AdvancedExpenseReportScreen>
+    with SingleTickerProviderStateMixin {
   final ExpenseService _service = ExpenseService();
   final ExpenseReportExportService _exportService =
       ExpenseReportExportService();
@@ -138,8 +139,12 @@ class _AdvancedExpenseReportScreenState
 
       if (!mounted) return;
 
-      final ds = results[0] is Map ? Map<String, dynamic>.from(results[0] as Map) : <String, dynamic>{};
-      final cats = results[1] is List ? (results[1] as List<ExpenseCategory>) : <ExpenseCategory>[];
+      final ds = results[0] is Map
+          ? Map<String, dynamic>.from(results[0] as Map)
+          : <String, dynamic>{};
+      final cats = results[1] is List
+          ? (results[1] as List<ExpenseCategory>)
+          : <ExpenseCategory>[];
 
       setState(() {
         _dataset = ds;
@@ -150,8 +155,12 @@ class _AdvancedExpenseReportScreenState
         _yardCosts = (ds['yard_costs'] as List? ?? const [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
-        _summary = ds['summary'] is Map ? Map<String, dynamic>.from(ds['summary'] as Map) : {};
-        _prevSummary = ds['previous_summary'] is Map ? Map<String, dynamic>.from(ds['previous_summary'] as Map) : {};
+        _summary = ds['summary'] is Map
+            ? Map<String, dynamic>.from(ds['summary'] as Map)
+            : {};
+        _prevSummary = ds['previous_summary'] is Map
+            ? Map<String, dynamic>.from(ds['previous_summary'] as Map)
+            : {};
         _loading = false;
       });
     } catch (e) {
@@ -217,16 +226,19 @@ class _AdvancedExpenseReportScreenState
           cmp = aVal.compareTo(bVal);
           break;
         case 'category':
-          cmp = (a['category_name']?.toString() ?? '')
-              .compareTo(b['category_name']?.toString() ?? '');
+          cmp = (a['category_name']?.toString() ?? '').compareTo(
+            b['category_name']?.toString() ?? '',
+          );
           break;
         case 'payee':
-          cmp = (a['payee']?.toString() ?? '')
-              .compareTo(b['payee']?.toString() ?? '');
+          cmp = (a['payee']?.toString() ?? '').compareTo(
+            b['payee']?.toString() ?? '',
+          );
           break;
         case 'status':
-          cmp = (a['status']?.toString() ?? '')
-              .compareTo(b['status']?.toString() ?? '');
+          cmp = (a['status']?.toString() ?? '').compareTo(
+            b['status']?.toString() ?? '',
+          );
           break;
         case 'date':
         default:
@@ -304,16 +316,20 @@ class _AdvancedExpenseReportScreenState
       final (reconStatus, reconExceptions) = _checkReconciliation(expenses);
 
       final loc = LocationScopeService.selectedLocation(widget.session);
-      final locLabel =
-          loc == null ? 'All Stores' : '${loc.code} • ${loc.name}';
+      final locLabel = loc == null ? 'All Stores' : '${loc.code} • ${loc.name}';
 
       final enrichedSummary = {
         ..._summary,
         'average': expenses.isNotEmpty
-            ? (expenses.map((e) => (e['total_amount'] as num? ?? 0).toDouble()).reduce((a, b) => a + b) / expenses.length)
+            ? (expenses
+                      .map((e) => (e['total_amount'] as num? ?? 0).toDouble())
+                      .reduce((a, b) => a + b) /
+                  expenses.length)
             : 0.0,
         'largest': expenses.isNotEmpty
-            ? expenses.map((e) => (e['total_amount'] as num? ?? 0).toDouble()).reduce((a, b) => a > b ? a : b)
+            ? expenses
+                  .map((e) => (e['total_amount'] as num? ?? 0).toDouble())
+                  .reduce((a, b) => a > b ? a : b)
             : 0.0,
       };
 
@@ -377,9 +393,15 @@ class _AdvancedExpenseReportScreenState
         expenseId: expId,
       );
       if (!mounted) return;
-      final origin = detail['origin'] is Map ? Map<String, dynamic>.from(detail['origin'] as Map) : {};
-      final journals = detail['journals'] is List ? (detail['journals'] as List) : [];
-      final history = detail['history'] is List ? (detail['history'] as List) : [];
+      final origin = detail['origin'] is Map
+          ? Map<String, dynamic>.from(detail['origin'] as Map)
+          : {};
+      final journals = detail['journals'] is List
+          ? (detail['journals'] as List)
+          : [];
+      final history = detail['history'] is List
+          ? (detail['history'] as List)
+          : [];
 
       await showThqDialog<void>(
         context: context,
@@ -404,17 +426,27 @@ class _AdvancedExpenseReportScreenState
                       children: [
                         Text(
                           expense['category_name']?.toString() ?? 'Category',
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 16,
+                          ),
                         ),
                         Text(
                           '${expense['expense_date']} • Payee: ${expense['payee'] ?? '—'}',
-                          style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                          style: TextStyle(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
                     Text(
                       _m(expense['total_amount'] as num? ?? 0),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
                     ),
                   ],
                 ),
@@ -422,7 +454,9 @@ class _AdvancedExpenseReportScreenState
                 Container(
                   padding: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .5),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surfaceContainerHighest.withValues(alpha: .5),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -430,10 +464,15 @@ class _AdvancedExpenseReportScreenState
                     children: [
                       Text('Description: ${expense['description'] ?? '—'}'),
                       const SizedBox(height: 4),
-                      Text('Payment: ${expense['payment_method']?.toString().toUpperCase()} • Reference: ${expense['reference_number'] ?? '—'}'),
+                      Text(
+                        'Payment: ${expense['payment_method']?.toString().toUpperCase()} • Reference: ${expense['reference_number'] ?? '—'}',
+                      ),
                       const SizedBox(height: 4),
-                      Text('Store: ${origin['location_name'] ?? expense['location_name'] ?? '—'} • Device: ${origin['device_name'] ?? expense['device_name'] ?? '—'}'),
-                      if (expense['notes'] != null && expense['notes'].toString().isNotEmpty) ...[
+                      Text(
+                        'Store: ${origin['location_name'] ?? expense['location_name'] ?? '—'} • Device: ${origin['device_name'] ?? expense['device_name'] ?? '—'}',
+                      ),
+                      if (expense['notes'] != null &&
+                          expense['notes'].toString().isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text('Notes: ${expense['notes']}'),
                       ],
@@ -441,7 +480,10 @@ class _AdvancedExpenseReportScreenState
                   ),
                 ),
                 const Divider(height: 24),
-                const Text('Authoritative Accounting Journal Evidence', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Authoritative Accounting Journal Evidence',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
                 if (journals.isEmpty)
                   Container(
@@ -451,7 +493,10 @@ class _AdvancedExpenseReportScreenState
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(color: Colors.amber.shade300),
                     ),
-                    child: const Text('No posted journal found for this expense.', style: TextStyle(color: Colors.brown)),
+                    child: const Text(
+                      'No posted journal found for this expense.',
+                      style: TextStyle(color: Colors.brown),
+                    ),
                   )
                 else
                   ...journals.map((j) {
@@ -459,13 +504,23 @@ class _AdvancedExpenseReportScreenState
                     return ListTile(
                       dense: true,
                       contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.menu_book_outlined, color: Colors.indigo),
-                      title: Text('${jMap['entry_number']} • Status: ${jMap['status']}'),
-                      subtitle: Text('${jMap['entry_date']} • ${jMap['description']}'),
+                      leading: const Icon(
+                        Icons.menu_book_outlined,
+                        color: Colors.indigo,
+                      ),
+                      title: Text(
+                        '${jMap['entry_number']} • Status: ${jMap['status']}',
+                      ),
+                      subtitle: Text(
+                        '${jMap['entry_date']} • ${jMap['description']}',
+                      ),
                     );
                   }),
                 const Divider(height: 24),
-                const Text('Audit & Modification History', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Audit & Modification History',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 6),
                 if (history.isEmpty)
                   const Text('No prior revisions recorded.')
@@ -518,21 +573,39 @@ class _AdvancedExpenseReportScreenState
       0.0,
       (acc, e) => acc + (e['round_off'] as num? ?? 0).toDouble(),
     );
-    final avgExpense = expenses.isNotEmpty ? totalAmount / expenses.length : 0.0;
+    final avgExpense = expenses.isNotEmpty
+        ? totalAmount / expenses.length
+        : 0.0;
     final largestExpense = expenses.isNotEmpty
-        ? expenses.map((e) => (e['total_amount'] as num? ?? 0).toDouble()).reduce((a, b) => a > b ? a : b)
+        ? expenses
+              .map((e) => (e['total_amount'] as num? ?? 0).toDouble())
+              .reduce((a, b) => a > b ? a : b)
         : 0.0;
 
     final cashPaid = expenses
-        .where((e) => (e['payment_method']?.toString().toLowerCase() ?? '') == 'cash')
-        .fold<double>(0.0, (acc, e) => acc + (e['total_amount'] as num? ?? 0).toDouble());
+        .where(
+          (e) =>
+              (e['payment_method']?.toString().toLowerCase() ?? '') == 'cash',
+        )
+        .fold<double>(
+          0.0,
+          (acc, e) => acc + (e['total_amount'] as num? ?? 0).toDouble(),
+        );
     final bankPaid = expenses
-        .where((e) => (e['payment_method']?.toString().toLowerCase() ?? '') == 'bank')
-        .fold<double>(0.0, (acc, e) => acc + (e['total_amount'] as num? ?? 0).toDouble());
+        .where(
+          (e) =>
+              (e['payment_method']?.toString().toLowerCase() ?? '') == 'bank',
+        )
+        .fold<double>(
+          0.0,
+          (acc, e) => acc + (e['total_amount'] as num? ?? 0).toDouble(),
+        );
     final otherPaid = totalAmount - cashPaid - bankPaid;
 
     final prevTotal = (_prevSummary['total'] as num? ?? 0).toDouble();
-    final variancePct = prevTotal > 0 ? ((totalAmount - prevTotal) / prevTotal) * 100 : 0.0;
+    final variancePct = prevTotal > 0
+        ? ((totalAmount - prevTotal) / prevTotal) * 100
+        : 0.0;
 
     return Scaffold(
       appBar: AppBar(
@@ -547,7 +620,9 @@ class _AdvancedExpenseReportScreenState
               '${_dateFormat.format(_from)} to ${_dateFormat.format(_to)} • Reconciled: $reconStatus',
               style: TextStyle(
                 fontSize: 11,
-                color: reconStatus == 'Passed' ? Colors.green.shade700 : Colors.amber.shade900,
+                color: reconStatus == 'Passed'
+                    ? Colors.green.shade700
+                    : Colors.amber.shade900,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -578,6 +653,8 @@ class _AdvancedExpenseReportScreenState
         ],
         bottom: TabBar(
           controller: _tabController,
+          isScrollable: true,
+          tabAlignment: TabAlignment.start,
           tabs: [
             const Tab(text: 'Expense Register'),
             const Tab(text: 'Category Analysis'),
@@ -593,180 +670,319 @@ class _AdvancedExpenseReportScreenState
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.error_outline, size: 40, color: Colors.red),
-                      const SizedBox(height: 8),
-                      Text(_error!),
-                      const SizedBox(height: 12),
-                      FilledButton(onPressed: _loadData, child: const Text('Retry')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 40, color: Colors.red),
+                  const SizedBox(height: 8),
+                  Text(_error!),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed: _loadData,
+                    child: const Text('Retry'),
                   ),
-                )
-              : Column(
-                  children: [
-                    // Date Presets & Filter Row
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: scheme.surface,
-                        border: Border(bottom: BorderSide(color: scheme.outlineVariant)),
+                ],
+              ),
+            )
+          : Column(
+              children: [
+                // Date Presets & Filter Row
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface,
+                    border: Border(
+                      bottom: BorderSide(color: scheme.outlineVariant),
+                    ),
+                  ),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      // Preset Chips
+                      _presetChip('Today', 'today'),
+                      _presetChip('Yesterday', 'yesterday'),
+                      _presetChip('This Week', 'this_week'),
+                      _presetChip('This Month', 'this_month'),
+                      _presetChip('Last Month', 'last_month'),
+                      _presetChip('YTD', 'ytd'),
+                      ActionChip(
+                        avatar: const Icon(Icons.calendar_today, size: 14),
+                        label: Text(
+                          _preset == 'custom'
+                              ? '${_dateFormat.format(_from)} - ${_dateFormat.format(_to)}'
+                              : 'Custom',
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        onPressed: _customDateRange,
                       ),
-                      child: Row(
-                        children: [
-                          // Preset Chips
-                          SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                _presetChip('Today', 'today'),
-                                _presetChip('Yesterday', 'yesterday'),
-                                _presetChip('This Week', 'this_week'),
-                                _presetChip('This Month', 'this_month'),
-                                _presetChip('Last Month', 'last_month'),
-                                _presetChip('YTD', 'ytd'),
-                                const SizedBox(width: 4),
-                                ActionChip(
-                                  avatar: const Icon(Icons.calendar_today, size: 14),
-                                  label: Text(
-                                    _preset == 'custom'
-                                        ? '${_dateFormat.format(_from)} - ${_dateFormat.format(_to)}'
-                                        : 'Custom',
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                  onPressed: _customDateRange,
-                                ),
-                              ],
+                      // Search Box
+                      SizedBox(
+                        width: (MediaQuery.sizeOf(context).width - 40).clamp(
+                          160.0,
+                          220.0,
+                        ),
+                        child: TextField(
+                          controller: _searchCtrl,
+                          style: const TextStyle(fontSize: 12),
+                          decoration: InputDecoration(
+                            hintText: 'Search number, payee, notes...',
+                            prefixIcon: const Icon(Icons.search, size: 16),
+                            isDense: true,
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 8,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          const Spacer(),
-                          // Search Box
-                          SizedBox(
-                            width: 220,
-                            height: 34,
-                            child: TextField(
-                              controller: _searchCtrl,
-                              style: const TextStyle(fontSize: 12),
-                              decoration: InputDecoration(
-                                hintText: 'Search number, payee, notes...',
-                                prefixIcon: const Icon(Icons.search, size: 16),
-                                isDense: true,
-                                contentPadding: const EdgeInsets.symmetric(vertical: 6),
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(8),
+                          onChanged: (_) => setState(() {}),
+                        ),
+                      ),
+                      // Category Filter Dropdown
+                      SizedBox(
+                        width: 155,
+                        child: DropdownButton<String?>(
+                          isExpanded: true,
+                          isDense: true,
+                          value: _selectedCategory,
+                          hint: const Text(
+                            'All Categories',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          underline: const SizedBox(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurface,
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: null,
+                              child: Text(
+                                'All Categories',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ..._categories.map(
+                              (c) => DropdownMenuItem(
+                                value: c.id,
+                                child: Text(
+                                  c.name,
+                                  overflow: TextOverflow.ellipsis,
                                 ),
                               ),
-                              onChanged: (_) => setState(() {}),
                             ),
-                          ),
-                          const SizedBox(width: 8),
-                          // Category Filter Dropdown
-                          DropdownButton<String?>(
-                            value: _selectedCategory,
-                            hint: const Text('All Categories', style: TextStyle(fontSize: 12)),
-                            underline: const SizedBox(),
-                            style: TextStyle(fontSize: 12, color: scheme.onSurface),
-                            items: [
-                              const DropdownMenuItem(value: null, child: Text('All Categories')),
-                              ..._categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))),
-                            ],
-                            onChanged: (v) => setState(() => _selectedCategory = v),
-                          ),
-                          const SizedBox(width: 8),
-                          // Payment Method Filter
-                          DropdownButton<String?>(
-                            value: _selectedPaymentMethod,
-                            hint: const Text('All Payments', style: TextStyle(fontSize: 12)),
-                            underline: const SizedBox(),
-                            style: TextStyle(fontSize: 12, color: scheme.onSurface),
-                            items: const [
-                              DropdownMenuItem(value: null, child: Text('All Payments')),
-                              DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                              DropdownMenuItem(value: 'bank', child: Text('Bank')),
-                              DropdownMenuItem(value: 'upi', child: Text('UPI')),
-                              DropdownMenuItem(value: 'card', child: Text('Card')),
-                              DropdownMenuItem(value: 'cheque', child: Text('Cheque')),
-                            ],
-                            onChanged: (v) => setState(() => _selectedPaymentMethod = v),
-                          ),
-                          const SizedBox(width: 8),
-                          DropdownButton<String?>(
-                            value: _selectedStatus,
-                            hint: const Text('All Statuses', style: TextStyle(fontSize: 12)),
-                            underline: const SizedBox(),
-                            style: TextStyle(fontSize: 12, color: scheme.onSurface),
-                            items: const [
-                              DropdownMenuItem(value: null, child: Text('All Statuses')),
-                              DropdownMenuItem(value: 'posted', child: Text('Posted')),
-                              DropdownMenuItem(value: 'draft', child: Text('Draft')),
-                              DropdownMenuItem(value: 'cancelled', child: Text('Cancelled')),
-                            ],
-                            onChanged: (v) => setState(() => _selectedStatus = v),
-                          ),
-                        ],
+                          ],
+                          onChanged: (v) =>
+                              setState(() => _selectedCategory = v),
+                        ),
                       ),
-                    ),
-
-                    // Top KPI Metric Cards (C3)
-                    Container(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                      color: scheme.surfaceContainerHighest.withValues(alpha: .25),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          return SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                _kpiCard('TOTAL POSTED', _m(totalAmount), Icons.account_balance_wallet_outlined, Colors.indigo),
-                                _kpiCard('BEFORE TAX', _m(totalNet), Icons.receipt_outlined, Colors.blueGrey),
-                                _kpiCard('EXPENSE TAX', _m(totalTax), Icons.account_balance_outlined, Colors.teal),
-                                _kpiCard('ROUND OFF', _m(totalRound), Icons.toll_outlined, Colors.grey),
-                                _kpiCard('COUNT', '${expenses.length}', Icons.format_list_numbered_rounded, Colors.deepPurple),
-                                _kpiCard('AVERAGE', _m(avgExpense), Icons.analytics_outlined, Colors.blue),
-                                _kpiCard('LARGEST', _m(largestExpense), Icons.arrow_upward_rounded, Colors.purple),
-                                _kpiCard('CASH PAID', _m(cashPaid), Icons.payments_outlined, Colors.green),
-                                _kpiCard('BANK PAID', _m(bankPaid), Icons.account_balance_outlined, Colors.cyan),
-                                _kpiCard('OTHER PAID', _m(otherPaid), Icons.credit_card_outlined, Colors.orange),
-                                _kpiCard(
-                                  'VS PRIOR PERIOD',
-                                  prevTotal > 0
-                                      ? '${variancePct >= 0 ? '+' : ''}${variancePct.toStringAsFixed(1)}%'
-                                      : 'N/A',
-                                  Icons.compare_arrows_rounded,
-                                  variancePct > 0 ? Colors.red : Colors.green,
-                                ),
-                              ],
+                      // Payment Method Filter
+                      SizedBox(
+                        width: 135,
+                        child: DropdownButton<String?>(
+                          isExpanded: true,
+                          isDense: true,
+                          value: _selectedPaymentMethod,
+                          hint: const Text(
+                            'All Payments',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          underline: const SizedBox(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurface,
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: null,
+                              child: Text(
+                                'All Payments',
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ),
-                          );
-                        },
+                            DropdownMenuItem(
+                              value: 'cash',
+                              child: Text('Cash'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'bank',
+                              child: Text('Bank'),
+                            ),
+                            DropdownMenuItem(value: 'upi', child: Text('UPI')),
+                            DropdownMenuItem(
+                              value: 'card',
+                              child: Text('Card'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'cheque',
+                              child: Text('Cheque'),
+                            ),
+                          ],
+                          onChanged: (v) =>
+                              setState(() => _selectedPaymentMethod = v),
+                        ),
                       ),
-                    ),
-
-                    // Tab View
-                    Expanded(
-                      child: TabBarView(
-                        controller: _tabController,
-                        children: [
-                          // Tab 1: Expense Register Table (C4)
-                          _buildRegisterView(expenses, scheme),
-
-                          // Tab 2: Category Analysis (C6)
-                          _buildCategoryAnalysisView(expenses, scheme),
-
-                          // Tab 3: Daily Trends (C7)
-                          _buildDailyTrendsView(expenses, scheme),
-
-                          // Tab 4: Material Yard or Reconciliation (C8 / C10)
-                          _dataset['yard_module_enabled'] == true
-                              ? _buildMaterialYardView(scheme)
-                              : _buildReconciliationView(reconStatus, reconExceptions, scheme),
-                        ],
+                      SizedBox(
+                        width: 130,
+                        child: DropdownButton<String?>(
+                          isExpanded: true,
+                          isDense: true,
+                          value: _selectedStatus,
+                          hint: const Text(
+                            'All Statuses',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                          underline: const SizedBox(),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: scheme.onSurface,
+                          ),
+                          items: const [
+                            DropdownMenuItem(
+                              value: null,
+                              child: Text(
+                                'All Statuses',
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            DropdownMenuItem(
+                              value: 'posted',
+                              child: Text('Posted'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'draft',
+                              child: Text('Draft'),
+                            ),
+                            DropdownMenuItem(
+                              value: 'cancelled',
+                              child: Text('Cancelled'),
+                            ),
+                          ],
+                          onChanged: (v) => setState(() => _selectedStatus = v),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
+
+                // Top KPI Metric Cards (C3)
+                Container(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  color: scheme.surfaceContainerHighest.withValues(alpha: .25),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      return SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: [
+                            _kpiCard(
+                              'TOTAL POSTED',
+                              _m(totalAmount),
+                              Icons.account_balance_wallet_outlined,
+                              Colors.indigo,
+                            ),
+                            _kpiCard(
+                              'BEFORE TAX',
+                              _m(totalNet),
+                              Icons.receipt_outlined,
+                              Colors.blueGrey,
+                            ),
+                            _kpiCard(
+                              'EXPENSE TAX',
+                              _m(totalTax),
+                              Icons.account_balance_outlined,
+                              Colors.teal,
+                            ),
+                            _kpiCard(
+                              'ROUND OFF',
+                              _m(totalRound),
+                              Icons.toll_outlined,
+                              Colors.grey,
+                            ),
+                            _kpiCard(
+                              'COUNT',
+                              '${expenses.length}',
+                              Icons.format_list_numbered_rounded,
+                              Colors.deepPurple,
+                            ),
+                            _kpiCard(
+                              'AVERAGE',
+                              _m(avgExpense),
+                              Icons.analytics_outlined,
+                              Colors.blue,
+                            ),
+                            _kpiCard(
+                              'LARGEST',
+                              _m(largestExpense),
+                              Icons.arrow_upward_rounded,
+                              Colors.purple,
+                            ),
+                            _kpiCard(
+                              'CASH PAID',
+                              _m(cashPaid),
+                              Icons.payments_outlined,
+                              Colors.green,
+                            ),
+                            _kpiCard(
+                              'BANK PAID',
+                              _m(bankPaid),
+                              Icons.account_balance_outlined,
+                              Colors.cyan,
+                            ),
+                            _kpiCard(
+                              'OTHER PAID',
+                              _m(otherPaid),
+                              Icons.credit_card_outlined,
+                              Colors.orange,
+                            ),
+                            _kpiCard(
+                              'VS PRIOR PERIOD',
+                              prevTotal > 0
+                                  ? '${variancePct >= 0 ? '+' : ''}${variancePct.toStringAsFixed(1)}%'
+                                  : 'N/A',
+                              Icons.compare_arrows_rounded,
+                              variancePct > 0 ? Colors.red : Colors.green,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                // Tab View
+                Expanded(
+                  child: TabBarView(
+                    controller: _tabController,
+                    children: [
+                      // Tab 1: Expense Register Table (C4)
+                      _buildRegisterView(expenses, scheme),
+
+                      // Tab 2: Category Analysis (C6)
+                      _buildCategoryAnalysisView(expenses, scheme),
+
+                      // Tab 3: Daily Trends (C7)
+                      _buildDailyTrendsView(expenses, scheme),
+
+                      // Tab 4: Material Yard or Reconciliation (C8 / C10)
+                      _dataset['yard_module_enabled'] == true
+                          ? _buildMaterialYardView(scheme)
+                          : _buildReconciliationView(
+                              reconStatus,
+                              reconExceptions,
+                              scheme,
+                            ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
     );
   }
 
@@ -868,11 +1084,17 @@ class _AdvancedExpenseReportScreenState
                 child: Container(
                   height: 44,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
-                  color: isEven ? Colors.transparent : scheme.surfaceContainerHighest.withValues(alpha: .2),
+                  color: isEven
+                      ? Colors.transparent
+                      : scheme.surfaceContainerHighest.withValues(alpha: .2),
                   child: Row(
                     children: [
                       _rowCell(e['expense_date']?.toString() ?? '', 2),
-                      _rowCell(e['expense_number']?.toString() ?? '', 2, isBold: true),
+                      _rowCell(
+                        e['expense_number']?.toString() ?? '',
+                        2,
+                        isBold: true,
+                      ),
                       _rowCell(e['category_name']?.toString() ?? '', 3),
                       _rowCell(
                         e['payee']?.toString().isNotEmpty == true
@@ -880,15 +1102,34 @@ class _AdvancedExpenseReportScreenState
                             : (e['description']?.toString() ?? ''),
                         4,
                       ),
-                      _rowCell(e['payment_method']?.toString().toUpperCase() ?? '', 2),
-                      _rowCell(_m(e['amount'] as num? ?? 0), 2, align: TextAlign.right),
-                      _rowCell(_m(e['tax_amount'] as num? ?? 0), 2, align: TextAlign.right),
-                      _rowCell(_m(e['total_amount'] as num? ?? 0), 2, isBold: true, align: TextAlign.right),
+                      _rowCell(
+                        e['payment_method']?.toString().toUpperCase() ?? '',
+                        2,
+                      ),
+                      _rowCell(
+                        _m(e['amount'] as num? ?? 0),
+                        2,
+                        align: TextAlign.right,
+                      ),
+                      _rowCell(
+                        _m(e['tax_amount'] as num? ?? 0),
+                        2,
+                        align: TextAlign.right,
+                      ),
+                      _rowCell(
+                        _m(e['total_amount'] as num? ?? 0),
+                        2,
+                        isBold: true,
+                        align: TextAlign.right,
+                      ),
                       Expanded(
                         flex: 2,
                         child: Center(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
                               color: e['status'] == 'posted'
                                   ? Colors.green.shade50
@@ -927,7 +1168,12 @@ class _AdvancedExpenseReportScreenState
     );
   }
 
-  Widget _headerCell(String label, String col, int flex, {TextAlign align = TextAlign.left}) {
+  Widget _headerCell(
+    String label,
+    String col,
+    int flex, {
+    TextAlign align = TextAlign.left,
+  }) {
     final isSelected = _sortColumn == col;
     return Expanded(
       flex: flex,
@@ -946,8 +1192,8 @@ class _AdvancedExpenseReportScreenState
           mainAxisAlignment: align == TextAlign.right
               ? MainAxisAlignment.end
               : align == TextAlign.center
-                  ? MainAxisAlignment.center
-                  : MainAxisAlignment.start,
+              ? MainAxisAlignment.center
+              : MainAxisAlignment.start,
           children: [
             Text(
               label,
@@ -964,7 +1210,12 @@ class _AdvancedExpenseReportScreenState
     );
   }
 
-  Widget _rowCell(String text, int flex, {bool isBold = false, TextAlign align = TextAlign.left}) {
+  Widget _rowCell(
+    String text,
+    int flex, {
+    bool isBold = false,
+    TextAlign align = TextAlign.left,
+  }) {
     return Expanded(
       flex: flex,
       child: Text(
@@ -986,7 +1237,9 @@ class _AdvancedExpenseReportScreenState
   ) {
     final catAnalysis = _buildCategoryAnalysis(expenses);
     if (catAnalysis.isEmpty) {
-      return const Center(child: Text('No categories recorded in this period.'));
+      return const Center(
+        child: Text('No categories recorded in this period.'),
+      );
     }
 
     return Padding(
@@ -1027,18 +1280,27 @@ class _AdvancedExpenseReportScreenState
                     children: [
                       Text(
                         c['category_name']?.toString() ?? '',
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: scheme.primaryContainer,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
                           '${c['expense_count']} txns',
-                          style: TextStyle(fontSize: 10, color: scheme.onPrimaryContainer),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: scheme.onPrimaryContainer,
+                          ),
                         ),
                       ),
                     ],
@@ -1057,11 +1319,17 @@ class _AdvancedExpenseReportScreenState
                     children: [
                       Text(
                         _m(c['total'] as num? ?? 0),
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
                       ),
                       Text(
                         '${pct.toStringAsFixed(1)}% of total • Avg ${_m(c['average'] as num? ?? 0)}',
-                        style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
                   ),
@@ -1111,7 +1379,10 @@ class _AdvancedExpenseReportScreenState
                   ),
                   trailing: Text(
                     _m(d['total'] as num? ?? 0),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
                   ),
                 );
               },
@@ -1155,7 +1426,10 @@ class _AdvancedExpenseReportScreenState
                   child: Text(
                     'Material Yard Operating Costs: Direct load costs (Diesel, Driver wages, Freight, Loading) '
                     'are distinguished from inventory purchases and invoice line charges to prevent double-counting.',
-                    style: TextStyle(fontSize: 11.5, color: Colors.brown.shade900),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      color: Colors.brown.shade900,
+                    ),
                   ),
                 ),
               ],
@@ -1178,14 +1452,24 @@ class _AdvancedExpenseReportScreenState
                       ),
                       const SizedBox(width: 8),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 1,
+                        ),
                         decoration: BoxDecoration(
                           color: scheme.surfaceContainerHighest,
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          y['cost_kind']?.toString().replaceAll('_', ' ').toUpperCase() ?? '',
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.bold),
+                          y['cost_kind']
+                                  ?.toString()
+                                  .replaceAll('_', ' ')
+                                  .toUpperCase() ??
+                              '',
+                          style: const TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -1195,7 +1479,10 @@ class _AdvancedExpenseReportScreenState
                   ),
                   trailing: Text(
                     _m(y['amount'] as num? ?? 0),
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 13,
+                    ),
                   ),
                 );
               },
@@ -1219,7 +1506,9 @@ class _AdvancedExpenseReportScreenState
           Row(
             children: [
               Icon(
-                status == 'Passed' ? Icons.check_circle : Icons.warning_amber_rounded,
+                status == 'Passed'
+                    ? Icons.check_circle
+                    : Icons.warning_amber_rounded,
                 color: status == 'Passed' ? Colors.green : Colors.red,
                 size: 28,
               ),
@@ -1232,14 +1521,19 @@ class _AdvancedExpenseReportScreenState
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: status == 'Passed' ? Colors.green.shade800 : Colors.red.shade800,
+                      color: status == 'Passed'
+                          ? Colors.green.shade800
+                          : Colors.red.shade800,
                     ),
                   ),
                   Text(
                     status == 'Passed'
                         ? 'Every posted expense in this period has a matching, balanced financial journal.'
                         : '${exceptions.length} discrepancy(ies) detected between source expenses and journals.',
-                    style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -1261,7 +1555,10 @@ class _AdvancedExpenseReportScreenState
                   Expanded(
                     child: Text(
                       'All source transactions, tax accounts, and payment credits reconcile 100% with the general ledger.',
-                      style: TextStyle(color: Colors.green, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        color: Colors.green,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ],
@@ -1289,7 +1586,10 @@ class _AdvancedExpenseReportScreenState
                     subtitle: Text(ex['note']?.toString() ?? ''),
                     trailing: Text(
                       _m(ex['amount'] as num? ?? 0),
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.red,
+                      ),
                     ),
                   );
                 },

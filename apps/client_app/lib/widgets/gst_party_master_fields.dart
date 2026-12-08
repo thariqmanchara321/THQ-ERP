@@ -66,6 +66,7 @@ class GstPartyMasterFields extends StatelessWidget {
       animation: controller,
       builder: (context, _) {
         final statusField = DropdownButtonFormField<String>(
+          isExpanded: true,
           initialValue: controller.registrationType,
           decoration: const InputDecoration(
             labelText: 'GST Status',

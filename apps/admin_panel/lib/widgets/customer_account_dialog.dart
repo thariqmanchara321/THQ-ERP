@@ -169,6 +169,7 @@ class _CustomerAccountDialogState extends State<CustomerAccountDialog> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: method,
                     decoration: const InputDecoration(
                       labelText: 'Payment method',
@@ -316,14 +317,16 @@ class _CustomerAccountDialogState extends State<CustomerAccountDialog> {
                             : Icons.check_circle_outline,
                       ),
                       title: Text(
-                        _number(_account['unallocated_advance']) > 0.005 && outstanding <= 0.005
+                        _number(_account['unallocated_advance']) > 0.005 &&
+                                outstanding <= 0.005
                             ? 'On-account advance deposit / credit'
                             : (_number(_account['unallocated_advance']) > 0.005
-                                ? 'Net outstanding (${_money(_account['unallocated_advance'])} advance credited)'
-                                : 'Outstanding balance'),
+                                  ? 'Net outstanding (${_money(_account['unallocated_advance'])} advance credited)'
+                                  : 'Outstanding balance'),
                       ),
                       trailing: Text(
-                        _number(_account['unallocated_advance']) > 0.005 && outstanding <= 0.005
+                        _number(_account['unallocated_advance']) > 0.005 &&
+                                outstanding <= 0.005
                             ? '-${_money(_account['unallocated_advance'])}'
                             : _money(outstanding),
                         style: const TextStyle(

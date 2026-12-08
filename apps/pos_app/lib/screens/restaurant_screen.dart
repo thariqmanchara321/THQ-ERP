@@ -3625,6 +3625,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: DropdownButtonFormField<int>(
+                            isExpanded: true,
                             initialValue: movingGuests,
                             decoration: const InputDecoration(
                               labelText: 'Guests moving',
@@ -5602,6 +5603,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                       SizedBox(
                         width: 132,
                         child: DropdownButtonFormField<String>(
+                          isExpanded: true,
                           initialValue: discountType,
                           dropdownColor: scheme.surface,
                           style: TextStyle(color: scheme.onSurface),
@@ -6887,6 +6889,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                             children: [
                               Expanded(
                                 child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: status,
                                   decoration: const InputDecoration(
                                     labelText: 'Operational status',
@@ -6919,6 +6922,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: DropdownButtonFormField<String>(
+                                  isExpanded: true,
                                   initialValue: shape,
                                   decoration: const InputDecoration(
                                     labelText: 'Shape',
@@ -7732,6 +7736,7 @@ class _RestaurantScreenState extends State<RestaurantScreen> {
                                           ),
                                           const SizedBox(height: 9),
                                           DropdownButtonFormField<String>(
+                                            isExpanded: true,
                                             key: ValueKey(
                                               'shape-${selectedTable['id']}-'
                                               '${selectedTable['shape']}',

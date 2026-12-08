@@ -53,7 +53,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
   bool _isCameraOpen = false;
 
   // Active filters
-  String _activeFilter = 'all'; // 'all', 'pending', 'received', 'missing', 'damaged_rejected', 'excess'
+  String _activeFilter =
+      'all'; // 'all', 'pending', 'received', 'missing', 'damaged_rejected', 'excess'
   String _searchItemQuery = '';
 
   // Setup view lists
@@ -113,14 +114,13 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
 
   Future<void> _loadSuppliers() async {
     try {
-      final list = await SupplierService().getSuppliers(tenantId: widget.session.business.id);
+      final list = await SupplierService().getSuppliers(
+        tenantId: widget.session.business.id,
+      );
       if (mounted) {
         setState(() {
           _availableSuppliers = list
-              .map((s) => {
-                    'id': s.id,
-                    'name': s.name,
-                  })
+              .map((s) => {'id': s.id, 'name': s.name})
               .toList();
         });
       }
@@ -130,7 +130,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
   Future<void> _loadReceivableOrders() async {
     setState(() => _isLoadingOrders = true);
     try {
-      final locId = LocationScopeService.selectedLocationId.value ??
+      final locId =
+          LocationScopeService.selectedLocationId.value ??
           LocationScopeService.currentForRead(widget.session);
 
       final list = await _receivingService.listReceivablePurchaseOrders(
@@ -159,7 +160,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
   Future<void> _loadPastGrns() async {
     setState(() => _isLoadingGrns = true);
     try {
-      final locId = LocationScopeService.selectedLocationId.value ??
+      final locId =
+          LocationScopeService.selectedLocationId.value ??
           LocationScopeService.currentForRead(widget.session);
 
       final list = await _receivingService.listPastGoodsReceipts(
@@ -236,19 +238,25 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     if (_directSupplierId == null || _directSupplierId!.isEmpty) {
       ThqNotify.showSnackBar(
         context,
-        const SnackBar(content: Text('Please select a supplier for direct inward.')),
+        const SnackBar(
+          content: Text('Please select a supplier for direct inward.'),
+        ),
       );
       return;
     }
 
-    final locId = LocationScopeService.selectedLocationId.value ??
+    final locId =
+        LocationScopeService.selectedLocationId.value ??
         LocationScopeService.currentForRead(widget.session);
-    final locName = LocationScopeService.selectedLocation(widget.session)?.name ?? 'Store';
+    final locName =
+        LocationScopeService.selectedLocation(widget.session)?.name ?? 'Store';
 
     if (locId == null) {
       ThqNotify.showSnackBar(
         context,
-        const SnackBar(content: Text('Please select a location for direct inward.')),
+        const SnackBar(
+          content: Text('Please select a location for direct inward.'),
+        ),
       );
       return;
     }
@@ -256,7 +264,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     final invNum = _directSupplierInvoice.text.trim();
     final session = PurchaseReceivingSession(
       id: const Uuid().v4(),
-      sessionName: 'Direct Inward • ${invNum.isNotEmpty ? invNum : "Unreferenced"}',
+      sessionName:
+          'Direct Inward • ${invNum.isNotEmpty ? invNum : "Unreferenced"}',
       tenantId: widget.session.business.id,
       locationId: locId,
       locationName: locName,
@@ -294,7 +303,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     // 1. Local match against session items
     PurchaseReceivingItem? matchedItem;
     for (final item in session.items) {
-      if (item.barcode != null && item.barcode!.toLowerCase() == cleanCode.toLowerCase()) {
+      if (item.barcode != null &&
+          item.barcode!.toLowerCase() == cleanCode.toLowerCase()) {
         matchedItem = item;
         break;
       }
@@ -377,13 +387,19 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     var list = session.items;
 
     if (_activeFilter == 'pending') {
-      list = list.where((i) => i.receivedQuantity == 0 && i.remainingExpectedQuantity > 0).toList();
+      list = list
+          .where(
+            (i) => i.receivedQuantity == 0 && i.remainingExpectedQuantity > 0,
+          )
+          .toList();
     } else if (_activeFilter == 'received') {
       list = list.where((i) => i.receivedQuantity > 0).toList();
     } else if (_activeFilter == 'missing') {
       list = list.where((i) => i.isMissing).toList();
     } else if (_activeFilter == 'damaged_rejected') {
-      list = list.where((i) => i.damagedQuantity > 0 || i.rejectedQuantity > 0).toList();
+      list = list
+          .where((i) => i.damagedQuantity > 0 || i.rejectedQuantity > 0)
+          .toList();
     } else if (_activeFilter == 'excess') {
       list = list.where((i) => i.excessQuantity > 0 || i.isUnexpected).toList();
     }
@@ -412,8 +428,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
         body: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _activeSession == null
-                ? _buildSetupView(colors)
-                : _buildActiveReceivingView(colors),
+            ? _buildSetupView(colors)
+            : _buildActiveReceivingView(colors),
       ),
     );
   }
@@ -421,7 +437,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
   // --- Setup / PO Selection View ---
 
   Widget _buildSetupView(ColorScheme colors) {
-    final sessionLocation = LocationScopeService.selectedLocation(widget.session);
+    final sessionLocation = LocationScopeService.selectedLocation(
+      widget.session,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -434,7 +452,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
             color: colors.surfaceContainerHighest.withValues(alpha: 0.35),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10),
-              side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5)),
+              side: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(16),
@@ -458,13 +478,15 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           children: [
                             Text(
                               'Smart Purchase Receiving & Inward',
-                              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                              style: Theme.of(context).textTheme.titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.bold),
                             ),
                             Text(
                               'Receive inventory against authorized Purchase Orders or direct supplier deliveries with physical discrepancy auditing.',
-                              style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
                             ),
                           ],
                         ),
@@ -527,7 +549,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   hintText: 'Search by PO number or supplier name...',
                   prefixIcon: const Icon(Icons.search, size: 20),
                   isDense: true,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
                 onSubmitted: (_) => _loadReceivableOrders(),
               ),
@@ -543,7 +567,12 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
         const SizedBox(height: 16),
 
         if (_isLoadingOrders)
-          const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()))
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(32),
+              child: CircularProgressIndicator(),
+            ),
+          )
         else if (_receivableOrders.isEmpty)
           Card(
             child: Padding(
@@ -561,7 +590,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
-              side: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.6)),
+              side: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.6),
+              ),
             ),
             child: ListView.separated(
               shrinkWrap: true,
@@ -574,14 +605,21 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                 return ListTile(
                   leading: CircleAvatar(
                     backgroundColor: colors.primary.withValues(alpha: 0.1),
-                    child: Icon(Icons.description, color: colors.primary, size: 20),
+                    child: Icon(
+                      Icons.description,
+                      color: colors.primary,
+                      size: 20,
+                    ),
                   ),
                   title: Row(
                     children: [
                       Flexible(
                         child: Text(
                           po.orderNumber,
-                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -596,7 +634,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   ),
                   subtitle: Text(
                     '${po.supplierName} • Location: ${po.locationName} • Remaining: ${po.remainingReceiveQuantity.toInt()} of ${po.orderedQuantity.toInt()} units',
-                    style: TextStyle(fontSize: 12, color: colors.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                   trailing: FilledButton.icon(
                     onPressed: () => _startReceivingForPo(po),
@@ -625,7 +666,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
           children: [
             Text(
               'Direct Inward Receiving (Without Purchase Order)',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 6),
             Text(
@@ -636,6 +679,7 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
 
             // Supplier dropdown
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: _directSupplierId,
               decoration: const InputDecoration(
                 labelText: 'Supplier',
@@ -643,16 +687,21 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                 isDense: true,
               ),
               items: _availableSuppliers
-                  .map((s) => DropdownMenuItem(
-                        value: s['id']?.toString(),
-                        child: Text(s['name']?.toString() ?? 'Supplier'),
-                      ))
+                  .map(
+                    (s) => DropdownMenuItem(
+                      value: s['id']?.toString(),
+                      child: Text(s['name']?.toString() ?? 'Supplier'),
+                    ),
+                  )
                   .toList(),
               onChanged: (val) {
                 setState(() {
                   _directSupplierId = val;
                   _directSupplierName = _availableSuppliers
-                      .firstWhere((s) => s['id'] == val, orElse: () => {})['name']
+                      .firstWhere(
+                        (s) => s['id'] == val,
+                        orElse: () => {},
+                      )['name']
                       ?.toString();
                 });
               },
@@ -696,7 +745,12 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
 
   Widget _buildGrnHistoryList(ColorScheme colors) {
     if (_isLoadingGrns) {
-      return const Center(child: Padding(padding: EdgeInsets.all(32), child: CircularProgressIndicator()));
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(32),
+          child: CircularProgressIndicator(),
+        ),
+      );
     }
 
     if (_pastGrns.isEmpty) {
@@ -736,12 +790,19 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
               children: [
                 Text(
                   grn.grnNumber,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   '(PO: ${grn.orderNumber})',
-                  style: TextStyle(fontFamily: 'monospace', fontSize: 12, color: colors.onSurfaceVariant),
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
               ],
             ),
@@ -750,7 +811,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
               style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
             ),
             trailing: ThqStatusBadge(
-              status: grn.status == 'posted' ? ThqStatus.completed : ThqStatus.draft,
+              status: grn.status == 'posted'
+                  ? ThqStatus.completed
+                  : ThqStatus.draft,
               label: grn.status.toUpperCase(),
             ),
           );
@@ -775,7 +838,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
             color: Colors.black,
             child: ThqSmartScannerView(
               controller: _scannerController,
-              onScan: (scan) => _handleCodeScanned(scan.rawValue, source: ScannerSource.camera),
+              onScan: (scan) => _handleCodeScanned(
+                scan.rawValue,
+                source: ScannerSource.camera,
+              ),
               onClose: () => setState(() => _isCameraOpen = false),
             ),
           ),
@@ -785,7 +851,11 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
           decoration: BoxDecoration(
             color: colors.surface,
-            border: Border(bottom: BorderSide(color: colors.outlineVariant.withValues(alpha: 0.5))),
+            border: Border(
+              bottom: BorderSide(
+                color: colors.outlineVariant.withValues(alpha: 0.5),
+              ),
+            ),
           ),
           child: Row(
             children: [
@@ -798,7 +868,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                         Flexible(
                           child: Text(
                             session.sessionName,
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
@@ -807,20 +880,29 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           status: session.mode == ReceivingMode.purchaseOrder
                               ? ThqStatus.processing
                               : ThqStatus.neutral,
-                          label: session.mode == ReceivingMode.purchaseOrder ? 'PO INWARD' : 'DIRECT',
+                          label: session.mode == ReceivingMode.purchaseOrder
+                              ? 'PO INWARD'
+                              : 'DIRECT',
                         ),
                       ],
                     ),
                     Text(
                       'Supplier: ${session.supplierName} • Location: ${session.locationName}',
-                      style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
               ),
               IconButton(
-                icon: Icon(_isCameraOpen ? Icons.camera_alt : Icons.camera_alt_outlined),
-                tooltip: _isCameraOpen ? 'Close Camera' : 'Open Camera Viewfinder',
+                icon: Icon(
+                  _isCameraOpen ? Icons.camera_alt : Icons.camera_alt_outlined,
+                ),
+                tooltip: _isCameraOpen
+                    ? 'Close Camera'
+                    : 'Open Camera Viewfinder',
                 onPressed: () => setState(() => _isCameraOpen = !_isCameraOpen),
               ),
               const SizedBox(width: 8),
@@ -830,7 +912,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
               ),
               const SizedBox(width: 8),
               FilledButton.icon(
-                onPressed: summary.totalReceivedQuantity > 0 ? _openReviewAndApprovalDialog : null,
+                onPressed: summary.totalReceivedQuantity > 0
+                    ? _openReviewAndApprovalDialog
+                    : null,
                 icon: const Icon(Icons.check_circle_outline, size: 16),
                 label: const Text('Review & Post Inward'),
               ),
@@ -846,7 +930,11 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildProgressChip('Ordered', '${summary.totalOrderedQuantity.toInt()}', colors.onSurface),
+                _buildProgressChip(
+                  'Ordered',
+                  '${summary.totalOrderedQuantity.toInt()}',
+                  colors.onSurface,
+                ),
                 const SizedBox(width: 6),
                 _buildProgressChip(
                   'Received',
@@ -854,20 +942,40 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   Colors.blue,
                 ),
                 const SizedBox(width: 6),
-                _buildProgressChip('Accepted', '${summary.totalAcceptedQuantity.toInt()}', Colors.green),
+                _buildProgressChip(
+                  'Accepted',
+                  '${summary.totalAcceptedQuantity.toInt()}',
+                  Colors.green,
+                ),
                 const SizedBox(width: 6),
-                _buildProgressChip('Complete Lines', '${summary.fullyReceivedLines}', Colors.teal),
+                _buildProgressChip(
+                  'Complete Lines',
+                  '${summary.fullyReceivedLines}',
+                  Colors.teal,
+                ),
                 if (summary.missingLines > 0) ...[
                   const SizedBox(width: 6),
-                  _buildProgressChip('Missing Lines', '${summary.missingLines}', Colors.red),
+                  _buildProgressChip(
+                    'Missing Lines',
+                    '${summary.missingLines}',
+                    Colors.red,
+                  ),
                 ],
                 if (summary.totalDamagedQuantity > 0) ...[
                   const SizedBox(width: 6),
-                  _buildProgressChip('Damaged', '${summary.totalDamagedQuantity.toInt()}', Colors.deepOrange),
+                  _buildProgressChip(
+                    'Damaged',
+                    '${summary.totalDamagedQuantity.toInt()}',
+                    Colors.deepOrange,
+                  ),
                 ],
                 if (summary.totalRejectedQuantity > 0) ...[
                   const SizedBox(width: 6),
-                  _buildProgressChip('Rejected', '${summary.totalRejectedQuantity.toInt()}', Colors.pink),
+                  _buildProgressChip(
+                    'Rejected',
+                    '${summary.totalRejectedQuantity.toInt()}',
+                    Colors.pink,
+                  ),
                 ],
                 if (summary.excessLines > 0 || summary.unexpectedLines > 0) ...[
                   const SizedBox(width: 6),
@@ -879,7 +987,11 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                 ],
                 if (summary.unresolvedScanCount > 0) ...[
                   const SizedBox(width: 6),
-                  _buildProgressChip('Unresolved Scans', '${summary.unresolvedScanCount}', Colors.amber.shade900),
+                  _buildProgressChip(
+                    'Unresolved Scans',
+                    '${summary.unresolvedScanCount}',
+                    Colors.amber.shade900,
+                  ),
                 ],
               ],
             ),
@@ -908,7 +1020,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                             },
                           )
                         : null,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                   onSubmitted: (val) {
                     _handleCodeScanned(val, source: ScannerSource.manual);
@@ -977,13 +1091,18 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                 ),
                 const SizedBox(width: 6),
                 FilterChip(
-                  label: Text('Damaged / Rejected (${summary.totalDamagedQuantity > 0 || summary.totalRejectedQuantity > 0 ? "!" : "0"})'),
+                  label: Text(
+                    'Damaged / Rejected (${summary.totalDamagedQuantity > 0 || summary.totalRejectedQuantity > 0 ? "!" : "0"})',
+                  ),
                   selected: _activeFilter == 'damaged_rejected',
-                  onSelected: (_) => setState(() => _activeFilter = 'damaged_rejected'),
+                  onSelected: (_) =>
+                      setState(() => _activeFilter = 'damaged_rejected'),
                 ),
                 const SizedBox(width: 6),
                 FilterChip(
-                  label: Text('Excess / Extra (${summary.excessLines + summary.unexpectedLines})'),
+                  label: Text(
+                    'Excess / Extra (${summary.excessLines + summary.unexpectedLines})',
+                  ),
                   selected: _activeFilter == 'excess',
                   onSelected: (_) => setState(() => _activeFilter = 'excess'),
                 ),
@@ -1003,7 +1122,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   ),
                 )
               : ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
                   itemCount: filtered.length,
                   separatorBuilder: (_, _) => const Divider(height: 1),
                   itemBuilder: (context, index) {
@@ -1041,7 +1163,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
       decoration: BoxDecoration(
-        color: item.receivedQuantity > 0 ? colors.primary.withValues(alpha: 0.02) : null,
+        color: item.receivedQuantity > 0
+            ? colors.primary.withValues(alpha: 0.02)
+            : null,
         borderRadius: BorderRadius.circular(4),
       ),
       child: Column(
@@ -1068,13 +1192,19 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   children: [
                     Text(
                       item.productName,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       'SKU: ${item.sku}${item.barcode != null ? " • Barcode: ${item.barcode}" : ""}',
-                      style: TextStyle(fontSize: 11, color: colors.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: colors.onSurfaceVariant,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -1094,10 +1224,16 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          const Text('Remaining', style: TextStyle(fontSize: 10, color: Colors.grey)),
+                          const Text(
+                            'Remaining',
+                            style: TextStyle(fontSize: 10, color: Colors.grey),
+                          ),
                           Text(
                             '${item.remainingExpectedQuantity.toInt()} ${item.unitName}',
-                            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 12,
+                            ),
                           ),
                         ],
                       ),
@@ -1110,10 +1246,15 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.remove, size: 14),
-                          onPressed: item.receivedQuantity > 0 ? () => setState(() => item.decrement(1)) : null,
+                          onPressed: item.receivedQuantity > 0
+                              ? () => setState(() => item.decrement(1))
+                              : null,
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                          constraints: const BoxConstraints(
+                            minWidth: 26,
+                            minHeight: 26,
+                          ),
                         ),
                         Container(
                           width: 44,
@@ -1124,12 +1265,16 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                             color: colors.surface,
                           ),
                           child: Text(
-                            item.receivedQuantity > 0 ? '${item.receivedQuantity.toInt()}' : '0',
+                            item.receivedQuantity > 0
+                                ? '${item.receivedQuantity.toInt()}'
+                                : '0',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 12,
-                              color: item.receivedQuantity > 0 ? colors.primary : colors.onSurfaceVariant,
+                              color: item.receivedQuantity > 0
+                                  ? colors.primary
+                                  : colors.onSurfaceVariant,
                             ),
                           ),
                         ),
@@ -1138,7 +1283,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           onPressed: () => setState(() => item.increment(1)),
                           visualDensity: VisualDensity.compact,
                           padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
+                          constraints: const BoxConstraints(
+                            minWidth: 26,
+                            minHeight: 26,
+                          ),
                         ),
                       ],
                     ),
@@ -1147,16 +1295,25 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                     // Status Badge
                     Container(
                       width: 70,
-                      padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 2,
+                        horizontal: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Text(
                         statusLabel,
                         textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: statusColor,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -1169,7 +1326,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           visualDensity: VisualDensity.compact,
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
-                        child: const Text('Match', style: TextStyle(fontSize: 11)),
+                        child: const Text(
+                          'Match',
+                          style: TextStyle(fontSize: 11),
+                        ),
                       ),
                   ],
                 ),
@@ -1186,7 +1346,10 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                   if (item.damagedQuantity > 0)
                     Text(
                       'Damaged: ${item.damagedQuantity.toInt()} (${item.damageNote ?? "No notes"}) • ',
-                      style: const TextStyle(fontSize: 11, color: Colors.deepOrange),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: Colors.deepOrange,
+                      ),
                     ),
                   if (item.rejectedQuantity > 0)
                     Text(
@@ -1212,7 +1375,14 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('$label: ', style: TextStyle(fontSize: 11, color: color)),
-          Text(value, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
         ],
       ),
     );
@@ -1225,7 +1395,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
     if (session == null) return;
 
     final summary = session.summary;
-    final deliveryNoteController = TextEditingController(text: session.supplierDeliveryNote ?? '');
+    final deliveryNoteController = TextEditingController(
+      text: session.supplierDeliveryNote ?? '',
+    );
     final notesController = TextEditingController(text: session.notes ?? '');
     bool confirmed = false;
 
@@ -1268,16 +1440,25 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           children: [
                             Text(
                               'Supplier: ${session.supplierName}',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13,
+                              ),
                             ),
                             if (session.purchaseOrderNumber != null)
                               Text(
                                 'Purchase Order: ${session.purchaseOrderNumber}',
-                                style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.grey.shade800,
+                                ),
                               ),
                             Text(
                               'Receiving Location: ${session.locationName}',
-                              style: TextStyle(fontSize: 12, color: Colors.grey.shade800),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade800,
+                              ),
                             ),
                           ],
                         ),
@@ -1296,19 +1477,27 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.warning_amber, color: Colors.amber.shade900, size: 18),
+                              Icon(
+                                Icons.warning_amber,
+                                color: Colors.amber.shade900,
+                                size: 18,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Partial Delivery: ${summary.missingLines} items are not fully received. The PO status will be set to "Partially Received".',
-                                  style: TextStyle(fontSize: 11, color: Colors.amber.shade900),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.amber.shade900,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
 
-                      if (summary.excessLines > 0 || summary.unexpectedLines > 0)
+                      if (summary.excessLines > 0 ||
+                          summary.unexpectedLines > 0)
                         Container(
                           padding: const EdgeInsets.all(10),
                           margin: const EdgeInsets.only(bottom: 10),
@@ -1319,12 +1508,19 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.info_outline, color: Colors.purple.shade900, size: 18),
+                              Icon(
+                                Icons.info_outline,
+                                color: Colors.purple.shade900,
+                                size: 18,
+                              ),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
                                   'Notice: ${summary.excessLines + summary.unexpectedLines} items exceed PO quantities. Items within the PO will be received on the GRN.',
-                                  style: TextStyle(fontSize: 11, color: Colors.purple.shade900),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: Colors.purple.shade900,
+                                  ),
                                 ),
                               ),
                             ],
@@ -1334,13 +1530,29 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                       // Metrics Grid
                       Row(
                         children: [
-                          _buildMetricBox('Accepted', '${summary.totalAcceptedQuantity.toInt()}', Colors.green),
+                          _buildMetricBox(
+                            'Accepted',
+                            '${summary.totalAcceptedQuantity.toInt()}',
+                            Colors.green,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMetricBox('Damaged', '${summary.totalDamagedQuantity.toInt()}', Colors.deepOrange),
+                          _buildMetricBox(
+                            'Damaged',
+                            '${summary.totalDamagedQuantity.toInt()}',
+                            Colors.deepOrange,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMetricBox('Rejected', '${summary.totalRejectedQuantity.toInt()}', Colors.pink),
+                          _buildMetricBox(
+                            'Rejected',
+                            '${summary.totalRejectedQuantity.toInt()}',
+                            Colors.pink,
+                          ),
                           const SizedBox(width: 8),
-                          _buildMetricBox('Missing Lines', '${summary.missingLines}', Colors.red),
+                          _buildMetricBox(
+                            'Missing Lines',
+                            '${summary.missingLines}',
+                            Colors.red,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -1362,7 +1574,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                         controller: notesController,
                         decoration: const InputDecoration(
                           labelText: 'Receiving Remarks / Notes',
-                          hintText: 'e.g. Received intact, driver name, vehicle number...',
+                          hintText:
+                              'e.g. Received intact, driver name, vehicle number...',
                           border: OutlineInputBorder(),
                           isDense: true,
                         ),
@@ -1373,17 +1586,25 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
                       // Non-Destructive Accounting Guarantee
                       Text(
                         'Posting will record received items in the inventory movement ledger, update location stock balances atomically, and post the Goods Receipt Note.',
-                        style: TextStyle(fontSize: 11, color: Colors.grey.shade700, fontStyle: FontStyle.italic),
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey.shade700,
+                          fontStyle: FontStyle.italic,
+                        ),
                       ),
                       const SizedBox(height: 12),
 
                       // Explicit Confirmation Checkbox
                       CheckboxListTile(
                         value: confirmed,
-                        onChanged: (v) => setDialogState(() => confirmed = v ?? false),
+                        onChanged: (v) =>
+                            setDialogState(() => confirmed = v ?? false),
                         title: const Text(
                           'I confirm that all received items have been physically inspected and verified.',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                         controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: EdgeInsets.zero,
@@ -1430,7 +1651,14 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
         ),
         child: Column(
           children: [
-            Text(value, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: color)),
+            Text(
+              value,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 14,
+                color: color,
+              ),
+            ),
             Text(label, style: TextStyle(fontSize: 10, color: color)),
           ],
         ),
@@ -1472,7 +1700,9 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
       if (session.mode == ReceivingMode.purchaseOrder) {
         final payload = session.toGrnPayload();
         if (payload.isEmpty) {
-          throw StateError('Cannot post a goods receipt with zero received items on the PO.');
+          throw StateError(
+            'Cannot post a goods receipt with zero received items on the PO.',
+          );
         }
 
         final result = await _receivingService.createAndPostGoodsReceipt(
@@ -1485,7 +1715,8 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
         );
 
         final grnNumber = result['grn_number']?.toString() ?? 'GRN';
-        final poStatus = result['purchase_order_status']?.toString() ?? 'received';
+        final poStatus =
+            result['purchase_order_status']?.toString() ?? 'received';
 
         if (!mounted) return;
         setState(() {
@@ -1527,13 +1758,17 @@ class _SmartPurchaseReceivingTabState extends State<SmartPurchaseReceivingTab> {
             .toList();
 
         if (itemsPayload.isEmpty) {
-          throw StateError('Cannot post a direct receipt with 0 received items.');
+          throw StateError(
+            'Cannot post a direct receipt with 0 received items.',
+          );
         }
 
         final result = await _receivingService.postDirectInwardReceipt(
           tenantId: widget.session.business.id,
           supplierId: session.supplierId,
-          supplierInvoiceNumber: deliveryNote.isNotEmpty ? deliveryNote : 'INWARD-${DateTime.now().millisecondsSinceEpoch}',
+          supplierInvoiceNumber: deliveryNote.isNotEmpty
+              ? deliveryNote
+              : 'INWARD-${DateTime.now().millisecondsSinceEpoch}',
           receiptDate: session.receiptDate,
           items: itemsPayload,
           notes: notes,

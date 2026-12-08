@@ -35,7 +35,8 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
       List<SubscriptionPlan>,
       List<Map<String, dynamic>>,
     )
-  > _future;
+  >
+  _future;
 
   final Set<String> _selectedModules = {'dashboard'};
   String _businessType = 'General Retail';
@@ -63,7 +64,8 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
       List<SubscriptionPlan>,
       List<Map<String, dynamic>>,
     )
-  > _load() async {
+  >
+  _load() async {
     final modules = await _platformService.getModules();
     final templates = await _platformService.getTemplates();
     final plans = await _platformService.getPlans();
@@ -180,7 +182,12 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
       if (mounted) {
-        setState(() => _error = error.toString().replaceFirst(RegExp(r'^Exception:\s*'), ''));
+        setState(
+          () => _error = error.toString().replaceFirst(
+            RegExp(r'^Exception:\s*'),
+            '',
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -221,14 +228,16 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                 context,
                 title: 'Client PC Activation Code',
                 code: res['client_activation_code']?.toString() ?? '',
-                subtitle: 'Device: ${res['client_device_code'] ?? 'CLIENT-1'} (Store: ${res['store_name']})',
+                subtitle:
+                    'Device: ${res['client_device_code'] ?? 'CLIENT-1'} (Store: ${res['store_name']})',
               ),
               const SizedBox(height: 10),
               _codeTile(
                 context,
                 title: 'POS Terminal Activation Code',
                 code: res['pos_activation_code']?.toString() ?? '',
-                subtitle: 'Device: ${res['pos_device_code'] ?? 'POS-1'} (Store: ${res['store_name']})',
+                subtitle:
+                    'Device: ${res['pos_device_code'] ?? 'POS-1'} (Store: ${res['store_name']})',
               ),
               const SizedBox(height: 10),
               Container(
@@ -245,7 +254,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     Expanded(
                       child: Text(
                         'Owner User: ${res['owner_username']} • Default Store: ${res['store_name']}',
-                        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -273,9 +285,13 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer.withValues(alpha: 0.3),
+        color: Theme.of(
+          context,
+        ).colorScheme.primaryContainer.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3)),
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
@@ -314,7 +330,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
             onPressed: () {
               Clipboard.setData(ClipboardData(text: code));
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Copied $title: $code'), duration: const Duration(seconds: 2)),
+                SnackBar(
+                  content: Text('Copied $title: $code'),
+                  duration: const Duration(seconds: 2),
+                ),
               );
             },
           ),
@@ -352,7 +371,9 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Error loading platform config: ${snapshot.error}'));
+            return Center(
+              child: Text('Error loading platform config: ${snapshot.error}'),
+            );
           }
           final (modules, templates, plans, divisions) = snapshot.data!;
           return SingleChildScrollView(
@@ -366,7 +387,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     // Business Details Section
                     const Text(
                       '1. Business Details',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Row(
@@ -400,11 +424,13 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                       children: [
                         Expanded(
                           child: DropdownButtonFormField<String?>(
+                            isExpanded: true,
                             initialValue: _templateKey,
                             decoration: const InputDecoration(
                               labelText: 'Business Template',
                               border: OutlineInputBorder(),
-                              helperText: 'Preselects modules and default workflows.',
+                              helperText:
+                                  'Preselects modules and default workflows.',
                             ),
                             items: [
                               const DropdownMenuItem<String?>(
@@ -425,7 +451,9 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                                       setState(() => _templateKey = null);
                                       return;
                                     }
-                                    final template = templates.firstWhere((t) => t.key == value);
+                                    final template = templates.firstWhere(
+                                      (t) => t.key == value,
+                                    );
                                     _applyTemplate(template);
                                   },
                           ),
@@ -454,7 +482,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     // Owner Account Section
                     const Text(
                       '2. Owner & Admin Account',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     const Text(
@@ -484,8 +515,14 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                               prefixIcon: const Icon(Icons.lock_outline),
                               border: const OutlineInputBorder(),
                               suffixIcon: IconButton(
-                                icon: Icon(_hidePassword ? Icons.visibility : Icons.visibility_off),
-                                onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                                icon: Icon(
+                                  _hidePassword
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                ),
+                                onPressed: () => setState(
+                                  () => _hidePassword = !_hidePassword,
+                                ),
                               ),
                             ),
                           ),
@@ -526,7 +563,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     // First Store Location & Tax Section
                     const Text(
                       '3. Initial Store Location & Tax Details',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     Row(
@@ -574,13 +614,18 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     // Subscription & Division Section
                     const Text(
                       '4. Division & Subscription Plan',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 14),
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       value: _newDivision,
-                      title: const Text('Make this the MAIN business of a new division'),
+                      title: const Text(
+                        'Make this the MAIN business of a new division',
+                      ),
                       subtitle: const Text(
                         'Creates a Business Division above this company. Child businesses can be added under it later.',
                       ),
@@ -601,7 +646,8 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                         decoration: const InputDecoration(
                           labelText: 'Parent Business Division (optional)',
                           border: OutlineInputBorder(),
-                          helperText: 'Choose a division to make this a child business.',
+                          helperText:
+                              'Choose a division to make this a child business.',
                         ),
                         items: [
                           const DropdownMenuItem<String?>(
@@ -611,7 +657,9 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                           ...divisions.map(
                             (d) => DropdownMenuItem<String?>(
                               value: d['division_id']?.toString(),
-                              child: Text('${d['division_name']} • ${d['division_code']}'),
+                              child: Text(
+                                '${d['division_name']} • ${d['division_code']}',
+                              ),
                             ),
                           ),
                         ],
@@ -625,6 +673,7 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     ],
                     const SizedBox(height: 14),
                     DropdownButtonFormField<String?>(
+                      isExpanded: true,
                       initialValue: _planId,
                       decoration: const InputDecoration(
                         labelText: 'Subscription Plan (Optional)',
@@ -638,11 +687,15 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                         ...plans.map(
                           (p) => DropdownMenuItem<String?>(
                             value: p.id,
-                            child: Text('${p.name} — ${p.currencyCode} ${p.monthlyPrice.toStringAsFixed(0)}/month'),
+                            child: Text(
+                              '${p.name} — ${p.currencyCode} ${p.monthlyPrice.toStringAsFixed(0)}/month',
+                            ),
                           ),
                         ),
                       ],
-                      onChanged: _saving ? null : (v) => setState(() => _planId = v),
+                      onChanged: _saving
+                          ? null
+                          : (v) => setState(() => _planId = v),
                     ),
 
                     const SizedBox(height: 28),
@@ -655,7 +708,10 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                         const Expanded(
                           child: Text(
                             '5. Module Subscriptions',
-                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         Text('${_selectedModules.length} selected'),
@@ -664,7 +720,8 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                     const SizedBox(height: 14),
                     ...modules.map((m) {
                       final required = m.key == 'dashboard';
-                      final selected = required || _selectedModules.contains(m.key);
+                      final selected =
+                          required || _selectedModules.contains(m.key);
                       return CheckboxListTile(
                         value: selected,
                         onChanged: required || _saving
@@ -681,8 +738,12 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                               }),
                         controlAffinity: ListTileControlAffinity.leading,
                         title: Text(m.name),
-                        subtitle: Text('${m.category}${m.description == null ? '' : ' • ${m.description}'}'),
-                        secondary: required ? const Chip(label: Text('Required')) : null,
+                        subtitle: Text(
+                          '${m.category}${m.description == null ? '' : ' • ${m.description}'}',
+                        ),
+                        secondary: required
+                            ? const Chip(label: Text('Required'))
+                            : null,
                       );
                     }),
 
@@ -697,7 +758,11 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                           ),
                           child: Text(
                             _error!,
-                            style: TextStyle(color: Theme.of(context).colorScheme.onErrorContainer),
+                            style: TextStyle(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onErrorContainer,
+                            ),
                           ),
                         ),
                       ),
@@ -708,7 +773,11 @@ class _CreateBusinessScreenState extends State<CreateBusinessScreen> {
                       child: FilledButton.icon(
                         onPressed: _saving ? null : _create,
                         icon: const Icon(Icons.add_business_outlined),
-                        label: Text(_saving ? 'Creating & Provisioning...' : 'Create Business & Generate Codes'),
+                        label: Text(
+                          _saving
+                              ? 'Creating & Provisioning...'
+                              : 'Create Business & Generate Codes',
+                        ),
                       ),
                     ),
                   ],

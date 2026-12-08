@@ -21,12 +21,16 @@ class ThqMobileVersionPill extends StatelessWidget {
           children: [
             Icon(Icons.verified_outlined, size: 14, color: scheme.onSurface),
             const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                color: scheme.onSurface,
-                fontSize: 10.5,
-                fontWeight: FontWeight.w800,
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: scheme.onSurface,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -480,12 +484,16 @@ class ThqMobileStatusChip extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label.replaceAll('_', ' '),
-            style: TextStyle(
-              color: fg,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w800,
+          Flexible(
+            child: Text(
+              label.replaceAll('_', ' '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: fg,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ),
         ],

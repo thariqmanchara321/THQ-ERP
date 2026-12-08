@@ -336,6 +336,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   const SizedBox(height: 16),
 
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _itemType,
                     decoration: const InputDecoration(
                       labelText: 'Item Type',

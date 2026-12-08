@@ -225,6 +225,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: type,
                     decoration: const InputDecoration(
                       labelText: 'Node Type',
@@ -258,6 +259,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String?>(
+                    isExpanded: true,
                     initialValue: parentId,
                     decoration: const InputDecoration(
                       labelText: 'Parent Zone/Rack (optional)',
@@ -568,6 +570,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                   ),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: method,
                     decoration: const InputDecoration(
                       labelText: 'Measurement Basis',
@@ -756,6 +759,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
             SizedBox(
               width: 210,
               child: DropdownButtonFormField<String>(
+                isExpanded: true,
                 initialValue: _locationId,
                 isDense: true,
                 decoration: const InputDecoration(
