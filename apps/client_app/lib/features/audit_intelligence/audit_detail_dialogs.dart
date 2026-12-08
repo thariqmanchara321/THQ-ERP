@@ -16,8 +16,10 @@ Future<void> showAuditEvidenceDialog({
 }) => showDialog<void>(
   context: context,
   builder: (context) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 920, maxHeight: 720),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+    child: ThqResponsiveDialogFrame(
+      maxWidth: 920,
+      maxHeight: 720,
       child: Column(
         children: [
           ListTile(
@@ -178,8 +180,10 @@ Future<void> _pagedDialog({
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1100, maxHeight: 760),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        child: ThqResponsiveDialogFrame(
+          maxWidth: 1100,
+          maxHeight: 760,
           child: Column(
             children: [
               ListTile(
@@ -332,8 +336,10 @@ Future<void> showAuditJournalDialog({
 }) => showDialog<void>(
   context: context,
   builder: (context) => Dialog(
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 1100, maxHeight: 740),
+    insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+    child: ThqResponsiveDialogFrame(
+      maxWidth: 1100,
+      maxHeight: 740,
       child: Column(
         children: [
           ListTile(
@@ -868,10 +874,9 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                     findingId: widget.findingId,
                     status: selectedStatus,
                     note: noteController.text.trim(),
-                    resolutionNote:
-                        resolutionController.text.trim().isEmpty
-                            ? null
-                            : resolutionController.text.trim(),
+                    resolutionNote: resolutionController.text.trim().isEmpty
+                        ? null
+                        : resolutionController.text.trim(),
                   );
                   _hasChanged = true;
                   if (dialogCtx.mounted) Navigator.pop(dialogCtx);
@@ -883,9 +888,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                     );
                   }
                 } catch (e) {
-                  setModalState(
-                    () => dialogError = 'Status update failed: $e',
-                  );
+                  setModalState(() => dialogError = 'Status update failed: $e');
                 }
               },
               child: const Text('Submit action'),
@@ -968,10 +971,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                     child: const Text('Close'),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(
-                    onPressed: _load,
-                    child: const Text('Retry'),
-                  ),
+                  FilledButton(onPressed: _load, child: const Text('Retry')),
                 ],
               ),
             ],
@@ -987,8 +987,10 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
         !['resolved', 'dismissed'].contains(detail.status);
 
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1040, maxHeight: 780),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      child: ThqResponsiveDialogFrame(
+        maxWidth: 1040,
+        maxHeight: 780,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1042,8 +1044,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                       child: Text(
                         'Overdue',
                         style: TextStyle(
-                          color:
-                              Theme.of(context).colorScheme.onErrorContainer,
+                          color: Theme.of(context).colorScheme.onErrorContainer,
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -1220,9 +1221,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        detail.isConfirmed
-                            ? Icons.warning
-                            : Icons.auto_graph,
+                        detail.isConfirmed ? Icons.warning : Icons.auto_graph,
                         size: 16,
                         color: detail.isConfirmed
                             ? Theme.of(context).colorScheme.onErrorContainer
@@ -1289,11 +1288,15 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
         if (detail.isDuplicate || detail.duplicates.isNotEmpty)
           Card(
             elevation: 0,
-            color: Theme.of(context).colorScheme.errorContainer.withValues(alpha: 0.25),
+            color: Theme.of(
+              context,
+            ).colorScheme.errorContainer.withValues(alpha: 0.25),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8),
               side: BorderSide(
-                color: Theme.of(context).colorScheme.error.withValues(alpha: 0.5),
+                color: Theme.of(
+                  context,
+                ).colorScheme.error.withValues(alpha: 0.5),
               ),
             ),
             child: Padding(
@@ -1430,8 +1433,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                         side: BorderSide(
-                          color:
-                              Theme.of(context).colorScheme.outlineVariant,
+                          color: Theme.of(context).colorScheme.outlineVariant,
                         ),
                       ),
                       child: Padding(
@@ -1452,12 +1454,8 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                                 ),
                                 const Spacer(),
                                 Text(
-                                  auditDate(
-                                    note.createdAt.toIso8601String(),
-                                  ),
-                                  style: Theme.of(
-                                    context,
-                                  ).textTheme.labelSmall,
+                                  auditDate(note.createdAt.toIso8601String()),
+                                  style: Theme.of(context).textTheme.labelSmall,
                                 ),
                               ],
                             ),
@@ -1478,10 +1476,9 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
                                   for (final ref in note.evidenceReferences)
                                     Chip(
                                       visualDensity: VisualDensity.compact,
-                                      labelPadding:
-                                          const EdgeInsets.symmetric(
-                                            horizontal: 4,
-                                          ),
+                                      labelPadding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                      ),
                                       label: Text(
                                         auditText(
                                           ref['reference'] ??
@@ -1723,9 +1720,7 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(8),
-        side: BorderSide(
-          color: Theme.of(context).colorScheme.outlineVariant,
-        ),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -1763,9 +1758,9 @@ class _AuditFindingReviewDialogState extends State<_AuditFindingReviewDialog>
       children: [
         Text(
           label,
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            color: Colors.grey.shade600,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall?.copyWith(color: Colors.grey.shade600),
         ),
         const SizedBox(height: 2),
         Text(

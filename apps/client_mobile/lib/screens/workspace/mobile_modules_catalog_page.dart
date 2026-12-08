@@ -44,7 +44,9 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
   late Future<List<dynamic>> _dataFuture;
 
   List<ThqNavigationNode> _allNodes = [];
-  ThqUserUiPreferences _preferences = ThqUserUiPreferences.defaults('client_mobile');
+  ThqUserUiPreferences _preferences = ThqUserUiPreferences.defaults(
+    'client_mobile',
+  );
 
   @override
   void initState() {
@@ -347,12 +349,15 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
 
         // Fallback default modules if offline or empty
         final displayNodes = _allNodes.isNotEmpty
-            ? _allNodes.where((n) => !_preferences.hiddenNodes.contains(n.nodeKey)).toList()
+            ? _allNodes
+                  .where((n) => !_preferences.hiddenNodes.contains(n.nodeKey))
+                  .toList()
             : _fallbackDefaultNodes();
 
         final query = _searchCtrl.text.trim().toLowerCase();
         final filteredNodes = displayNodes.where((node) {
-          if (_selectedCategory != 'All' && node.category != _selectedCategory) {
+          if (_selectedCategory != 'All' &&
+              node.category != _selectedCategory) {
             return false;
           }
           if (query.isEmpty) return true;
@@ -379,8 +384,13 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
                       decoration: InputDecoration(
                         hintText: 'Search all modules & tools...',
                         prefixIcon: const Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
                       ),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -396,16 +406,22 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
               const SizedBox(height: 12),
 
               // Favorites Section
-              if (favoriteNodes.isNotEmpty && query.isEmpty && _selectedCategory == 'All') ...[
+              if (favoriteNodes.isNotEmpty &&
+                  query.isEmpty &&
+                  _selectedCategory == 'All') ...[
                 Row(
                   children: [
-                    Icon(Icons.star_rounded, size: 18, color: Colors.amber.shade700),
+                    Icon(
+                      Icons.star_rounded,
+                      size: 18,
+                      color: Colors.amber.shade700,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       'Pinned Quick Launch',
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ],
                 ),
@@ -417,7 +433,13 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ActionChip(
-                          avatar: Icon(ThqModuleIcons.resolve(n.moduleKey ?? n.nodeKey, n.iconKey), size: 16),
+                          avatar: Icon(
+                            ThqModuleIcons.resolve(
+                              n.moduleKey ?? n.nodeKey,
+                              n.iconKey,
+                            ),
+                            size: 16,
+                          ),
                           label: Text(n.label),
                           onPressed: () => _routeToModule(n.nodeKey),
                         ),
@@ -429,33 +451,31 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
               ],
 
               // Category Selector
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    'All',
-                    'Operations',
-                    'Logistics & Quarry',
-                    'Accounting & Finance',
-                    'Workforce & HR',
-                    'Reports & Settings',
-                  ].map((cat) {
-                    final sel = _selectedCategory == cat;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 6),
-                      child: FilterChip(
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children:
+                    [
+                      'All',
+                      'Operations',
+                      'Logistics & Quarry',
+                      'Accounting & Finance',
+                      'Workforce & HR',
+                      'Reports & Settings',
+                    ].map((cat) {
+                      final sel = _selectedCategory == cat;
+                      return FilterChip(
                         label: Text(cat),
                         selected: sel,
-                        onSelected: (_) => setState(() => _selectedCategory = cat),
+                        onSelected: (_) =>
+                            setState(() => _selectedCategory = cat),
                         labelStyle: TextStyle(
                           fontSize: 12,
                           fontWeight: sel ? FontWeight.bold : FontWeight.normal,
                         ),
                         visualDensity: VisualDensity.compact,
-                      ),
-                    );
-                  }).toList(),
-                ),
+                      );
+                    }).toList(),
               ),
               const SizedBox(height: 12),
 
@@ -466,7 +486,11 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
                   child: Center(
                     child: Column(
                       children: [
-                        Icon(Icons.widgets_outlined, size: 40, color: Theme.of(context).colorScheme.outline),
+                        Icon(
+                          Icons.widgets_outlined,
+                          size: 40,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                         const SizedBox(height: 8),
                         const Text('No modules matched your search'),
                       ],
@@ -476,7 +500,10 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
               else
                 ...filteredNodes.map((node) {
                   final isFav = _preferences.favorites.contains(node.nodeKey);
-                  final icon = ThqModuleIcons.resolve(node.moduleKey ?? node.nodeKey, node.iconKey);
+                  final icon = ThqModuleIcons.resolve(
+                    node.moduleKey ?? node.nodeKey,
+                    node.iconKey,
+                  );
 
                   return Card(
                     elevation: 0,
@@ -484,17 +511,30 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(
-                        color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                       ),
                     ),
                     child: ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: Theme.of(context).colorScheme.primaryContainer,
-                        child: Icon(icon, size: 20, color: Theme.of(context).colorScheme.onPrimaryContainer),
+                        backgroundColor: Theme.of(
+                          context,
+                        ).colorScheme.primaryContainer,
+                        child: Icon(
+                          icon,
+                          size: 20,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
+                        ),
                       ),
                       title: Text(
                         node.label,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                       subtitle: Text(
                         node.category.replaceAll('_', ' ').toUpperCase(),
@@ -509,7 +549,9 @@ class _MobileModulesCatalogPageState extends State<MobileModulesCatalogPage> {
                         children: [
                           IconButton(
                             icon: Icon(
-                              isFav ? Icons.star_rounded : Icons.star_outline_rounded,
+                              isFav
+                                  ? Icons.star_rounded
+                                  : Icons.star_outline_rounded,
                               color: isFav ? Colors.amber.shade700 : null,
                               size: 20,
                             ),

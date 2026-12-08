@@ -98,7 +98,8 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
       }
 
       AuditCatalogItem? defaultDataset;
-      if (grouped.containsKey(defaultGroup) && grouped[defaultGroup]!.isNotEmpty) {
+      if (grouped.containsKey(defaultGroup) &&
+          grouped[defaultGroup]!.isNotEmpty) {
         defaultDataset = grouped[defaultGroup]!.firstWhere(
           (d) => d.key == 'sales',
           orElse: () => grouped[defaultGroup]!.first,
@@ -245,7 +246,11 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.error_outline, size: 40, color: Theme.of(context).colorScheme.error),
+              Icon(
+                Icons.error_outline,
+                size: 40,
+                color: Theme.of(context).colorScheme.error,
+              ),
               const SizedBox(height: 12),
               Text(
                 _catalogError!,
@@ -273,6 +278,13 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
           padding: const EdgeInsets.fromLTRB(12, 10, 12, 6),
           child: LayoutBuilder(
             builder: (context, bounds) {
+              final narrow = bounds.maxWidth < 560;
+              final areaWidth = narrow
+                  ? bounds.maxWidth
+                  : bounds.maxWidth.clamp(180.0, 220.0);
+              final fieldWidth = narrow
+                  ? bounds.maxWidth
+                  : bounds.maxWidth.clamp(200.0, 260.0);
               return Wrap(
                 crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
@@ -280,14 +292,17 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                 children: [
                   // Business Area Selector
                   SizedBox(
-                    width: 220,
+                    width: areaWidth,
                     child: DropdownButtonFormField<String>(
                       initialValue: _selectedGroup,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Business Area',
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
                         border: OutlineInputBorder(),
                       ),
                       items: _groupedCatalog.keys.map((group) {
@@ -307,14 +322,17 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
 
                   // Dataset Selector
                   SizedBox(
-                    width: 260,
+                    width: fieldWidth,
                     child: DropdownButtonFormField<AuditCatalogItem>(
                       initialValue: _selectedDataset,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Evidence Dataset',
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
                         border: OutlineInputBorder(),
                       ),
                       items: currentGroupDatasets.map((d) {
@@ -333,15 +351,18 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
 
                   // Search Field
                   SizedBox(
-                    width: 260,
+                    width: fieldWidth,
                     child: TextField(
                       controller: _search,
                       onChanged: (_) {
                         _debounce?.cancel();
-                        _debounce = Timer(const Duration(milliseconds: 350), () {
-                          _offset = 0;
-                          _loadEvidence();
-                        });
+                        _debounce = Timer(
+                          const Duration(milliseconds: 350),
+                          () {
+                            _offset = 0;
+                            _loadEvidence();
+                          },
+                        );
                       },
                       onSubmitted: (_) {
                         _offset = 0;
@@ -352,7 +373,10 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                         hintText: 'Search reference, party, actor…',
                         prefixIcon: const Icon(Icons.search, size: 18),
                         border: const OutlineInputBorder(),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 10,
+                        ),
                         suffixIcon: _search.text.isNotEmpty
                             ? IconButton(
                                 tooltip: 'Clear',
@@ -371,11 +395,18 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                   // Date range / Period notice
                   if (_selectedDataset?.isMaster == true)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceContainerLow,
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerLow,
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outlineVariant,
+                        ),
                       ),
                       child: const Text(
                         'Master records (current snapshot)',
@@ -388,11 +419,17 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                       icon: const Icon(Icons.date_range, size: 15),
                       label: Text(
                         '${auditDate(widget.from.toIso8601String().substring(0, 10))} – ${auditDate(widget.to.toIso8601String().substring(0, 10))}',
-                        style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500),
+                        style: const TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       style: OutlinedButton.styleFrom(
                         visualDensity: VisualDensity.compact,
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
                       ),
                     ),
 
@@ -400,7 +437,9 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                   IconButton(
                     tooltip: 'Refresh Evidence',
                     visualDensity: VisualDensity.compact,
-                    onPressed: _loadingEvidence || _exporting ? null : _loadEvidence,
+                    onPressed: _loadingEvidence || _exporting
+                        ? null
+                        : _loadEvidence,
                     icon: const Icon(Icons.refresh, size: 19),
                   ),
 
@@ -409,7 +448,10 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                     TextButton.icon(
                       onPressed: _resetFilters,
                       icon: const Icon(Icons.filter_alt_off, size: 16),
-                      label: const Text('Reset', style: TextStyle(fontSize: 12)),
+                      label: const Text(
+                        'Reset',
+                        style: TextStyle(fontSize: 12),
+                      ),
                     ),
 
                   // Export Button
@@ -445,9 +487,9 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                 Text(
                   'Sensitive records visible (Authorized auditor)',
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
             ],
           ),
@@ -467,10 +509,15 @@ class _EvidenceExplorerViewState extends State<EvidenceExplorerView> {
                 Expanded(
                   child: Text(
                     _evidenceError!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
-                TextButton(onPressed: _loadEvidence, child: const Text('Retry')),
+                TextButton(
+                  onPressed: _loadEvidence,
+                  child: const Text('Retry'),
+                ),
               ],
             ),
           ),

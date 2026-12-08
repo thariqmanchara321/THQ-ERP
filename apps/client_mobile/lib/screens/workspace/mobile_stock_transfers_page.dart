@@ -109,62 +109,67 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
               decoration: InputDecoration(
                 hintText: 'Search transfer # or store...',
                 prefixIcon: const Icon(Icons.search_rounded),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
               ),
               onChanged: (_) => setState(() {}),
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            child: Row(
-              children: [
-                _FilterChip(
-                  label: 'All',
-                  selected: _selectedStatus == 'all',
-                  onSelected: () => setState(() {
-                    _selectedStatus = 'all';
-                    _load();
-                  }),
-                ),
-                const SizedBox(width: 6),
-                _FilterChip(
-                  label: 'Requested / Draft',
-                  selected: _selectedStatus == 'requested',
-                  onSelected: () => setState(() {
-                    _selectedStatus = 'requested';
-                    _load();
-                  }),
-                ),
-                const SizedBox(width: 6),
-                _FilterChip(
-                  label: 'Dispatched',
-                  selected: _selectedStatus == 'dispatched',
-                  onSelected: () => setState(() {
-                    _selectedStatus = 'dispatched';
-                    _load();
-                  }),
-                ),
-                const SizedBox(width: 6),
-                _FilterChip(
-                  label: 'Received',
-                  selected: _selectedStatus == 'received',
-                  onSelected: () => setState(() {
-                    _selectedStatus = 'received';
-                    _load();
-                  }),
-                ),
-                const SizedBox(width: 6),
-                _FilterChip(
-                  label: 'Cancelled',
-                  selected: _selectedStatus == 'cancelled',
-                  onSelected: () => setState(() {
-                    _selectedStatus = 'cancelled';
-                    _load();
-                  }),
-                ),
-              ],
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  _FilterChip(
+                    label: 'All',
+                    selected: _selectedStatus == 'all',
+                    onSelected: () => setState(() {
+                      _selectedStatus = 'all';
+                      _load();
+                    }),
+                  ),
+                  _FilterChip(
+                    label: 'Requested / Draft',
+                    selected: _selectedStatus == 'requested',
+                    onSelected: () => setState(() {
+                      _selectedStatus = 'requested';
+                      _load();
+                    }),
+                  ),
+                  _FilterChip(
+                    label: 'Dispatched',
+                    selected: _selectedStatus == 'dispatched',
+                    onSelected: () => setState(() {
+                      _selectedStatus = 'dispatched';
+                      _load();
+                    }),
+                  ),
+                  _FilterChip(
+                    label: 'Received',
+                    selected: _selectedStatus == 'received',
+                    onSelected: () => setState(() {
+                      _selectedStatus = 'received';
+                      _load();
+                    }),
+                  ),
+                  _FilterChip(
+                    label: 'Cancelled',
+                    selected: _selectedStatus == 'cancelled',
+                    onSelected: () => setState(() {
+                      _selectedStatus = 'cancelled';
+                      _load();
+                    }),
+                  ),
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -181,11 +186,21 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.error_outline_rounded, size: 40, color: Theme.of(context).colorScheme.error),
+                          Icon(
+                            Icons.error_outline_rounded,
+                            size: 40,
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                           const SizedBox(height: 10),
-                          Text('Failed to load transfers: ${snapshot.error}', textAlign: TextAlign.center),
+                          Text(
+                            'Failed to load transfers: ${snapshot.error}',
+                            textAlign: TextAlign.center,
+                          ),
                           const SizedBox(height: 12),
-                          FilledButton(onPressed: _refresh, child: const Text('Try Again')),
+                          FilledButton(
+                            onPressed: _refresh,
+                            child: const Text('Try Again'),
+                          ),
                         ],
                       ),
                     ),
@@ -196,11 +211,26 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                 final query = _searchCtrl.text.trim().toLowerCase();
                 final filtered = allRows.where((row) {
                   if (query.isEmpty) return true;
-                  final num = (row['transfer_number'] ?? '').toString().toLowerCase();
-                  final from = (row['from_location_name'] ?? row['source_location_name'] ?? '').toString().toLowerCase();
-                  final to = (row['to_location_name'] ?? row['destination_location_name'] ?? '').toString().toLowerCase();
+                  final num = (row['transfer_number'] ?? '')
+                      .toString()
+                      .toLowerCase();
+                  final from =
+                      (row['from_location_name'] ??
+                              row['source_location_name'] ??
+                              '')
+                          .toString()
+                          .toLowerCase();
+                  final to =
+                      (row['to_location_name'] ??
+                              row['destination_location_name'] ??
+                              '')
+                          .toString()
+                          .toLowerCase();
                   final status = (row['status'] ?? '').toString().toLowerCase();
-                  return num.contains(query) || from.contains(query) || to.contains(query) || status.contains(query);
+                  return num.contains(query) ||
+                      from.contains(query) ||
+                      to.contains(query) ||
+                      status.contains(query);
                 }).toList();
 
                 if (filtered.isEmpty) {
@@ -208,9 +238,16 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.swap_horiz_rounded, size: 48, color: Theme.of(context).colorScheme.outline),
+                        Icon(
+                          Icons.swap_horiz_rounded,
+                          size: 48,
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                         const SizedBox(height: 10),
-                        const Text('No stock transfers found', style: TextStyle(fontWeight: FontWeight.w600)),
+                        const Text(
+                          'No stock transfers found',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           'Create a transfer to move goods between locations.',
@@ -226,14 +263,25 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                   child: ListView.separated(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
                     itemCount: filtered.length,
-                    separatorBuilder: (context, index) => const SizedBox(height: 8),
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 8),
                     itemBuilder: (context, i) {
                       final item = filtered[i];
-                      final number = item['transfer_number'] ?? 'TRF-${item['id']}';
-                      final fromName = item['from_location_name'] ?? item['source_location_name'] ?? 'Store A';
-                      final toName = item['to_location_name'] ?? item['destination_location_name'] ?? 'Store B';
-                      final status = (item['status'] ?? 'draft').toString().toLowerCase();
-                      final date = item['created_at']?.toString().split('T').first ?? '';
+                      final number =
+                          item['transfer_number'] ?? 'TRF-${item['id']}';
+                      final fromName =
+                          item['from_location_name'] ??
+                          item['source_location_name'] ??
+                          'Store A';
+                      final toName =
+                          item['to_location_name'] ??
+                          item['destination_location_name'] ??
+                          'Store B';
+                      final status = (item['status'] ?? 'draft')
+                          .toString()
+                          .toLowerCase();
+                      final date =
+                          item['created_at']?.toString().split('T').first ?? '';
 
                       Color statusColor;
                       switch (status) {
@@ -255,7 +303,9 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                           side: BorderSide(
-                            color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                           ),
                         ),
                         child: InkWell(
@@ -267,18 +317,31 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '$number',
-                                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
                                     ),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                        vertical: 3,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: statusColor.withValues(alpha: 0.12),
+                                        color: statusColor.withValues(
+                                          alpha: 0.12,
+                                        ),
                                         borderRadius: BorderRadius.circular(6),
-                                        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                                        border: Border.all(
+                                          color: statusColor.withValues(
+                                            alpha: 0.3,
+                                          ),
+                                        ),
                                       ),
                                       child: Text(
                                         status.toUpperCase(),
@@ -297,26 +360,44 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                                     Expanded(
                                       child: Row(
                                         children: [
-                                          Icon(Icons.arrow_upward_rounded, size: 16, color: Colors.blue.shade700),
+                                          Icon(
+                                            Icons.arrow_upward_rounded,
+                                            size: 16,
+                                            color: Colors.blue.shade700,
+                                          ),
                                           const SizedBox(width: 4),
                                           Flexible(
                                             child: Text(
                                               '$fromName',
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(fontSize: 12),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                              ),
                                             ),
                                           ),
                                           const Padding(
-                                            padding: EdgeInsets.symmetric(horizontal: 6),
-                                            child: Icon(Icons.arrow_forward_rounded, size: 14),
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: 6,
+                                            ),
+                                            child: Icon(
+                                              Icons.arrow_forward_rounded,
+                                              size: 14,
+                                            ),
                                           ),
-                                          Icon(Icons.arrow_downward_rounded, size: 16, color: Colors.green.shade700),
+                                          Icon(
+                                            Icons.arrow_downward_rounded,
+                                            size: 16,
+                                            color: Colors.green.shade700,
+                                          ),
                                           const SizedBox(width: 4),
                                           Flexible(
                                             child: Text(
                                               '$toName',
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                              style: const TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -328,9 +409,12 @@ class _MobileStockTransfersPageState extends State<MobileStockTransfersPage> {
                                   const SizedBox(height: 6),
                                   Text(
                                     'Date: $date',
-                                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                                    ),
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.onSurfaceVariant,
+                                        ),
                                   ),
                                 ],
                               ],
@@ -405,7 +489,9 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
   void initState() {
     super.initState();
     _fromLocationId = widget.currentLocationId ?? widget.session.locationId;
-    final other = widget.session.locations.where((l) => l.id != _fromLocationId).toList();
+    final other = widget.session.locations
+        .where((l) => l.id != _fromLocationId)
+        .toList();
     if (other.isNotEmpty) {
       _toLocationId = other.first.id;
     }
@@ -443,25 +529,41 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
 
   Future<void> _submit() async {
     if (_fromLocationId == null || _toLocationId == null) {
-      ThqNotify.error(context, 'Validation', message: 'Source and destination locations are required.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Source and destination locations are required.',
+      );
       return;
     }
     if (_fromLocationId == _toLocationId) {
-      ThqNotify.error(context, 'Validation', message: 'Source and destination locations must be different.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Source and destination locations must be different.',
+      );
       return;
     }
     if (_items.isEmpty) {
-      ThqNotify.error(context, 'Validation', message: 'Please add at least one item to transfer.');
+      ThqNotify.error(
+        context,
+        'Validation',
+        message: 'Please add at least one item to transfer.',
+      );
       return;
     }
 
     setState(() => _loading = true);
     try {
-      final payloadItems = _items.map((i) => {
-        'variant_id': i['variant_id'] ?? i['id'],
-        'quantity': i['quantity'],
-        'notes': i['notes'] ?? '',
-      }).toList();
+      final payloadItems = _items
+          .map(
+            (i) => {
+              'variant_id': i['variant_id'] ?? i['id'],
+              'quantity': i['quantity'],
+              'notes': i['notes'] ?? '',
+            },
+          )
+          .toList();
 
       final res = await widget.service.createStockTransfer(
         widget.session,
@@ -475,7 +577,11 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
       if (!mounted) return;
       setState(() => _loading = false);
       final trfNum = res['transfer_number'] ?? 'Created';
-      ThqNotify.success(context, 'Transfer Created', message: 'Stock transfer $trfNum requested.');
+      ThqNotify.success(
+        context,
+        'Transfer Created',
+        message: 'Stock transfer $trfNum requested.',
+      );
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -495,24 +601,39 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
             elevation: 0,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(14),
-              side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+              side: BorderSide(
+                color: Theme.of(context).colorScheme.outlineVariant,
+              ),
             ),
             child: Padding(
               padding: const EdgeInsets.all(14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Locations', style: TextStyle(fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Locations',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     initialValue: _fromLocationId,
                     decoration: InputDecoration(
                       labelText: 'Source Location (Dispatched From) *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                     items: widget.session.locations
-                        .map((l) => DropdownMenuItem(value: l.id, child: Text(l.name)))
+                        .map(
+                          (l) => DropdownMenuItem(
+                            value: l.id,
+                            child: Text(l.name),
+                          ),
+                        )
                         .toList(),
                     onChanged: (val) {
                       if (val != null) {
@@ -529,11 +650,21 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
                     initialValue: _toLocationId,
                     decoration: InputDecoration(
                       labelText: 'Destination Location (Delivered To) *',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                     ),
                     items: widget.session.locations
-                        .map((l) => DropdownMenuItem(value: l.id, child: Text(l.name)))
+                        .map(
+                          (l) => DropdownMenuItem(
+                            value: l.id,
+                            child: Text(l.name),
+                          ),
+                        )
                         .toList(),
                     onChanged: (val) {
                       if (val != null) setState(() => _toLocationId = val);
@@ -547,7 +678,10 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Items to Transfer (${_items.length})', style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                'Items to Transfer (${_items.length})',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               FilledButton.tonalIcon(
                 onPressed: _addItem,
                 icon: const Icon(Icons.add_rounded, size: 18),
@@ -560,10 +694,14 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+                border: Border.all(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                ),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Center(child: Text('No items selected for transfer yet')),
+              child: const Center(
+                child: Text('No items selected for transfer yet'),
+              ),
             )
           else
             ..._items.asMap().entries.map((entry) {
@@ -574,13 +712,25 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
                 margin: const EdgeInsets.only(bottom: 6),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                  side: BorderSide(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                  ),
                 ),
                 child: ListTile(
-                  title: Text(item['name'] ?? 'Item', style: const TextStyle(fontWeight: FontWeight.w600)),
-                  subtitle: Text('Qty: ${item['quantity']} ${item['unit_code'] ?? 'pcs'}'),
+                  title: Text(
+                    item['name'] ?? 'Item',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Text(
+                    'Qty: ${item['quantity']} ${item['unit_code'] ?? 'pcs'}',
+                  ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: Colors.red,
+                    ),
                     onPressed: () => setState(() => _items.removeAt(idx)),
                   ),
                 ),
@@ -592,7 +742,9 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
             decoration: InputDecoration(
               labelText: 'Transport / Vehicle Reference',
               hintText: 'e.g. Truck KL-07-AB-1234',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
           const SizedBox(height: 10),
@@ -601,7 +753,9 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
             decoration: InputDecoration(
               labelText: 'Transfer Notes',
               hintText: 'Reason or shipment details...',
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           ),
         ],
@@ -612,16 +766,31 @@ class _CreateStockTransferPageState extends State<_CreateStockTransferPage> {
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, -3)),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, -3),
+              ),
             ],
           ),
           child: FilledButton.icon(
             onPressed: _loading ? null : _submit,
             icon: _loading
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  )
                 : const Icon(Icons.send_rounded),
-            label: Text(_loading ? 'Requesting Transfer...' : 'Request Stock Transfer'),
-            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+            label: Text(
+              _loading ? 'Requesting Transfer...' : 'Request Stock Transfer',
+            ),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+            ),
           ),
         ),
       ),
@@ -655,20 +824,29 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
     final q = _searchCtrl.text.trim().toLowerCase();
     final filtered = widget.inventory.where((row) {
       if (q.isEmpty) return true;
-      final name = (row['product_name'] ?? row['name'] ?? '').toString().toLowerCase();
+      final name = (row['product_name'] ?? row['name'] ?? '')
+          .toString()
+          .toLowerCase();
       final sku = (row['sku'] ?? '').toString().toLowerCase();
       return name.contains(q) || sku.contains(q);
     }).toList();
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: Container(
-        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.75,
+        ),
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('Select Item to Transfer', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Select Item to Transfer',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 10),
             if (_selected == null) ...[
               TextField(
@@ -676,7 +854,9 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
                 decoration: InputDecoration(
                   hintText: 'Search product in source store...',
                   prefixIcon: const Icon(Icons.search_rounded),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -684,14 +864,21 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
               Expanded(
                 child: ListView.separated(
                   itemCount: filtered.length.clamp(0, 50),
-                  separatorBuilder: (context, index) => const Divider(height: 1),
+                  separatorBuilder: (context, index) =>
+                      const Divider(height: 1),
                   itemBuilder: (_, i) {
                     final item = filtered[i];
-                    final name = (item['product_name'] ?? item['name'] ?? 'Product').toString();
-                    final qty = item['quantity'] ?? item['available_quantity'] ?? 0;
+                    final name =
+                        (item['product_name'] ?? item['name'] ?? 'Product')
+                            .toString();
+                    final qty =
+                        item['quantity'] ?? item['available_quantity'] ?? 0;
                     final unit = item['unit_code'] ?? 'pcs';
                     return ListTile(
-                      title: Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(
+                        name,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text('Available: $qty $unit'),
                       onTap: () => setState(() => _selected = item),
                     );
@@ -700,8 +887,13 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
               ),
             ] else ...[
               ListTile(
-                title: Text((_selected!['product_name'] ?? _selected!['name']).toString(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('Available: ${_selected!['quantity'] ?? 0} ${_selected!['unit_code'] ?? 'pcs'}'),
+                title: Text(
+                  (_selected!['product_name'] ?? _selected!['name']).toString(),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+                subtitle: Text(
+                  'Available: ${_selected!['quantity'] ?? 0} ${_selected!['unit_code'] ?? 'pcs'}',
+                ),
                 trailing: TextButton(
                   onPressed: () => setState(() => _selected = null),
                   child: const Text('Change'),
@@ -710,10 +902,14 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
               const SizedBox(height: 12),
               TextField(
                 controller: _qtyCtrl,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 decoration: InputDecoration(
                   labelText: 'Transfer Quantity *',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -721,7 +917,11 @@ class _TransferItemPickerState extends State<_TransferItemPicker> {
                 onPressed: () {
                   final qty = double.tryParse(_qtyCtrl.text.trim()) ?? 0;
                   if (qty <= 0) {
-                    ThqNotify.error(context, 'Validation', message: 'Quantity must be positive.');
+                    ThqNotify.error(
+                      context,
+                      'Validation',
+                      message: 'Quantity must be positive.',
+                    );
                     return;
                   }
                   Navigator.pop(context, {
@@ -777,10 +977,18 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('Receive Stock Transfer'),
-        content: const Text('Confirm that all items have arrived at your destination location? This will add goods into destination stock.'),
+        content: const Text(
+          'Confirm that all items have arrived at your destination location? This will add goods into destination stock.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Confirm Receipt')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Confirm Receipt'),
+          ),
         ],
       ),
     );
@@ -788,10 +996,17 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
 
     setState(() => _acting = true);
     try {
-      await widget.service.receiveStockTransfer(widget.session, transferId: transferId);
+      await widget.service.receiveStockTransfer(
+        widget.session,
+        transferId: transferId,
+      );
       if (!mounted) return;
       setState(() => _acting = false);
-      ThqNotify.success(context, 'Received', message: 'Stock received and updated in inventory.');
+      ThqNotify.success(
+        context,
+        'Received',
+        message: 'Stock received and updated in inventory.',
+      );
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -807,8 +1022,14 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
         title: const Text('Dispatch Stock Transfer'),
         content: const Text('Mark this transfer as dispatched and in transit?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Dispatch')),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Dispatch'),
+          ),
         ],
       ),
     );
@@ -816,10 +1037,17 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
 
     setState(() => _acting = true);
     try {
-      await widget.service.dispatchStockTransfer(widget.session, transferId: transferId);
+      await widget.service.dispatchStockTransfer(
+        widget.session,
+        transferId: transferId,
+      );
       if (!mounted) return;
       setState(() => _acting = false);
-      ThqNotify.success(context, 'Dispatched', message: 'Transfer dispatched successfully.');
+      ThqNotify.success(
+        context,
+        'Dispatched',
+        message: 'Transfer dispatched successfully.',
+      );
       Navigator.pop(context, true);
     } catch (e) {
       if (!mounted) return;
@@ -841,11 +1069,20 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
             return const Center(child: CircularProgressIndicator());
           }
           final detail = snapshot.data ?? widget.transferSummary;
-          final transferId = (detail['id'] ?? widget.transferSummary['id']).toString();
-          final status = (detail['status'] ?? widget.transferSummary['status'] ?? '').toString().toLowerCase();
-          final items = (detail['items'] as List? ?? const []).whereType<Map>().toList();
+          final transferId = (detail['id'] ?? widget.transferSummary['id'])
+              .toString();
+          final status =
+              (detail['status'] ?? widget.transferSummary['status'] ?? '')
+                  .toString()
+                  .toLowerCase();
+          final items = (detail['items'] as List? ?? const [])
+              .whereType<Map>()
+              .toList();
 
-          final canDispatch = status == 'requested' || status == 'draft' || status == 'approved';
+          final canDispatch =
+              status == 'requested' ||
+              status == 'draft' ||
+              status == 'approved';
           final canReceive = status == 'dispatched' || status == 'in_transit';
 
           return ListView(
@@ -855,7 +1092,9 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+                  side: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(14),
@@ -865,19 +1104,33 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text('Status: ${status.toUpperCase()}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                          Text(detail['created_at']?.toString().split('T').first ?? ''),
+                          Text(
+                            'Status: ${status.toUpperCase()}',
+                            style: const TextStyle(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            detail['created_at']?.toString().split('T').first ??
+                                '',
+                          ),
                         ],
                       ),
                       const Divider(height: 16),
-                      Text('From: ${detail['from_location_name'] ?? 'Source store'}'),
+                      Text(
+                        'From: ${detail['from_location_name'] ?? 'Source store'}',
+                      ),
                       const SizedBox(height: 4),
-                      Text('To: ${detail['to_location_name'] ?? 'Destination store'}'),
-                      if (detail['transport_reference'] != null && detail['transport_reference'].toString().isNotEmpty) ...[
+                      Text(
+                        'To: ${detail['to_location_name'] ?? 'Destination store'}',
+                      ),
+                      if (detail['transport_reference'] != null &&
+                          detail['transport_reference']
+                              .toString()
+                              .isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text('Vehicle: ${detail['transport_reference']}'),
                       ],
-                      if (detail['notes'] != null && detail['notes'].toString().isNotEmpty) ...[
+                      if (detail['notes'] != null &&
+                          detail['notes'].toString().isNotEmpty) ...[
                         const SizedBox(height: 4),
                         Text('Notes: ${detail['notes']}'),
                       ],
@@ -886,40 +1139,69 @@ class _StockTransferDetailPageState extends State<_StockTransferDetailPage> {
                 ),
               ),
               const SizedBox(height: 16),
-              Text('Items (${items.length})', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                'Items (${items.length})',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
               const SizedBox(height: 8),
               if (items.isEmpty)
                 const Center(child: Text('No item lines available'))
               else
-                ...items.map((it) => Card(
-                      elevation: 0,
-                      margin: const EdgeInsets.only(bottom: 6),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                ...items.map(
+                  (it) => Card(
+                    elevation: 0,
+                    margin: const EdgeInsets.only(bottom: 6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      side: BorderSide(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.5),
                       ),
-                      child: ListTile(
-                        dense: true,
-                        title: Text(it['product_name'] ?? it['item_name'] ?? 'Item', style: const TextStyle(fontWeight: FontWeight.w600)),
-                        subtitle: Text('Qty: ${it['quantity'] ?? it['requested_quantity']} ${it['unit_code'] ?? 'pcs'}'),
-                        trailing: it['received_quantity'] != null
-                            ? Text('Recv: ${it['received_quantity']}', style: const TextStyle(fontSize: 12, color: Colors.green))
-                            : null,
+                    ),
+                    child: ListTile(
+                      dense: true,
+                      title: Text(
+                        it['product_name'] ?? it['item_name'] ?? 'Item',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
-                    )),
+                      subtitle: Text(
+                        'Qty: ${it['quantity'] ?? it['requested_quantity']} ${it['unit_code'] ?? 'pcs'}',
+                      ),
+                      trailing: it['received_quantity'] != null
+                          ? Text(
+                              'Recv: ${it['received_quantity']}',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.green,
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 24),
               if (canDispatch) ...[
                 FilledButton.icon(
-                  onPressed: _acting ? null : () => _dispatchTransfer(transferId),
+                  onPressed: _acting
+                      ? null
+                      : () => _dispatchTransfer(transferId),
                   icon: const Icon(Icons.local_shipping_outlined),
                   label: const Text('Dispatch Stock Transfer'),
-                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                  ),
                 ),
                 const SizedBox(height: 8),
               ],
               if (canReceive) ...[
                 FilledButton.icon(
-                  onPressed: _acting ? null : () => _receiveTransfer(transferId),
+                  onPressed: _acting
+                      ? null
+                      : () => _receiveTransfer(transferId),
                   icon: const Icon(Icons.check_circle_outline_rounded),
                   label: const Text('Receive Stock at Destination'),
                   style: FilledButton.styleFrom(

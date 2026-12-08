@@ -665,219 +665,225 @@ class _TransactionEditDialogState extends State<_TransactionEditDialog> {
         : <String, dynamic>{};
 
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       title: Text(
         'Correct ${_type.replaceAll('_', ' ').toUpperCase()} ${widget.row['reference'] ?? ''}',
       ),
-      content: SizedBox(
-        width: 900,
-        height: 650,
-        child: _loading
-            ? const Center(child: CircularProgressIndicator())
-            : _error != null && _detail.isEmpty
-            ? Center(child: Text(_error!))
-            : Column(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: Theme.of(
-                        context,
-                      ).colorScheme.errorContainer.withValues(alpha: .45),
-                      borderRadius: BorderRadius.circular(8),
+      content: ThqResponsiveDialogFrame(
+        maxWidth: 900,
+        maxHeight: 650,
+        child: SizedBox(
+          height: 620,
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null && _detail.isEmpty
+              ? Center(child: Text(_error!))
+              : Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(9),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.errorContainer.withValues(alpha: .45),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        _isReturn
+                            ? 'Protected return correction: quantity changes reverse/repost the return journal and adjust only the original store stock. THQ keeps before/after audit history.'
+                            : 'Protected correction: THQ records before/after values and recalculates stock/accounting when quantities or values change. Returned documents block unsafe original-item edits.',
+                        style: const TextStyle(fontSize: 11),
+                      ),
                     ),
-                    child: Text(
-                      _isReturn
-                          ? 'Protected return correction: quantity changes reverse/repost the return journal and adjust only the original store stock. THQ keeps before/after audit history.'
-                          : 'Protected correction: THQ records before/after values and recalculates stock/accounting when quantities or values change. Returned documents block unsafe original-item edits.',
-                      style: const TextStyle(fontSize: 11),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        children: [
-                          if (_type == 'sale' || _type == 'purchase') ...[
-                            _partyField(),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _due,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Due date YYYY-MM-DD',
-                                    ),
-                                  ),
-                                ),
-                                if (_type == 'purchase') ...[
-                                  const SizedBox(width: 8),
+                    const SizedBox(height: 8),
+                    Expanded(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          children: [
+                            if (_type == 'sale' || _type == 'purchase') ...[
+                              _partyField(),
+                              const SizedBox(height: 8),
+                              Row(
+                                children: [
                                   Expanded(
                                     child: TextField(
-                                      controller: _supplierInvoice,
+                                      controller: _due,
                                       decoration: const InputDecoration(
-                                        labelText: 'Supplier invoice',
+                                        labelText: 'Due date YYYY-MM-DD',
                                       ),
                                     ),
                                   ),
+                                  if (_type == 'purchase') ...[
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: TextField(
+                                        controller: _supplierInvoice,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Supplier invoice',
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            TextField(
-                              controller: _notes,
-                              maxLines: 2,
-                              decoration: const InputDecoration(
-                                labelText: 'Notes',
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Items',
-                                style: TextStyle(fontWeight: FontWeight.w600),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _notes,
+                                maxLines: 2,
+                                decoration: const InputDecoration(
+                                  labelText: 'Notes',
+                                ),
                               ),
-                            ),
-                            ..._items.map(_itemRow),
-                            if (_payments.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               const Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
-                                  'Payments',
+                                  'Items',
                                   style: TextStyle(fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              ..._payments.map(_paymentRow),
-                            ],
-                          ] else if (_isReturn) ...[
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.surfaceContainerHighest,
-                                borderRadius: BorderRadius.circular(8),
+                              ..._items.map(_itemRow),
+                              if (_payments.isNotEmpty) ...[
+                                const SizedBox(height: 4),
+                                const Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    'Payments',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                                ..._payments.map(_paymentRow),
+                              ],
+                            ] else if (_isReturn) ...[
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(9),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Wrap(
+                                  spacing: 22,
+                                  runSpacing: 6,
+                                  children: [
+                                    Text(
+                                      '${_isSaleLike ? 'Customer' : 'Supplier'}: ${party['name'] ?? '—'}',
+                                    ),
+                                    Text(
+                                      'Original: ${origin['source_number'] ?? '—'}',
+                                    ),
+                                    Text(
+                                      'Store ID: ${origin['location_id'] ?? '—'}',
+                                    ),
+                                  ],
+                                ),
                               ),
-                              child: Wrap(
-                                spacing: 22,
-                                runSpacing: 6,
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _notes,
+                                maxLines: 2,
+                                decoration: const InputDecoration(
+                                  labelText: 'Return reason / note',
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              const Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  'Returned Items • quantity correction only',
+                                  style: TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                              ),
+                              ..._items.map(_itemRow),
+                            ] else ...[
+                              TextField(
+                                controller: _payee,
+                                decoration: const InputDecoration(
+                                  labelText: 'Payee',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextField(
+                                controller: _description,
+                                decoration: const InputDecoration(
+                                  labelText: 'Description',
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              Row(
                                 children: [
-                                  Text(
-                                    '${_isSaleLike ? 'Customer' : 'Supplier'}: ${party['name'] ?? '—'}',
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _expenseTotal,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Total',
+                                      ),
+                                    ),
                                   ),
-                                  Text(
-                                    'Original: ${origin['source_number'] ?? '—'}',
-                                  ),
-                                  Text(
-                                    'Store ID: ${origin['location_id'] ?? '—'}',
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: _expenseTax,
+                                      keyboardType: TextInputType.number,
+                                      decoration: const InputDecoration(
+                                        labelText: 'Tax',
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),
-                            ),
-                            const SizedBox(height: 8),
+                              const SizedBox(height: 8),
+                              DropdownButtonFormField<String>(
+                                initialValue: _expensePayment,
+                                decoration: const InputDecoration(
+                                  labelText: 'Payment method',
+                                ),
+                                items: const ['cash', 'upi', 'card', 'bank']
+                                    .map(
+                                      (method) => DropdownMenuItem(
+                                        value: method,
+                                        child: Text(method.toUpperCase()),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (value) {
+                                  if (value != null) {
+                                    setState(() => _expensePayment = value);
+                                  }
+                                },
+                              ),
+                            ],
+                            const SizedBox(height: 5),
                             TextField(
-                              controller: _notes,
-                              maxLines: 2,
+                              controller: _reason,
+                              minLines: 2,
+                              maxLines: 3,
                               decoration: const InputDecoration(
-                                labelText: 'Return reason / note',
+                                labelText: 'Required audit reason *',
                               ),
                             ),
-                            const SizedBox(height: 4),
-                            const Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                'Returned Items • quantity correction only',
-                                style: TextStyle(fontWeight: FontWeight.w600),
-                              ),
-                            ),
-                            ..._items.map(_itemRow),
-                          ] else ...[
-                            TextField(
-                              controller: _payee,
-                              decoration: const InputDecoration(
-                                labelText: 'Payee',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            TextField(
-                              controller: _description,
-                              decoration: const InputDecoration(
-                                labelText: 'Description',
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    controller: _expenseTotal,
-                                    keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Total',
-                                    ),
+                            if (_error != null)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Text(
+                                  _error!,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
                                   ),
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: TextField(
-                                    controller: _expenseTax,
-                                    keyboardType: TextInputType.number,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Tax',
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            DropdownButtonFormField<String>(
-                              initialValue: _expensePayment,
-                              decoration: const InputDecoration(
-                                labelText: 'Payment method',
                               ),
-                              items: const ['cash', 'upi', 'card', 'bank']
-                                  .map(
-                                    (method) => DropdownMenuItem(
-                                      value: method,
-                                      child: Text(method.toUpperCase()),
-                                    ),
-                                  )
-                                  .toList(),
-                              onChanged: (value) {
-                                if (value != null) {
-                                  setState(() => _expensePayment = value);
-                                }
-                              },
-                            ),
                           ],
-                          const SizedBox(height: 5),
-                          TextField(
-                            controller: _reason,
-                            minLines: 2,
-                            maxLines: 3,
-                            decoration: const InputDecoration(
-                              labelText: 'Required audit reason *',
-                            ),
-                          ),
-                          if (_error != null)
-                            Padding(
-                              padding: const EdgeInsets.only(top: 8),
-                              child: Text(
-                                _error!,
-                                style: TextStyle(
-                                  color: Theme.of(context).colorScheme.error,
-                                ),
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
       actions: [
         TextButton(

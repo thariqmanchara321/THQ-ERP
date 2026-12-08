@@ -62,22 +62,62 @@ class AuditBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final bad = ['critical', 'high_risk', 'Unbalanced', 'escalated'].contains(value);
+    final bad = [
+      'critical',
+      'high_risk',
+      'Unbalanced',
+      'escalated',
+    ].contains(value);
+    final warn = [
+      'needs_review',
+      'under_review',
+      'awaiting_info',
+      'medium',
+    ].contains(value);
+    final ok = [
+      'passed',
+      'resolved',
+      'Balanced',
+      'normal',
+      'healthy',
+    ].contains(value);
+    final icon = bad
+        ? Icons.error_outline
+        : warn
+        ? Icons.warning_amber_rounded
+        : ok
+        ? Icons.check_circle_outline
+        : Icons.info_outline;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
         color: bad ? scheme.errorContainer : scheme.secondaryContainer,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: Text(
-        auditLabel(value),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: 11,
-          fontWeight: FontWeight.w600,
-          color: bad ? scheme.onErrorContainer : scheme.onSecondaryContainer,
-        ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            size: 12,
+            color: bad ? scheme.onErrorContainer : scheme.onSecondaryContainer,
+          ),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              auditLabel(value),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w600,
+                color: bad
+                    ? scheme.onErrorContainer
+                    : scheme.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -141,7 +181,12 @@ class AuditTable extends StatelessWidget {
                           fontSize: 11,
                         ),
                       )
-                    : ['severity', 'status', 'balance_status', 'priority'].contains(c.key)
+                    : [
+                        'severity',
+                        'status',
+                        'balance_status',
+                        'priority',
+                      ].contains(c.key)
                     ? Align(
                         alignment: Alignment.centerLeft,
                         child: AuditBadge(auditText(row[c.key])),
@@ -190,21 +235,35 @@ class AuditTable extends StatelessWidget {
           ),
         ),
       );
-      return Column(
-        mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
-        children: [
-          ColoredBox(
-            color: Theme.of(context).colorScheme.surfaceContainerLow,
-            child: cells({}, true),
+      final scheme = Theme.of(context).colorScheme;
+      final borderColor = Theme.of(
+        context,
+      ).dividerColor.withValues(alpha: 0.65);
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: borderColor),
+          borderRadius: BorderRadius.circular(8),
+          color: scheme.surface,
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: Column(
+            mainAxisSize: shrinkWrap ? MainAxisSize.min : MainAxisSize.max,
+            children: [
+              ColoredBox(
+                color: scheme.surfaceContainerLow,
+                child: cells({}, true),
+              ),
+              const Divider(height: 1),
+              if (rows.isEmpty)
+                Padding(padding: const EdgeInsets.all(20), child: Text(empty))
+              else if (shrinkWrap)
+                list
+              else
+                Expanded(child: list),
+            ],
           ),
-          const Divider(height: 1),
-          if (rows.isEmpty)
-            Padding(padding: const EdgeInsets.all(24), child: Text(empty))
-          else if (shrinkWrap)
-            list
-          else
-            Expanded(child: list),
-        ],
+        ),
       );
     },
   );
@@ -215,17 +274,19 @@ class AuditMetrics extends StatelessWidget {
   const AuditMetrics(this.values, {super.key});
   @override
   Widget build(BuildContext context) => Wrap(
-    spacing: 8,
-    runSpacing: 5,
+    spacing: 6,
+    runSpacing: 4,
     children: [
       for (final entry in values.entries)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surfaceContainerLow,
             borderRadius: BorderRadius.circular(6),
             border: Border.all(
-              color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.4),
+              color: Theme.of(
+                context,
+              ).colorScheme.outlineVariant.withValues(alpha: 0.4),
             ),
           ),
           child: Column(
@@ -234,14 +295,15 @@ class AuditMetrics extends StatelessWidget {
             children: [
               Text(
                 entry.key,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(fontSize: 10),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(fontSize: 10),
               ),
-              const SizedBox(height: 1),
               Text(
                 entry.value,
                 style: const TextStyle(
                   fontWeight: FontWeight.w700,
-                  fontSize: 14,
+                  fontSize: 13,
                 ),
               ),
             ],

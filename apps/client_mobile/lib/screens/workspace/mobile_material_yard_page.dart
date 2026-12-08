@@ -67,20 +67,24 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
       locationId: _currentLocationId,
       day: DateTime.now(),
     );
-    widget.service.materialLoadCounts(
-      widget.session,
-      locationId: _currentLocationId,
-      direction: 'inbound',
-    ).then((counts) {
-      if (mounted) setState(() => _inwardCounts = counts);
-    });
-    widget.service.materialLoadCounts(
-      widget.session,
-      locationId: _currentLocationId,
-      direction: 'outbound',
-    ).then((counts) {
-      if (mounted) setState(() => _outwardCounts = counts);
-    });
+    widget.service
+        .materialLoadCounts(
+          widget.session,
+          locationId: _currentLocationId,
+          direction: 'inbound',
+        )
+        .then((counts) {
+          if (mounted) setState(() => _inwardCounts = counts);
+        });
+    widget.service
+        .materialLoadCounts(
+          widget.session,
+          locationId: _currentLocationId,
+          direction: 'outbound',
+        )
+        .then((counts) {
+          if (mounted) setState(() => _outwardCounts = counts);
+        });
     _inwardLoadsFuture = widget.service.materialLoads(
       widget.session,
       locationId: _currentLocationId,
@@ -201,11 +205,21 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline_rounded, size: 48, color: Theme.of(context).colorScheme.error),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 48,
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                     const SizedBox(height: 12),
-                    Text('Failed to load dashboard: ${snapshot.error}', textAlign: TextAlign.center),
+                    Text(
+                      'Failed to load dashboard: ${snapshot.error}',
+                      textAlign: TextAlign.center,
+                    ),
                     const SizedBox(height: 16),
-                    FilledButton(onPressed: _refresh, child: const Text('Retry')),
+                    FilledButton(
+                      onPressed: _refresh,
+                      child: const Text('Retry'),
+                    ),
                   ],
                 ),
               ),
@@ -215,16 +229,22 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
           final db = snapshot.data ?? {};
           final inLoads = db['today_inward_loads'] ?? db['today_in_loads'] ?? 0;
           final inCft = db['today_inward_qty_cft'] ?? db['today_in_cft'] ?? 0;
-          final outLoads = db['today_outward_loads'] ?? db['today_out_loads'] ?? 0;
-          final outCft = db['today_outward_qty_cft'] ?? db['today_out_cft'] ?? 0;
+          final outLoads =
+              db['today_outward_loads'] ?? db['today_out_loads'] ?? 0;
+          final outCft =
+              db['today_outward_qty_cft'] ?? db['today_out_cft'] ?? 0;
           final purchaseVal = db['today_purchase_value'] ?? 0;
           final salesVal = db['today_sales_value'] ?? 0;
-          final stockAvailable = db['available_stock_cft'] ?? db['stock_available_cft'] ?? 0;
+          final stockAvailable =
+              db['available_stock_cft'] ?? db['stock_available_cft'] ?? 0;
           final stockOnHand = db['stock_on_hand_cft'] ?? stockAvailable;
           final receivables = db['receivables'];
           final payables = db['payables'];
-          final receivablesVisible = db['receivables_visible'] == true || widget.session.canViewReceivables;
-          final payablesVisible = db['payables_visible'] == true || widget.session.canViewPayables;
+          final receivablesVisible =
+              db['receivables_visible'] == true ||
+              widget.session.canViewReceivables;
+          final payablesVisible =
+              db['payables_visible'] == true || widget.session.canViewPayables;
           final openOrders = db['open_order_count'] ?? 0;
           final pendingDeliveryCft = db['pending_delivery_cft'] ?? 0;
           final recentLoads = (db['recent_loads'] as List? ?? const [])
@@ -243,24 +263,36 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                       style: FilledButton.styleFrom(
                         backgroundColor: const Color(0xFF00875A), // Green
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: () => _openNewLoad(direction: 'inbound'),
                       icon: const Icon(Icons.south_west_rounded, size: 20),
-                      label: const Text('+ New Inward', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        '+ New Inward',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF635BFF), // Purple/Indigo
+                        backgroundColor: const Color(
+                          0xFF635BFF,
+                        ), // Purple/Indigo
                         minimumSize: const Size.fromHeight(48),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       onPressed: () => _openNewLoad(direction: 'outbound'),
                       icon: const Icon(Icons.north_east_rounded, size: 20),
-                      label: const Text('+ New Outward', style: TextStyle(fontWeight: FontWeight.bold)),
+                      label: const Text(
+                        '+ New Outward',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],
@@ -269,7 +301,10 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
               const SizedBox(height: 14),
 
               // 8 Authoritative KPI Cards Grid
-              const Text('Today\'s Yard Operations', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+              const Text(
+                'Today\'s Yard Operations',
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 8),
 
               GridView.count(
@@ -298,14 +333,20 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                     icon: Icons.shopping_bag_outlined,
                     iconColor: const Color(0xFF0D9488),
                     label: "Today's Purchase",
-                    value: MaterialYardFormat.money(purchaseVal, currency: currency),
+                    value: MaterialYardFormat.money(
+                      purchaseVal,
+                      currency: currency,
+                    ),
                     subtext: '$inLoads quarry bills',
                   ),
                   _buildKpiCard(
                     icon: Icons.point_of_sale_outlined,
                     iconColor: const Color(0xFF7C3AED),
                     label: "Today's Sales",
-                    value: MaterialYardFormat.money(salesVal, currency: currency),
+                    value: MaterialYardFormat.money(
+                      salesVal,
+                      currency: currency,
+                    ),
                     subtext: '$outLoads sales loads',
                   ),
                   _buildKpiCard(
@@ -320,21 +361,36 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                     iconColor: const Color(0xFFEA580C),
                     label: 'Pending Orders',
                     value: '$openOrders orders',
-                    subtext: '${MaterialYardFormat.cft(pendingDeliveryCft)} remaining',
+                    subtext:
+                        '${MaterialYardFormat.cft(pendingDeliveryCft)} remaining',
                   ),
                   _buildKpiCard(
                     icon: Icons.account_balance_wallet_outlined,
                     iconColor: const Color(0xFFD97706),
                     label: 'Customer Receivables',
-                    value: receivablesVisible ? MaterialYardFormat.money(receivables ?? 0, currency: currency) : 'Restricted',
-                    subtext: receivablesVisible ? 'Ledger outstanding' : 'Finance permission',
+                    value: receivablesVisible
+                        ? MaterialYardFormat.money(
+                            receivables ?? 0,
+                            currency: currency,
+                          )
+                        : 'Restricted',
+                    subtext: receivablesVisible
+                        ? 'Ledger outstanding'
+                        : 'Finance permission',
                   ),
                   _buildKpiCard(
                     icon: Icons.payments_outlined,
                     iconColor: const Color(0xFFDC2626),
                     label: 'Supplier Payables',
-                    value: payablesVisible ? MaterialYardFormat.money(payables ?? 0, currency: currency) : 'Restricted',
-                    subtext: payablesVisible ? 'Quarry outstanding' : 'Finance permission',
+                    value: payablesVisible
+                        ? MaterialYardFormat.money(
+                            payables ?? 0,
+                            currency: currency,
+                          )
+                        : 'Restricted',
+                    subtext: payablesVisible
+                        ? 'Quarry outstanding'
+                        : 'Finance permission',
                   ),
                 ],
               ),
@@ -345,10 +401,16 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Recent Yard Activity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                  const Text(
+                    'Recent Yard Activity',
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                  ),
                   TextButton(
                     onPressed: () => _tabController.animateTo(1),
-                    child: const Text('View All', style: TextStyle(fontSize: 12)),
+                    child: const Text(
+                      'View All',
+                      style: TextStyle(fontSize: 12),
+                    ),
                   ),
                 ],
               ),
@@ -358,7 +420,11 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
-                    side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                    side: BorderSide(
+                      color: Theme.of(
+                        context,
+                      ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: const Padding(
                     padding: EdgeInsets.all(20),
@@ -367,14 +433,22 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 )
               else
                 ...recentLoads.take(6).map((item) {
-                  final loadId = item['load_id']?.toString() ?? item['id']?.toString() ?? '';
+                  final loadId =
+                      item['load_id']?.toString() ??
+                      item['id']?.toString() ??
+                      '';
                   final loadNum = item['load_number'] ?? 'LD-$loadId';
-                  final truck = item['vehicle_registration'] ?? item['vehicle_registration_snapshot'] ?? 'No Reg';
+                  final truck =
+                      item['vehicle_registration'] ??
+                      item['vehicle_registration_snapshot'] ??
+                      'No Reg';
                   final material = item['product_name'] ?? 'Aggregate';
                   final qty = item['quantity'] ?? 0;
                   final unit = item['unit_code'] ?? 'CFT';
-                  final status = item['status']?.toString().toLowerCase() ?? 'draft';
-                  final isIn = item['direction']?.toString().toLowerCase() == 'inbound';
+                  final status =
+                      item['status']?.toString().toLowerCase() ?? 'draft';
+                  final isIn =
+                      item['direction']?.toString().toLowerCase() == 'inbound';
                   final statusColor = MaterialYardFormat.statusColor(status);
 
                   return Card(
@@ -382,29 +456,51 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                     margin: const EdgeInsets.only(bottom: 8),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),
-                      side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                      side: BorderSide(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                      ),
                     ),
                     child: ListTile(
                       onTap: () => _openLoadDetail(loadId),
                       leading: CircleAvatar(
-                        backgroundColor: (isIn ? Colors.teal : Colors.indigo).withValues(alpha: 0.12),
+                        backgroundColor: (isIn ? Colors.teal : Colors.indigo)
+                            .withValues(alpha: 0.12),
                         child: Icon(
-                          isIn ? Icons.south_west_rounded : Icons.north_east_rounded,
+                          isIn
+                              ? Icons.south_west_rounded
+                              : Icons.north_east_rounded,
                           color: isIn ? Colors.teal : Colors.indigo,
                           size: 18,
                         ),
                       ),
-                      title: Text('$truck • $material', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                      subtitle: Text('$loadNum • ${MaterialYardFormat.quantity(qty, unit)}'),
+                      title: Text(
+                        '$truck • $material',
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      subtitle: Text(
+                        '$loadNum • ${MaterialYardFormat.quantity(qty, unit)}',
+                      ),
                       trailing: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
                         decoration: BoxDecoration(
                           color: statusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           MaterialYardFormat.statusLabel(status),
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: statusColor),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: statusColor,
+                          ),
                         ),
                       ),
                     ),
@@ -430,66 +526,109 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             decoration: InputDecoration(
               hintText: 'Search truck, supplier, driver or material...',
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          child: Row(
-            children: [
-              _buildFilterChip('Needs Action', _inwardStatusFilter == 'needs_action', () {
-                setState(() {
-                  _inwardStatusFilter = 'needs_action';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['needs_action'] ?? 0, activeColor: const Color(0xFF0052CC)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Unbilled', _inwardStatusFilter == 'unbilled', () {
-                setState(() {
-                  _inwardStatusFilter = 'unbilled';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['unbilled'] ?? 0, activeColor: const Color(0xFF0052CC)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Rate Pending', _inwardStatusFilter == 'rate_pending', () {
-                setState(() {
-                  _inwardStatusFilter = 'rate_pending';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['rate_pending'] ?? 0, activeColor: const Color(0xFFFF8B00)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Billed', _inwardStatusFilter == 'billed', () {
-                setState(() {
-                  _inwardStatusFilter = 'billed';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['billed'] ?? 0, activeColor: const Color(0xFF00875A)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Draft', _inwardStatusFilter == 'draft', () {
-                setState(() {
-                  _inwardStatusFilter = 'draft';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['draft'] ?? 0),
-              const SizedBox(width: 6),
-              _buildFilterChip('Cancelled', _inwardStatusFilter == 'cancelled', () {
-                setState(() {
-                  _inwardStatusFilter = 'cancelled';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['cancelled'] ?? 0, activeColor: const Color(0xFFDE350B)),
-              const SizedBox(width: 6),
-              _buildFilterChip('All', _inwardStatusFilter == 'all', () {
-                setState(() {
-                  _inwardStatusFilter = 'all';
-                  _reloadAll();
-                });
-              }, count: _inwardCounts['all'] ?? 0),
-            ],
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildFilterChip(
+                  'Needs Action',
+                  _inwardStatusFilter == 'needs_action',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'needs_action';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['needs_action'] ?? 0,
+                  activeColor: const Color(0xFF0052CC),
+                ),
+                _buildFilterChip(
+                  'Unbilled',
+                  _inwardStatusFilter == 'unbilled',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'unbilled';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['unbilled'] ?? 0,
+                  activeColor: const Color(0xFF0052CC),
+                ),
+                _buildFilterChip(
+                  'Rate Pending',
+                  _inwardStatusFilter == 'rate_pending',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'rate_pending';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['rate_pending'] ?? 0,
+                  activeColor: const Color(0xFFFF8B00),
+                ),
+                _buildFilterChip(
+                  'Billed',
+                  _inwardStatusFilter == 'billed',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'billed';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['billed'] ?? 0,
+                  activeColor: const Color(0xFF00875A),
+                ),
+                _buildFilterChip(
+                  'Draft',
+                  _inwardStatusFilter == 'draft',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'draft';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['draft'] ?? 0,
+                ),
+                _buildFilterChip(
+                  'Cancelled',
+                  _inwardStatusFilter == 'cancelled',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'cancelled';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['cancelled'] ?? 0,
+                  activeColor: const Color(0xFFDE350B),
+                ),
+                _buildFilterChip(
+                  'All',
+                  _inwardStatusFilter == 'all',
+                  () {
+                    setState(() {
+                      _inwardStatusFilter = 'all';
+                      _reloadAll();
+                    });
+                  },
+                  count: _inwardCounts['all'] ?? 0,
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -517,66 +656,109 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             decoration: InputDecoration(
               hintText: 'Search truck, customer, driver or material...',
               prefixIcon: const Icon(Icons.search_rounded),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
         ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-          child: Row(
-            children: [
-              _buildFilterChip('Needs Action', _outwardStatusFilter == 'needs_action', () {
-                setState(() {
-                  _outwardStatusFilter = 'needs_action';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['needs_action'] ?? 0, activeColor: const Color(0xFF0052CC)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Unbilled', _outwardStatusFilter == 'unbilled', () {
-                setState(() {
-                  _outwardStatusFilter = 'unbilled';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['unbilled'] ?? 0, activeColor: const Color(0xFF0052CC)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Rate Pending', _outwardStatusFilter == 'rate_pending', () {
-                setState(() {
-                  _outwardStatusFilter = 'rate_pending';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['rate_pending'] ?? 0, activeColor: const Color(0xFFFF8B00)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Billed', _outwardStatusFilter == 'billed', () {
-                setState(() {
-                  _outwardStatusFilter = 'billed';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['billed'] ?? 0, activeColor: const Color(0xFF00875A)),
-              const SizedBox(width: 6),
-              _buildFilterChip('Draft', _outwardStatusFilter == 'draft', () {
-                setState(() {
-                  _outwardStatusFilter = 'draft';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['draft'] ?? 0),
-              const SizedBox(width: 6),
-              _buildFilterChip('Cancelled', _outwardStatusFilter == 'cancelled', () {
-                setState(() {
-                  _outwardStatusFilter = 'cancelled';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['cancelled'] ?? 0, activeColor: const Color(0xFFDE350B)),
-              const SizedBox(width: 6),
-              _buildFilterChip('All', _outwardStatusFilter == 'all', () {
-                setState(() {
-                  _outwardStatusFilter = 'all';
-                  _reloadAll();
-                });
-              }, count: _outwardCounts['all'] ?? 0),
-            ],
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                _buildFilterChip(
+                  'Needs Action',
+                  _outwardStatusFilter == 'needs_action',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'needs_action';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['needs_action'] ?? 0,
+                  activeColor: const Color(0xFF0052CC),
+                ),
+                _buildFilterChip(
+                  'Unbilled',
+                  _outwardStatusFilter == 'unbilled',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'unbilled';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['unbilled'] ?? 0,
+                  activeColor: const Color(0xFF0052CC),
+                ),
+                _buildFilterChip(
+                  'Rate Pending',
+                  _outwardStatusFilter == 'rate_pending',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'rate_pending';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['rate_pending'] ?? 0,
+                  activeColor: const Color(0xFFFF8B00),
+                ),
+                _buildFilterChip(
+                  'Billed',
+                  _outwardStatusFilter == 'billed',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'billed';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['billed'] ?? 0,
+                  activeColor: const Color(0xFF00875A),
+                ),
+                _buildFilterChip(
+                  'Draft',
+                  _outwardStatusFilter == 'draft',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'draft';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['draft'] ?? 0,
+                ),
+                _buildFilterChip(
+                  'Cancelled',
+                  _outwardStatusFilter == 'cancelled',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'cancelled';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['cancelled'] ?? 0,
+                  activeColor: const Color(0xFFDE350B),
+                ),
+                _buildFilterChip(
+                  'All',
+                  _outwardStatusFilter == 'all',
+                  () {
+                    setState(() {
+                      _outwardStatusFilter = 'all';
+                      _reloadAll();
+                    });
+                  },
+                  count: _outwardCounts['all'] ?? 0,
+                ),
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -610,9 +792,16 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.error_outline_rounded, size: 40, color: Theme.of(context).colorScheme.error),
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: 40,
+                    color: Theme.of(context).colorScheme.error,
+                  ),
                   const SizedBox(height: 10),
-                  Text('Error loading loads: ${snapshot.error}', textAlign: TextAlign.center),
+                  Text(
+                    'Error loading loads: ${snapshot.error}',
+                    textAlign: TextAlign.center,
+                  ),
                   const SizedBox(height: 12),
                   FilledButton(onPressed: _refresh, child: const Text('Retry')),
                 ],
@@ -624,10 +813,26 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
         final all = snapshot.data ?? [];
         final filtered = all.where((row) {
           if (searchQuery.isEmpty) return true;
-          final truck = (row['vehicle_registration'] ?? row['vehicle_registration_snapshot'] ?? '').toString().toLowerCase();
-          final driver = (row['driver_name'] ?? row['driver_name_snapshot'] ?? '').toString().toLowerCase();
-          final party = (row['customer_name'] ?? row['supplier_name'] ?? row['party_name'] ?? '').toString().toLowerCase();
-          final mat = (row['product_name'] ?? row['variant_name'] ?? '').toString().toLowerCase();
+          final truck =
+              (row['vehicle_registration'] ??
+                      row['vehicle_registration_snapshot'] ??
+                      '')
+                  .toString()
+                  .toLowerCase();
+          final driver =
+              (row['driver_name'] ?? row['driver_name_snapshot'] ?? '')
+                  .toString()
+                  .toLowerCase();
+          final party =
+              (row['customer_name'] ??
+                      row['supplier_name'] ??
+                      row['party_name'] ??
+                      '')
+                  .toString()
+                  .toLowerCase();
+          final mat = (row['product_name'] ?? row['variant_name'] ?? '')
+              .toString()
+              .toLowerCase();
           final loadNum = (row['load_number'] ?? '').toString().toLowerCase();
           return truck.contains(searchQuery) ||
               driver.contains(searchQuery) ||
@@ -641,9 +846,16 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.local_shipping_outlined, size: 48, color: Theme.of(context).colorScheme.outline),
+                Icon(
+                  Icons.local_shipping_outlined,
+                  size: 48,
+                  color: Theme.of(context).colorScheme.outline,
+                ),
                 const SizedBox(height: 10),
-                Text(emptyLabel, style: const TextStyle(fontWeight: FontWeight.bold)),
+                Text(
+                  emptyLabel,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   onPressed: onNewLoad,
@@ -663,43 +875,80 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             separatorBuilder: (context, index) => const SizedBox(height: 8),
             itemBuilder: (context, i) {
               final item = filtered[i];
-              final loadId = item['load_id']?.toString() ?? item['id']?.toString() ?? '';
+              final loadId =
+                  item['load_id']?.toString() ?? item['id']?.toString() ?? '';
               final loadNum = item['load_number'] ?? 'LD-$loadId';
-              final truck = item['vehicle_registration'] ?? item['vehicle_registration_snapshot'] ?? 'No Truck';
-              final driver = item['driver_name'] ?? item['driver_name_snapshot'] ?? '';
-              final material = item['product_name'] ?? item['variant_name'] ?? 'Aggregate';
+              final truck =
+                  item['vehicle_registration'] ??
+                  item['vehicle_registration_snapshot'] ??
+                  'No Truck';
+              final driver =
+                  item['driver_name'] ?? item['driver_name_snapshot'] ?? '';
+              final material =
+                  item['product_name'] ?? item['variant_name'] ?? 'Aggregate';
               final qty = item['quantity'] ?? 0;
               final unit = item['unit_code'] ?? 'CFT';
-              final party = item['customer_name'] ?? item['supplier_name'] ?? item['party_name'] ?? 'Direct Party';
-              final derived = (item['workflow_status'] ?? item['status'] ?? 'draft').toString().toLowerCase();
+              final party =
+                  item['customer_name'] ??
+                  item['supplier_name'] ??
+                  item['party_name'] ??
+                  'Direct Party';
+              final derived =
+                  (item['workflow_status'] ?? item['status'] ?? 'draft')
+                      .toString()
+                      .toLowerCase();
               final statusColor = MaterialYardFormat.workflowColor(derived);
-              final invoiceNum = item['invoice_number'] ?? item['sale_number'] ?? item['purchase_number'];
+              final invoiceNum =
+                  item['invoice_number'] ??
+                  item['sale_number'] ??
+                  item['purchase_number'];
               final date = item['load_date']?.toString().split('T').first ?? '';
 
               final invGrandTotal = item['invoice_grand_total'] is num
                   ? (item['invoice_grand_total'] as num).toDouble()
-                  : double.tryParse(item['invoice_grand_total']?.toString() ?? '');
+                  : double.tryParse(
+                      item['invoice_grand_total']?.toString() ?? '',
+                    );
               final invAmount = item['invoice_amount'] is num
                   ? (item['invoice_amount'] as num).toDouble()
                   : double.tryParse(item['invoice_amount']?.toString() ?? '');
               final authoritativeTotal = invGrandTotal ?? invAmount;
-              final isRatePending = item['is_rate_pending'] == true ||
-                  (item['invoice_rate'] == null && (item['status'] == 'completed' || derived == 'rate_pending'));
+              final isRatePending =
+                  item['is_rate_pending'] == true ||
+                  (item['invoice_rate'] == null &&
+                      (item['status'] == 'completed' ||
+                          derived == 'rate_pending'));
 
               Widget amountWidget;
-              if (authoritativeTotal != null && authoritativeTotal > 0 && derived == 'billed') {
+              if (authoritativeTotal != null &&
+                  authoritativeTotal > 0 &&
+                  derived == 'billed') {
                 amountWidget = Text(
                   MaterialYardFormat.money(authoritativeTotal),
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.bold, color: Color(0xFF00875A)),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF00875A),
+                  ),
                 );
               } else if (isRatePending) {
                 amountWidget = Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 5,
+                    vertical: 1,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF8B00).withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(4),
                   ),
-                  child: const Text('Amount Pending', style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.bold, color: Color(0xFFC06200))),
+                  child: const Text(
+                    'Amount Pending',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFFC06200),
+                    ),
+                  ),
                 );
               } else {
                 amountWidget = const SizedBox.shrink();
@@ -710,13 +959,20 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 margin: EdgeInsets.zero,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
-                  side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.6)),
+                  side: BorderSide(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.outlineVariant.withValues(alpha: 0.6),
+                  ),
                 ),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: () => _openLoadDetail(loadId),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -728,19 +984,29 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                                 '$material • $party',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  fontSize: 13,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: statusColor.withValues(alpha: 0.12),
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
                                 MaterialYardFormat.workflowLabel(derived),
-                                style: TextStyle(fontSize: 9, fontWeight: FontWeight.bold, color: statusColor),
+                                style: TextStyle(
+                                  fontSize: 9,
+                                  fontWeight: FontWeight.bold,
+                                  color: statusColor,
+                                ),
                               ),
                             ),
                           ],
@@ -752,7 +1018,10 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                           children: [
                             Text(
                               MaterialYardFormat.quantity(qty, unit),
-                              style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                             amountWidget,
                           ],
@@ -766,25 +1035,43 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                                 '$truck${driver.isNotEmpty ? " • $driver" : ""} • #$loadNum',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10.5),
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.copyWith(fontSize: 10.5),
                               ),
                             ),
-                            if (invoiceNum != null && invoiceNum.toString().isNotEmpty) ...[
+                            if (invoiceNum != null &&
+                                invoiceNum.toString().isNotEmpty) ...[
                               const SizedBox(width: 4),
                               Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 5,
+                                  vertical: 1,
+                                ),
                                 decoration: BoxDecoration(
                                   color: Colors.green.shade50,
                                   borderRadius: BorderRadius.circular(3),
-                                  border: Border.all(color: Colors.green.shade200, width: 0.6),
+                                  border: Border.all(
+                                    color: Colors.green.shade200,
+                                    width: 0.6,
+                                  ),
                                 ),
                                 child: Text(
                                   '#$invoiceNum',
-                                  style: TextStyle(fontSize: 9.5, color: Colors.green.shade800, fontWeight: FontWeight.bold),
+                                  style: TextStyle(
+                                    fontSize: 9.5,
+                                    color: Colors.green.shade800,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                               ),
                             ] else if (date.isNotEmpty)
-                              Text(date, style: Theme.of(context).textTheme.bodySmall?.copyWith(fontSize: 10)),
+                              Text(
+                                date,
+                                style: Theme.of(
+                                  context,
+                                ).textTheme.bodySmall?.copyWith(fontSize: 10),
+                              ),
                           ],
                         ),
                       ],
@@ -812,8 +1099,13 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             decoration: InputDecoration(
               hintText: 'Search stock material...',
               prefixIcon: const Icon(Icons.search),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -826,20 +1118,29 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 return const Center(child: CircularProgressIndicator());
               }
               if (snapshot.hasError) {
-                return Center(child: Text('Error loading stock: ${snapshot.error}'));
+                return Center(
+                  child: Text('Error loading stock: ${snapshot.error}'),
+                );
               }
 
               final allStock = snapshot.data ?? [];
               final query = _stockSearchCtrl.text.trim().toLowerCase();
               final filtered = allStock.where((s) {
                 if (query.isEmpty) return true;
-                final name = (s['product_name'] ?? s['name'] ?? s['material_name'] ?? '').toString().toLowerCase();
-                final variant = (s['variant_name'] ?? s['quality_grade'] ?? '').toString().toLowerCase();
+                final name =
+                    (s['product_name'] ?? s['name'] ?? s['material_name'] ?? '')
+                        .toString()
+                        .toLowerCase();
+                final variant = (s['variant_name'] ?? s['quality_grade'] ?? '')
+                    .toString()
+                    .toLowerCase();
                 return name.contains(query) || variant.contains(query);
               }).toList();
 
               if (filtered.isEmpty) {
-                return const Center(child: Text('No bulk stock inventory records found.'));
+                return const Center(
+                  child: Text('No bulk stock inventory records found.'),
+                );
               }
 
               return RefreshIndicator(
@@ -847,28 +1148,51 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 child: ListView.separated(
                   padding: const EdgeInsets.fromLTRB(14, 6, 14, 80),
                   itemCount: filtered.length,
-                  separatorBuilder: (context, index) => const SizedBox(height: 8),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
                   itemBuilder: (context, i) {
                     final item = filtered[i];
-                    final name = item['product_name'] ?? item['name'] ?? item['material_name'] ?? 'Material';
-                    final variant = item['variant_name'] ?? item['quality_grade'] ?? '';
-                    final avail = item['stock_available_cft'] ?? item['available_quantity'] ?? item['available_qty'] ?? 0;
-                    final onHand = item['stock_on_hand_cft'] ?? item['on_hand_quantity'] ?? item['on_hand_qty'] ?? avail;
+                    final name =
+                        item['product_name'] ??
+                        item['name'] ??
+                        item['material_name'] ??
+                        'Material';
+                    final variant =
+                        item['variant_name'] ?? item['quality_grade'] ?? '';
+                    final avail =
+                        item['stock_available_cft'] ??
+                        item['available_quantity'] ??
+                        item['available_qty'] ??
+                        0;
+                    final onHand =
+                        item['stock_on_hand_cft'] ??
+                        item['on_hand_quantity'] ??
+                        item['on_hand_qty'] ??
+                        avail;
                     final unit = item['unit_code'] ?? 'CFT';
 
                     return Card(
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+                        side: BorderSide(
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+                        ),
                       ),
                       child: Padding(
                         padding: const EdgeInsets.all(12),
                         child: Row(
                           children: [
                             CircleAvatar(
-                              backgroundColor: Colors.blue.withValues(alpha: 0.1),
-                              child: const Icon(Icons.inventory_2_outlined, color: Colors.blue),
+                              backgroundColor: Colors.blue.withValues(
+                                alpha: 0.1,
+                              ),
+                              child: const Icon(
+                                Icons.inventory_2_outlined,
+                                color: Colors.blue,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -877,12 +1201,17 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                                 children: [
                                   Text(
                                     '$name${variant.toString().isNotEmpty ? " • $variant" : ""}',
-                                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 13,
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
                                     'On-hand: ${MaterialYardFormat.quantity(onHand, unit)}',
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ],
                               ),
@@ -890,10 +1219,22 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text('Available', style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.outline)),
+                                Text(
+                                  'Available',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.outline,
+                                  ),
+                                ),
                                 Text(
                                   MaterialYardFormat.quantity(avail, unit),
-                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF0052CC)),
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                    color: Color(0xFF0052CC),
+                                  ),
                                 ),
                               ],
                             ),
@@ -1008,15 +1349,28 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        side: BorderSide(
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: ListTile(
         onTap: onTap,
         leading: CircleAvatar(
-          backgroundColor: Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-          child: Icon(icon, color: Theme.of(context).colorScheme.primary, size: 20),
+          backgroundColor: Theme.of(
+            context,
+          ).colorScheme.primary.withValues(alpha: 0.1),
+          child: Icon(
+            icon,
+            color: Theme.of(context).colorScheme.primary,
+            size: 20,
+          ),
         ),
-        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+        ),
         subtitle: Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
         trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
       ),
@@ -1042,7 +1396,9 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
               decoration: BoxDecoration(
                 color: selected
                     ? Colors.white.withValues(alpha: 0.25)
-                    : (count > 0 ? (activeColor ?? Colors.blue).withValues(alpha: 0.12) : Colors.grey.withValues(alpha: 0.15)),
+                    : (count > 0
+                          ? (activeColor ?? Colors.blue).withValues(alpha: 0.12)
+                          : Colors.grey.withValues(alpha: 0.15)),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -1050,7 +1406,11 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
-                  color: selected ? Colors.white : (count > 0 ? (activeColor ?? Colors.blue) : Colors.grey),
+                  color: selected
+                      ? Colors.white
+                      : (count > 0
+                            ? (activeColor ?? Colors.blue)
+                            : Colors.grey),
                 ),
               ),
             ),
@@ -1059,7 +1419,10 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
       ),
       selected: selected,
       onSelected: (_) => onSelected(),
-      labelStyle: TextStyle(fontSize: 11.5, fontWeight: selected ? FontWeight.bold : FontWeight.normal),
+      labelStyle: TextStyle(
+        fontSize: 11.5,
+        fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+      ),
       selectedColor: activeColor,
       visualDensity: VisualDensity.compact,
     );
@@ -1076,7 +1439,11 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
-        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.5)),
+        side: BorderSide(
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.5),
+        ),
       ),
       child: Padding(
         padding: const EdgeInsets.all(10),
@@ -1091,7 +1458,10 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
                 Expanded(
                   child: Text(
                     label,
-                    style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
@@ -1104,7 +1474,10 @@ class _MobileMaterialYardPageState extends State<MobileMaterialYardPage>
             ),
             Text(
               subtext,
-              style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.outline),
+              style: TextStyle(
+                fontSize: 10,
+                color: Theme.of(context).colorScheme.outline,
+              ),
               overflow: TextOverflow.ellipsis,
             ),
           ],

@@ -183,13 +183,15 @@ class _MobilePosPurchaseScreenState extends State<MobilePosPurchaseScreen> {
   Future<void> _post() async {
     if (widget.offlineMode) {
       setState(
-        () => _error = 'Purchase posting is online-only. Go online and Sync before confirming a purchase.',
+        () => _error =
+            'Purchase posting is online-only. Go online and Sync before confirming a purchase.',
       );
       return;
     }
     if (_moduleBlocked) {
       setState(
-        () => _error = 'This POS terminal is not enabled for the Purchases module. Enable Purchases for this terminal in Admin.',
+        () => _error =
+            'This POS terminal is not enabled for the Purchases module. Enable Purchases for this terminal in Admin.',
       );
       return;
     }
@@ -199,7 +201,8 @@ class _MobilePosPurchaseScreenState extends State<MobilePosPurchaseScreen> {
     }
     if (_invoice.text.trim().isEmpty) {
       setState(
-        () => _error = 'Supplier invoice number is required for an authoritative GST purchase.',
+        () => _error =
+            'Supplier invoice number is required for an authoritative GST purchase.',
       );
       return;
     }
@@ -887,10 +890,11 @@ class _MobilePurchaseItemDialogState extends State<_MobilePurchaseItemDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       scrollable: true,
       title: const Text('Add Purchase Product'),
-      content: SizedBox(
-        width: 620,
+      content: ThqResponsiveDialogFrame(
+        maxWidth: 620,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

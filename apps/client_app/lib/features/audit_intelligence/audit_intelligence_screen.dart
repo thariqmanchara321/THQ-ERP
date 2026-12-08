@@ -283,7 +283,7 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
     void Function(String) change, {
     double width = 170,
   }) => SizedBox(
-    width: width,
+    width: (MediaQuery.sizeOf(context).width - 40).clamp(120.0, width),
     child: DropdownButtonFormField<String>(
       key: ValueKey('$label-$value'),
       initialValue: value,
@@ -291,10 +291,7 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
       decoration: InputDecoration(
         labelText: label,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 8,
-          vertical: 8,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         border: const OutlineInputBorder(),
       ),
       items: options.entries
@@ -339,11 +336,17 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
                 icon: const Icon(Icons.date_range, size: 15),
                 label: Text(
                   '${auditDate(_from.toIso8601String().substring(0, 10))} – ${auditDate(_to.toIso8601String().substring(0, 10))}',
-                  style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                 ),
               ),
               IconButton(
@@ -369,7 +372,10 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                 ),
               ),
             if (_canConfigure)
@@ -521,7 +527,9 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
         runSpacing: 6,
         children: [
           SizedBox(
-            width: (b.maxWidth * .35).clamp(180, 400),
+            width: b.maxWidth < 520
+                ? b.maxWidth
+                : (b.maxWidth * .35).clamp(180, 400),
             child: TextField(
               controller: _search,
               onChanged: (_) {
@@ -537,7 +545,10 @@ class _AuditIntelligenceScreenState extends State<AuditIntelligenceScreen>
               },
               decoration: InputDecoration(
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 hintText: _view == 'profitability'
                     ? 'Search product / SKU'
                     : 'Search reference, account, user…',

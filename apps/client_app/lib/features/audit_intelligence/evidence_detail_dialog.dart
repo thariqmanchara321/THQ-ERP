@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:thq_ui/thq_ui.dart';
 
 import '../../models/client_session.dart';
 import 'audit_intelligence_service.dart';
 import 'audit_detail_dialogs.dart';
-import 'audit_widgets.dart';
 import 'models/audit_evidence_models.dart';
 
 /// Opens the authoritative evidence detail dialog for an audit record.
@@ -28,8 +28,13 @@ Future<void> showEvidenceRecordDetailDialog({
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1100, maxHeight: 820),
+      insetPadding: MediaQuery.sizeOf(dialogContext).width < 600
+          ? const EdgeInsets.symmetric(horizontal: 14, vertical: 16)
+          : const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+      child: ThqResponsiveDialogFrame(
+        maxWidth: 1100,
+        maxHeight: 820,
+        verticalMargin: MediaQuery.sizeOf(dialogContext).width < 600 ? 32 : 48,
         child: Column(
           children: [
             ListTile(
@@ -102,7 +107,9 @@ Future<void> showEvidenceRecordDetailDialog({
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surfaceContainerLow,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.surfaceContainerLow,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
                             color: Theme.of(context).colorScheme.outlineVariant,
@@ -124,7 +131,9 @@ Future<void> showEvidenceRecordDetailDialog({
                                   ),
                                   Text(
                                     detail.dataset,
-                                    style: Theme.of(context).textTheme.bodySmall,
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodySmall,
                                   ),
                                 ],
                               ),
@@ -137,7 +146,9 @@ Future<void> showEvidenceRecordDetailDialog({
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.primaryContainer,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.primaryContainer,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
@@ -145,7 +156,9 @@ Future<void> showEvidenceRecordDetailDialog({
                                   style: TextStyle(
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
-                                    color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onPrimaryContainer,
                                   ),
                                 ),
                               )
@@ -156,14 +169,18 @@ Future<void> showEvidenceRecordDetailDialog({
                                   vertical: 4,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.surfaceContainerHighest,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   'Redacted View (PII Masked)',
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -185,7 +202,11 @@ Future<void> showEvidenceRecordDetailDialog({
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(Icons.info_outline, color: Colors.amber.shade800, size: 20),
+                              Icon(
+                                Icons.info_outline,
+                                color: Colors.amber.shade800,
+                                size: 20,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Column(
@@ -200,7 +221,10 @@ Future<void> showEvidenceRecordDetailDialog({
                                     ),
                                     const SizedBox(height: 4),
                                     for (final w in detail.warnings)
-                                      Text(w, style: const TextStyle(fontSize: 12)),
+                                      Text(
+                                        w,
+                                        style: const TextStyle(fontSize: 12),
+                                      ),
                                   ],
                                 ),
                               ),
@@ -220,15 +244,22 @@ Future<void> showEvidenceRecordDetailDialog({
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerLowest,
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: Theme.of(context).colorScheme.outlineVariant,
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outlineVariant,
                             ),
                           ),
                           child: const Text(
                             'No native change events captured for this record. Saved values represent current state.',
-                            style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontStyle: FontStyle.italic,
+                            ),
                           ),
                         )
                       else
@@ -241,12 +272,16 @@ Future<void> showEvidenceRecordDetailDialog({
                             final ev = detail.events[i];
                             return ListTile(
                               dense: true,
-                              contentPadding: const EdgeInsets.symmetric(horizontal: 8),
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
                               leading: Icon(
                                 ev.isRecordedEvent
                                     ? Icons.check_circle_outline
                                     : Icons.history,
-                                color: ev.isRecordedEvent ? Colors.teal : Colors.amber.shade700,
+                                color: ev.isRecordedEvent
+                                    ? Colors.teal
+                                    : Colors.amber.shade700,
                                 size: 20,
                               ),
                               title: Row(
@@ -267,7 +302,9 @@ Future<void> showEvidenceRecordDetailDialog({
                                     decoration: BoxDecoration(
                                       color: ev.isRecordedEvent
                                           ? Colors.teal.withValues(alpha: 0.12)
-                                          : Colors.amber.withValues(alpha: 0.15),
+                                          : Colors.amber.withValues(
+                                              alpha: 0.15,
+                                            ),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
@@ -297,7 +334,8 @@ Future<void> showEvidenceRecordDetailDialog({
                         _sectionHeader(
                           context,
                           'Linked Accounting Journals',
-                          subtitle: 'Authoritative double-entry postings for this transaction',
+                          subtitle:
+                              'Authoritative double-entry postings for this transaction',
                         ),
                         const SizedBox(height: 6),
                         ListView.separated(
@@ -309,10 +347,15 @@ Future<void> showEvidenceRecordDetailDialog({
                             final j = detail.journals[i];
                             return ListTile(
                               dense: true,
-                              leading: const Icon(Icons.account_balance, size: 20),
+                              leading: const Icon(
+                                Icons.account_balance,
+                                size: 20,
+                              ),
                               title: Text(
                                 j.entryNumber,
-                                style: const TextStyle(fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
                               ),
                               subtitle: Text(
                                 '${auditDate(j.date)} · Status: ${auditLabel(j.status)} · Source: ${auditLabel(auditText(j.sourceType))}',
@@ -320,7 +363,10 @@ Future<void> showEvidenceRecordDetailDialog({
                               ),
                               trailing: TextButton.icon(
                                 icon: const Icon(Icons.open_in_new, size: 14),
-                                label: const Text('View Journal', style: TextStyle(fontSize: 12)),
+                                label: const Text(
+                                  'View Journal',
+                                  style: TextStyle(fontSize: 12),
+                                ),
                                 onPressed: () => showAuditJournalDialog(
                                   context: context,
                                   service: service,
@@ -349,7 +395,8 @@ Future<void> showEvidenceRecordDetailDialog({
                         _sectionHeader(
                           context,
                           'Linked & Related Records',
-                          subtitle: 'Verified database foreign keys and associated records',
+                          subtitle:
+                              'Verified database foreign keys and associated records',
                         ),
                         const SizedBox(height: 6),
                         Wrap(
@@ -359,7 +406,9 @@ Future<void> showEvidenceRecordDetailDialog({
                             for (final link in detail.links)
                               ActionChip(
                                 avatar: Icon(
-                                  link.isParent ? Icons.arrow_upward : Icons.account_tree,
+                                  link.isParent
+                                      ? Icons.arrow_upward
+                                      : Icons.account_tree,
                                   size: 16,
                                 ),
                                 label: Text(
@@ -458,8 +507,10 @@ Future<void> showRelatedEvidenceDialog({
     context: context,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setDialogState) => Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1050, maxHeight: 750),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+        child: ThqResponsiveDialogFrame(
+          maxWidth: 1050,
+          maxHeight: 750,
           child: Column(
             children: [
               ListTile(
@@ -499,9 +550,8 @@ Future<void> showRelatedEvidenceDialog({
                               ),
                               const SizedBox(height: 12),
                               TextButton(
-                                onPressed: () => setDialogState(
-                                  () => future = load(offset),
-                                ),
+                                onPressed: () =>
+                                    setDialogState(() => future = load(offset)),
                                 child: const Text('Retry'),
                               ),
                             ],
@@ -526,7 +576,8 @@ Future<void> showRelatedEvidenceDialog({
                           child: ListView.separated(
                             padding: const EdgeInsets.all(12),
                             itemCount: rows.length,
-                            separatorBuilder: (_, _) => const Divider(height: 1),
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
                             itemBuilder: (context, i) {
                               final r = rows[i];
                               return ListTile(
@@ -551,7 +602,10 @@ Future<void> showRelatedEvidenceDialog({
                                   '${r.location != null ? ' · ${r.location}' : ''}',
                                   style: const TextStyle(fontSize: 11),
                                 ),
-                                trailing: const Icon(Icons.chevron_right, size: 18),
+                                trailing: const Icon(
+                                  Icons.chevron_right,
+                                  size: 18,
+                                ),
                                 onTap: () => showEvidenceRecordDetailDialog(
                                   context: context,
                                   service: service,
@@ -625,15 +679,9 @@ Widget _sectionHeader(
     children: [
       Text(
         title,
-        style: const TextStyle(
-          fontWeight: FontWeight.w700,
-          fontSize: 14,
-        ),
+        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
       ),
-      Text(
-        subtitle,
-        style: Theme.of(context).textTheme.labelSmall,
-      ),
+      Text(subtitle, style: Theme.of(context).textTheme.labelSmall),
     ],
   );
 }

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:thq_ui/thq_ui.dart';
 
 import '../../models/client_session.dart';
 import 'audit_intelligence_service.dart';
 import 'audit_detail_dialogs.dart';
-import 'audit_widgets.dart';
 
 Future<void> showTransactionStoryDialog({
   required BuildContext context,
@@ -25,8 +25,10 @@ Future<void> showTransactionStoryDialog({
   return showDialog<void>(
     context: context,
     builder: (context) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1100, maxHeight: 780),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      child: ThqResponsiveDialogFrame(
+        maxWidth: 1100,
+        maxHeight: 780,
         child: Column(
           children: [
             ListTile(

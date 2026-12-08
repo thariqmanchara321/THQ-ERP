@@ -6,7 +6,6 @@ import 'package:thq_ui/thq_ui.dart';
 import '../../models/client_session.dart';
 import '../../services/location_scope_service.dart';
 import 'audit_intelligence_service.dart';
-import 'audit_widgets.dart';
 import 'evidence_detail_dialog.dart';
 import 'models/audit_integrity_models.dart';
 
@@ -289,8 +288,8 @@ class _IntegrityReconciliationViewState
 
   Widget _buildCategoryTabs() {
     return Container(
-      height: 38,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         border: Border(
@@ -299,76 +298,78 @@ class _IntegrityReconciliationViewState
           ),
         ),
       ),
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: _categories.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 5),
-        itemBuilder: (context, index) {
-          final entry = _categories.entries.elementAt(index);
-          final key = entry.key;
-          final label = entry.value;
-          final isSelected = _selectedCategory == key;
+      child: Wrap(
+        spacing: 5,
+        runSpacing: 5,
+        children: [
+          for (final entry in _categories.entries)
+            Builder(
+              builder: (context) {
+                final key = entry.key;
+                final label = entry.value;
+                final isSelected = _selectedCategory == key;
 
-          final count = key == 'all'
-              ? _result?.totalCount ?? 0
-              : _result?.byCategory(key).length ?? 0;
+                final count = key == 'all'
+                    ? _result?.totalCount ?? 0
+                    : _result?.byCategory(key).length ?? 0;
 
-          final categoryIssues = _result
-                  ?.byCategory(key)
-                  .where((c) => c.isIssueDetected)
-                  .length ??
-              0;
+                final categoryIssues =
+                    _result
+                        ?.byCategory(key)
+                        .where((c) => c.isIssueDetected)
+                        .length ??
+                    0;
 
-          return Center(
-            child: ChoiceChip(
-              visualDensity: VisualDensity.compact,
-              labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-              label: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(label, style: const TextStyle(fontSize: 11.5)),
-                  const SizedBox(width: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 5,
-                      vertical: 1,
-                    ),
-                    decoration: BoxDecoration(
-                      color: categoryIssues > 0
-                          ? Colors.red.withValues(alpha: 0.2)
-                          : isSelected
-                          ? Theme.of(
-                              context,
-                            ).colorScheme.primary.withValues(alpha: 0.15)
-                          : Theme.of(
-                              context,
-                            ).dividerColor.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Text(
-                      count.toString(),
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.bold,
-                        color: categoryIssues > 0
-                            ? Colors.red.shade700
-                            : isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : null,
+                return ChoiceChip(
+                  visualDensity: VisualDensity.compact,
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  label: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(label, style: const TextStyle(fontSize: 11.5)),
+                      const SizedBox(width: 5),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                        decoration: BoxDecoration(
+                          color: categoryIssues > 0
+                              ? Colors.red.withValues(alpha: 0.2)
+                              : isSelected
+                              ? Theme.of(
+                                  context,
+                                ).colorScheme.primary.withValues(alpha: 0.15)
+                              : Theme.of(
+                                  context,
+                                ).dividerColor.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Text(
+                          count.toString(),
+                          style: TextStyle(
+                            fontSize: 9.5,
+                            fontWeight: FontWeight.bold,
+                            color: categoryIssues > 0
+                                ? Colors.red.shade700
+                                : isSelected
+                                ? Theme.of(context).colorScheme.primary
+                                : null,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
-              ),
-              selected: isSelected,
-              onSelected: (selected) {
-                if (selected) {
-                  setState(() => _selectedCategory = key);
-                }
+                  selected: isSelected,
+                  onSelected: (selected) {
+                    if (selected) {
+                      setState(() => _selectedCategory = key);
+                    }
+                  },
+                );
               },
             ),
-          );
-        },
+        ],
       ),
     );
   }
@@ -384,7 +385,9 @@ class _IntegrityReconciliationViewState
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               SizedBox(
-                width: (constraints.maxWidth * 0.3).clamp(160, 300),
+                width: constraints.maxWidth < 520
+                    ? constraints.maxWidth
+                    : (constraints.maxWidth * 0.3).clamp(160, 300),
                 child: TextField(
                   controller: _search,
                   onChanged: (_) {
@@ -395,7 +398,10 @@ class _IntegrityReconciliationViewState
                   },
                   decoration: InputDecoration(
                     isDense: true,
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     hintText: 'Search checks, rules, basis…',
                     prefixIcon: const Icon(Icons.search, size: 16),
                     border: const OutlineInputBorder(),
@@ -445,11 +451,17 @@ class _IntegrityReconciliationViewState
                 icon: const Icon(Icons.date_range, size: 14),
                 label: Text(
                   '${_formatDate(widget.from)} – ${_formatDate(widget.to)}',
-                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 6,
+                  ),
                 ),
               ),
               IconButton(
@@ -637,23 +649,53 @@ class _IntegrityReconciliationViewState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        _categoryBadge(check.category),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            check.title,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13,
+                    LayoutBuilder(
+                      builder: (context, headerConstraints) {
+                        final badges = Wrap(
+                          spacing: 6,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            _categoryBadge(check.category),
+                            _severityBadge(check.severity),
+                            _statusChip(check.status, statusColor),
+                          ],
+                        );
+                        if (headerConstraints.maxWidth < 560) {
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                check.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              badges,
+                            ],
+                          );
+                        }
+                        return Row(
+                          children: [
+                            _categoryBadge(check.category),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                check.title,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                        _severityBadge(check.severity),
-                        const SizedBox(width: 8),
-                        _statusChip(check.status, statusColor),
-                      ],
+                            _severityBadge(check.severity),
+                            const SizedBox(width: 8),
+                            _statusChip(check.status, statusColor),
+                          ],
+                        );
+                      },
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -673,7 +715,10 @@ class _IntegrityReconciliationViewState
                         (check.difference != null &&
                             check.difference!.abs() > 0.005)) ...[
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           if (check.count > 0)
                             Text(
@@ -685,11 +730,6 @@ class _IntegrityReconciliationViewState
                                     ? Colors.red.shade700
                                     : null,
                               ),
-                            ),
-                          if (check.count > 0 && check.difference != null)
-                            const Text(
-                              ' · ',
-                              style: TextStyle(color: Colors.grey),
                             ),
                           if (check.difference != null &&
                               check.difference!.abs() > 0.005)
@@ -885,8 +925,10 @@ class _CheckDetailDialogState extends State<_CheckDetailDialog> {
     final c = widget.check;
 
     return Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 950, maxHeight: 720),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
+      child: ThqResponsiveDialogFrame(
+        maxWidth: 950,
+        maxHeight: 720,
         child: Column(
           children: [
             ListTile(
@@ -1025,10 +1067,7 @@ class _CheckDetailDialogState extends State<_CheckDetailDialog> {
               auditMoney(c.expected, widget.currency),
             ),
           if (c.actual != null)
-            _metricItem(
-              'Actual Value',
-              auditMoney(c.actual, widget.currency),
-            ),
+            _metricItem('Actual Value', auditMoney(c.actual, widget.currency)),
           if (c.difference != null && c.difference!.abs() > 0.005)
             _metricItem(
               'Total Variance',

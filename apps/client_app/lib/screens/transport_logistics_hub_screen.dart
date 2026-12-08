@@ -16,6 +16,7 @@ class TransportLogisticsHubScreen extends StatefulWidget {
   final ClientSession session;
   final String? initialVehicleId;
   final String? initialMaterialLoadId;
+  final TransportTripHubService? service;
 
   const TransportLogisticsHubScreen({
     super.key,
@@ -23,6 +24,7 @@ class TransportLogisticsHubScreen extends StatefulWidget {
     required this.session,
     this.initialVehicleId,
     this.initialMaterialLoadId,
+    this.service,
   });
 
   @override
@@ -32,7 +34,8 @@ class TransportLogisticsHubScreen extends StatefulWidget {
 
 class _TransportLogisticsHubScreenState
     extends State<TransportLogisticsHubScreen> {
-  final TransportTripHubService _tripHub = TransportTripHubService();
+  late final TransportTripHubService _tripHub =
+      widget.service ?? TransportTripHubService();
   final TextEditingController _search = TextEditingController();
 
   bool _loading = true;
@@ -346,77 +349,80 @@ class _TransportLogisticsHubScreenState
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(row['trip_number']?.toString() ?? source),
-        content: SizedBox(
-          width: 520,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                dense: true,
-                leading: Icon(_kindIcon(kind)),
-                title: const Text('Type'),
-                trailing: Text(_kindLabel(kind)),
-              ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.flag_outlined),
-                title: const Text('Status'),
-                trailing: Text(status.replaceAll('_', ' ').toUpperCase()),
-              ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.tag_outlined),
-                title: const Text('Reference'),
-                trailing: Text(source),
-              ),
-              if (vehicle != null && vehicle.isNotEmpty)
+        content: ThqResponsiveDialogFrame(
+          maxWidth: 520,
+          maxHeight: 540,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 ListTile(
                   dense: true,
-                  leading: const Icon(Icons.local_shipping_outlined),
-                  title: const Text('Vehicle'),
-                  trailing: Text(vehicle),
+                  leading: Icon(_kindIcon(kind)),
+                  title: const Text('Type'),
+                  trailing: Text(_kindLabel(kind)),
                 ),
-              if (route.isNotEmpty)
                 ListTile(
                   dense: true,
-                  leading: const Icon(Icons.alt_route_outlined),
-                  title: const Text('Route'),
-                  subtitle: Text(route),
+                  leading: const Icon(Icons.flag_outlined),
+                  title: const Text('Status'),
+                  trailing: Text(status.replaceAll('_', ' ').toUpperCase()),
                 ),
-              ListTile(
-                dense: true,
-                leading: const Icon(Icons.event_outlined),
-                title: const Text('Date'),
-                trailing: Text(date),
-              ),
-              if (kind == 'material_load')
                 ListTile(
                   dense: true,
-                  leading: const Icon(Icons.inventory_2_outlined),
-                  title: Text(
-                    '${row['product_name'] ?? 'Material'} • ${row['quantity']} ${row['unit_code']}',
+                  leading: const Icon(Icons.tag_outlined),
+                  title: const Text('Reference'),
+                  trailing: Text(source),
+                ),
+                if (vehicle != null && vehicle.isNotEmpty)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.local_shipping_outlined),
+                    title: const Text('Vehicle'),
+                    trailing: Text(vehicle),
                   ),
-                  subtitle: Text(
-                    '${row['direction'] == 'outbound' ? 'Dispatch' : 'Inward'} • ${billed || row['purchase_id'] != null ? 'Invoice linked' : 'Invoice pending'}',
+                if (route.isNotEmpty)
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.alt_route_outlined),
+                    title: const Text('Route'),
+                    subtitle: Text(route),
                   ),
-                ),
-              if (kind == 'customer_transport')
                 ListTile(
                   dense: true,
-                  leading: const Icon(Icons.receipt_long_outlined),
-                  title: const Text('Billing'),
-                  trailing: Text(billed ? 'Billed' : 'Not billed'),
+                  leading: const Icon(Icons.event_outlined),
+                  title: const Text('Date'),
+                  trailing: Text(date),
                 ),
-              const SizedBox(height: 6),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'This summary is the normal view. Open the full workflow '
-                  'only for execution, evidence or advanced controls.',
-                  style: TextStyle(fontSize: 11),
+                if (kind == 'material_load')
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.inventory_2_outlined),
+                    title: Text(
+                      '${row['product_name'] ?? 'Material'} • ${row['quantity']} ${row['unit_code']}',
+                    ),
+                    subtitle: Text(
+                      '${row['direction'] == 'outbound' ? 'Dispatch' : 'Inward'} • ${billed || row['purchase_id'] != null ? 'Invoice linked' : 'Invoice pending'}',
+                    ),
+                  ),
+                if (kind == 'customer_transport')
+                  ListTile(
+                    dense: true,
+                    leading: const Icon(Icons.receipt_long_outlined),
+                    title: const Text('Billing'),
+                    trailing: Text(billed ? 'Billed' : 'Not billed'),
+                  ),
+                const SizedBox(height: 6),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'This summary is the normal view. Open the full workflow '
+                    'only for execution, evidence or advanced controls.',
+                    style: TextStyle(fontSize: 11),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
@@ -438,32 +444,27 @@ class _TransportLogisticsHubScreenState
   }
 
   Widget _metric(String label, int value, IconData icon) {
-    return Card(
-      child: SizedBox(
-        width: 150,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
-            children: [
-              Icon(icon, size: 20),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '$value',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    Text(label, style: const TextStyle(fontSize: 11)),
-                  ],
-                ),
-              ),
-            ],
-          ),
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: scheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 15, color: scheme.primary),
+            const SizedBox(width: 6),
+            Text(
+              '$value',
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(width: 5),
+            Text(label, style: const TextStyle(fontSize: 11)),
+          ],
         ),
       ),
     );
@@ -480,178 +481,208 @@ class _TransportLogisticsHubScreenState
         .where((row) => row['trip_kind'] == 'customer_transport')
         .length;
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            _metric('Visible trips', _rows.length, Icons.route_outlined),
-            _metric('Operational', operational, Icons.alt_route_outlined),
-            _metric('Stock transfer', stock, Icons.swap_horiz_rounded),
-            _metric('Customer', customer, Icons.receipt_long_outlined),
-          ],
-        ),
-        const SizedBox(height: 10),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final search = TextField(
-              controller: _search,
-              onSubmitted: (_) => _load(),
-              decoration: InputDecoration(
-                hintText: 'Search trip, source reference, vehicle or route',
-                isDense: true,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: IconButton(
-                  tooltip: 'Search',
-                  onPressed: _load,
-                  icon: const Icon(Icons.arrow_forward_rounded),
+    return RefreshIndicator(
+      onRefresh: _load,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _metric(
+                      'Visible trips',
+                      _rows.length,
+                      Icons.route_outlined,
+                    ),
+                    _metric(
+                      'Operational',
+                      operational,
+                      Icons.alt_route_outlined,
+                    ),
+                    _metric('Stock transfer', stock, Icons.swap_horiz_rounded),
+                    _metric('Customer', customer, Icons.receipt_long_outlined),
+                  ],
                 ),
-                border: const OutlineInputBorder(),
-              ),
-            );
-
-            final filters = Wrap(
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final entry in [
-                  ('all', 'All'),
-                  ('operational', 'Operational'),
-                  ('stock_transfer', 'Stock Transfer'),
-                  ('customer_transport', 'Customer'),
-                  if (_hasMaterialYard) ('material_load', 'Material Loads'),
-                ])
-                  ChoiceChip(
-                    label: Text(entry.$2),
-                    selected: _kind == entry.$1,
-                    onSelected: (_) {
-                      setState(() => _kind = entry.$1);
-                      _load();
-                    },
-                  ),
-              ],
-            );
-
-            if (constraints.maxWidth < 760) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [search, const SizedBox(height: 8), filters],
-              );
-            }
-
-            return Row(
-              children: [
-                Expanded(child: search),
-                const SizedBox(width: 10),
-                filters,
-              ],
-            );
-          },
-        ),
-        if (_vehicleId != null || _materialLoadId != null)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () {
-                setState(() {
-                  _vehicleId = null;
-                  _materialLoadId = null;
-                  _kind = 'all';
-                  _search.clear();
-                });
-                _load();
-              },
-              icon: const Icon(Icons.filter_alt_off_outlined),
-              label: Text(
-                _vehicleId != null
-                    ? 'Vehicle trips • Show all trips'
-                    : 'Linked material load • Show all trips',
-              ),
-            ),
-          ),
-        if (_error != null) ...[
-          const SizedBox(height: 8),
-          Card(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(10),
-              child: Text(_error!),
-            ),
-          ),
-        ],
-        const SizedBox(height: 8),
-        Expanded(
-          child: _loading
-              ? const Center(child: CircularProgressIndicator())
-              : _rows.isEmpty
-              ? const Center(
-                  child: Text('No transport or logistics trips found.'),
-                )
-              : RefreshIndicator(
-                  onRefresh: _load,
-                  child: ListView.builder(
-                    itemCount: _rows.length,
-                    itemBuilder: (context, index) {
-                      final row = _rows[index];
-                      final kind =
-                          row['trip_kind']?.toString() ?? 'operational';
-                      final status =
-                          row['source_status']?.toString() ?? 'planned';
-                      final route =
-                          [
-                                row['from_label']?.toString(),
-                                row['to_label']?.toString(),
-                              ]
-                              .where(
-                                (value) => value != null && value.isNotEmpty,
-                              )
-                              .join(' -> ');
-                      final source = row['source_reference']?.toString() ?? '-';
-                      final vehicle = row['vehicle_registration']?.toString();
-
-                      return Card(
-                        child: ListTile(
-                          onTap: () => _openRow(row),
-                          leading: CircleAvatar(child: Icon(_kindIcon(kind))),
-                          title: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  row['trip_number']?.toString() ?? source,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              Chip(
-                                visualDensity: VisualDensity.compact,
-                                label: Text(
-                                  status.replaceAll('_', ' ').toUpperCase(),
-                                  style: const TextStyle(fontSize: 11),
-                                ),
-                              ),
-                            ],
-                          ),
-                          subtitle: Text(
-                            [
-                              _kindLabel(kind),
-                              source,
-                              if (route.isNotEmpty) route,
-                              if (vehicle != null && vehicle.isNotEmpty)
-                                vehicle,
-                              if (row['sale_id'] != null) 'Billed',
-                            ].join(' | '),
-                          ),
-                          trailing: const Icon(Icons.chevron_right_rounded),
+                const SizedBox(height: 8),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final search = TextField(
+                      controller: _search,
+                      onSubmitted: (_) => _load(),
+                      decoration: InputDecoration(
+                        hintText:
+                            'Search trip, source reference, vehicle or route',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
                         ),
+                        prefixIcon: const Icon(Icons.search, size: 18),
+                        suffixIcon: IconButton(
+                          tooltip: 'Search',
+                          onPressed: _load,
+                          icon: const Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 18,
+                          ),
+                        ),
+                        border: const OutlineInputBorder(),
+                      ),
+                    );
+
+                    final filters = Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final entry in [
+                          ('all', 'All'),
+                          ('operational', 'Operational'),
+                          ('stock_transfer', 'Stock Transfer'),
+                          ('customer_transport', 'Customer'),
+                          if (_hasMaterialYard)
+                            ('material_load', 'Material Loads'),
+                        ])
+                          ChoiceChip(
+                            visualDensity: VisualDensity.compact,
+                            label: Text(entry.$2),
+                            selected: _kind == entry.$1,
+                            onSelected: (_) {
+                              setState(() => _kind = entry.$1);
+                              _load();
+                            },
+                          ),
+                      ],
+                    );
+
+                    if (constraints.maxWidth < 760) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [search, const SizedBox(height: 6), filters],
                       );
-                    },
-                  ),
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(child: search),
+                        const SizedBox(width: 8),
+                        filters,
+                      ],
+                    );
+                  },
                 ),
-        ),
-      ],
+                if (_vehicleId != null || _materialLoadId != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _vehicleId = null;
+                          _materialLoadId = null;
+                          _kind = 'all';
+                          _search.clear();
+                        });
+                        _load();
+                      },
+                      icon: const Icon(Icons.filter_alt_off_outlined),
+                      label: Text(
+                        _vehicleId != null
+                            ? 'Vehicle trips • Show all trips'
+                            : 'Linked material load • Show all trips',
+                      ),
+                    ),
+                  ),
+                if (_error != null) ...[
+                  const SizedBox(height: 6),
+                  Card(
+                    color: Theme.of(context).colorScheme.errorContainer,
+                    child: Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Text(_error!),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 6),
+              ],
+            ),
+          ),
+          if (_loading)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          else if (_rows.isEmpty)
+            const SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Text('No transport or logistics trips found.'),
+              ),
+            )
+          else
+            SliverList.builder(
+              itemCount: _rows.length,
+              itemBuilder: (context, index) {
+                final row = _rows[index];
+                final kind = row['trip_kind']?.toString() ?? 'operational';
+                final status = row['source_status']?.toString() ?? 'planned';
+                final route =
+                    [row['from_label']?.toString(), row['to_label']?.toString()]
+                        .where((value) => value != null && value.isNotEmpty)
+                        .join(' -> ');
+                final source = row['source_reference']?.toString() ?? '-';
+                final vehicle = row['vehicle_registration']?.toString();
+
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 3),
+                  child: ListTile(
+                    dense: true,
+                    onTap: () => _openRow(row),
+                    leading: CircleAvatar(
+                      radius: 16,
+                      child: Icon(_kindIcon(kind), size: 17),
+                    ),
+                    title: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            row['trip_number']?.toString() ?? source,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                        Chip(
+                          visualDensity: VisualDensity.compact,
+                          padding: EdgeInsets.zero,
+                          label: Text(
+                            status.replaceAll('_', ' ').toUpperCase(),
+                            style: const TextStyle(fontSize: 10),
+                          ),
+                        ),
+                      ],
+                    ),
+                    subtitle: Text(
+                      [
+                        _kindLabel(kind),
+                        source,
+                        if (route.isNotEmpty) route,
+                        if (vehicle != null && vehicle.isNotEmpty) vehicle,
+                        if (row['sale_id'] != null) 'Billed',
+                      ].join(' | '),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+                  ),
+                );
+              },
+            ),
+        ],
+      ),
     );
   }
 
@@ -804,19 +835,47 @@ class _TransportLogisticsHubScreenState
                   );
                 },
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 6),
               const TabBar(
                 isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
-                  Tab(icon: Icon(Icons.route_outlined), text: 'Trips'),
-                  Tab(icon: Icon(Icons.alt_route_outlined), text: 'Operations'),
                   Tab(
-                    icon: Icon(Icons.receipt_long_outlined),
-                    text: 'Customer Jobs',
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.route_outlined, size: 16),
+                        SizedBox(width: 6),
+                        Text('Trips'),
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.alt_route_outlined, size: 16),
+                        SizedBox(width: 6),
+                        Text('Operations'),
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    height: 36,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.receipt_long_outlined, size: 16),
+                        SizedBox(width: 6),
+                        Text('Customer Jobs'),
+                      ],
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 6),
               Expanded(
                 child: TabBarView(
                   children: [

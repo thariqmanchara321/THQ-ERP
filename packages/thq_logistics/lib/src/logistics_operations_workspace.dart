@@ -2,6 +2,26 @@ import 'package:flutter/material.dart';
 
 import 'logistics_api.dart';
 
+Widget _responsiveLogisticsBox(
+  BuildContext context, {
+  required double maxWidth,
+  double? maxHeight,
+  required Widget child,
+}) {
+  final size = MediaQuery.sizeOf(context);
+  final clampedWidth = (size.width - 48).clamp(240.0, maxWidth);
+  final clampedHeight = maxHeight == null
+      ? null
+      : (size.height - 96).clamp(220.0, maxHeight);
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      maxWidth: clampedWidth,
+      maxHeight: clampedHeight ?? double.infinity,
+    ),
+    child: child,
+  );
+}
+
 class LogisticsOperationsWorkspace extends StatefulWidget {
   final String tenantId;
   final String? locationId;
@@ -110,9 +130,14 @@ class _LogisticsOperationsWorkspaceState
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: const Text('New Logistics Operation'),
-          content: SizedBox(
-            width: 680,
+          content: _responsiveLogisticsBox(
+            context,
+            maxWidth: 680,
             child: SingleChildScrollView(
               child: Column(
                 children: [
@@ -302,8 +327,9 @@ class _LogisticsOperationsWorkspaceState
             const SizedBox(height: 7),
             Text(
               '${value ?? 0}',
-              style: Theme.of(context).textTheme.titleLarge
-                  ?.copyWith(fontWeight: FontWeight.w800),
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
             ),
             Text(label),
           ],
@@ -672,9 +698,14 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: const Text('Add Vehicle Run'),
-          content: SizedBox(
-            width: 650,
+          content: _responsiveLogisticsBox(
+            context,
+            maxWidth: 650,
             child: SingleChildScrollView(
               child: Column(
                 children: [
@@ -848,9 +879,14 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: Text('Add Stop - Run ${run['run_no'] ?? ''}'),
-          content: SizedBox(
-            width: 680,
+          content: _responsiveLogisticsBox(
+            context,
+            maxWidth: 680,
             child: SingleChildScrollView(
               child: Column(
                 children: [
@@ -1092,11 +1128,16 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: Text(
             'Complete - ${stop['destination_name_snapshot'] ?? 'Stop'}',
           ),
-          content: SizedBox(
-            width: 680,
+          content: _responsiveLogisticsBox(
+            context,
+            maxWidth: 680,
             child: SingleChildScrollView(
               child: Column(
                 children: [
@@ -1439,16 +1480,19 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
   @override
   Widget build(BuildContext context) {
     if (loading) {
-      return const AlertDialog(
-        content: SizedBox(
-          width: 720,
-          height: 300,
-          child: Center(child: CircularProgressIndicator()),
+      return AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        content: _responsiveLogisticsBox(
+          context,
+          maxWidth: 720,
+          maxHeight: 300,
+          child: const Center(child: CircularProgressIndicator()),
         ),
       );
     }
     final status = operation['status']?.toString() ?? 'planned';
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       title: Row(
         children: [
           Expanded(
@@ -1460,9 +1504,10 @@ class _LogisticsOperationDialogState extends State<LogisticsOperationDialog> {
           statusChip(status),
         ],
       ),
-      content: SizedBox(
-        width: 920,
-        height: 670,
+      content: _responsiveLogisticsBox(
+        context,
+        maxWidth: 920,
+        maxHeight: 670,
         child: error != null
             ? Center(child: Text(error!))
             : Column(
@@ -1679,9 +1724,11 @@ class _LogisticsMastersPageState extends State<LogisticsMastersPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         title: const Text('Add Vehicle'),
-        content: SizedBox(
-          width: 620,
+        content: _responsiveLogisticsBox(
+          context,
+          maxWidth: 620,
           child: SingleChildScrollView(
             child: Column(
               children: [
@@ -1807,44 +1854,48 @@ class _LogisticsMastersPageState extends State<LogisticsMastersPage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         title: const Text('Add Driver'),
-        content: SizedBox(
-          width: 560,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: name,
-                decoration: const InputDecoration(
-                  labelText: 'Driver name *',
-                  border: OutlineInputBorder(),
+        content: _responsiveLogisticsBox(
+          context,
+          maxWidth: 560,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: name,
+                  decoration: const InputDecoration(
+                    labelText: 'Driver name *',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: phone,
-                decoration: const InputDecoration(
-                  labelText: 'Phone',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: phone,
+                  decoration: const InputDecoration(
+                    labelText: 'Phone',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: license,
-                decoration: const InputDecoration(
-                  labelText: 'License number',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: license,
+                  decoration: const InputDecoration(
+                    labelText: 'License number',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: notes,
-                decoration: const InputDecoration(
-                  labelText: 'Notes',
-                  border: OutlineInputBorder(),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: notes,
+                  decoration: const InputDecoration(
+                    labelText: 'Notes',
+                    border: OutlineInputBorder(),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
@@ -1890,9 +1941,14 @@ class _LogisticsMastersPageState extends State<LogisticsMastersPage> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: const Text('Add Destination'),
-          content: SizedBox(
-            width: 600,
+          content: _responsiveLogisticsBox(
+            context,
+            maxWidth: 600,
             child: SingleChildScrollView(
               child: Column(
                 children: [

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:thq_ui/thq_ui.dart';
 
@@ -42,6 +44,8 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
   String _heatmapMetric = 'capacity_utilization';
   Map<String, Map<String, dynamic>> _heatmapByNode = const {};
   bool _heatmapMasked = false;
+  final TransformationController _zoomController = TransformationController();
+  final Map<String, Offset> _dragDeltas = {};
 
   static const _heatmapOptions = <(String, String, IconData)>[
     ('capacity_utilization', 'Capacity %', Icons.pie_chart_outline),
@@ -76,6 +80,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
   @override
   void dispose() {
     _tabs.dispose();
+    _zoomController.dispose();
     super.dispose();
   }
 
@@ -211,103 +216,108 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
           title: Text(existing == null ? 'Add Warehouse Node' : 'Edit Node'),
-          content: SizedBox(
-            width: 380,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String>(
-                  initialValue: type,
-                  decoration: const InputDecoration(
-                    labelText: 'Node Type',
-                    isDense: true,
-                  ),
-                  items: const [
-                    DropdownMenuItem(value: 'zone', child: Text('Zone')),
-                    DropdownMenuItem(value: 'aisle', child: Text('Aisle')),
-                    DropdownMenuItem(value: 'rack', child: Text('Rack')),
-                    DropdownMenuItem(value: 'shelf', child: Text('Shelf')),
-                    DropdownMenuItem(value: 'bin', child: Text('Bin')),
-                    DropdownMenuItem(value: 'bay', child: Text('Bay')),
-                    DropdownMenuItem(
-                      value: 'stockpile',
-                      child: Text('Yard Stockpile'),
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.min(380.0, MediaQuery.sizeOf(ctx).width - 64),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String>(
+                    initialValue: type,
+                    decoration: const InputDecoration(
+                      labelText: 'Node Type',
+                      isDense: true,
                     ),
-                    DropdownMenuItem(
-                      value: 'receiving',
-                      child: Text('Receiving'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'dispatch',
-                      child: Text('Dispatch'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'weighbridge',
-                      child: Text('Weighbridge'),
-                    ),
-                  ],
-                  onChanged: (v) => setS(() => type = v ?? 'bin'),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String?>(
-                  initialValue: parentId,
-                  decoration: const InputDecoration(
-                    labelText: 'Parent Zone/Rack (optional)',
-                    isDense: true,
-                  ),
-                  items: [
-                    const DropdownMenuItem(value: null, child: Text('None')),
-                    for (final n in _nodes.where(
-                      (n) =>
-                          n['id']?.toString() != existing?['id']?.toString() &&
-                          const {
-                            'zone',
-                            'aisle',
-                            'rack',
-                            'shelf',
-                          }.contains(n['node_type']),
-                    ))
+                    items: const [
+                      DropdownMenuItem(value: 'zone', child: Text('Zone')),
+                      DropdownMenuItem(value: 'aisle', child: Text('Aisle')),
+                      DropdownMenuItem(value: 'rack', child: Text('Rack')),
+                      DropdownMenuItem(value: 'shelf', child: Text('Shelf')),
+                      DropdownMenuItem(value: 'bin', child: Text('Bin')),
+                      DropdownMenuItem(value: 'bay', child: Text('Bay')),
                       DropdownMenuItem(
-                        value: n['id']?.toString(),
-                        child: Text('${n['code']} · ${n['name']}'),
+                        value: 'stockpile',
+                        child: Text('Yard Stockpile'),
                       ),
-                  ],
-                  onChanged: (v) => setS(() => parentId = v),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: codeCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Code (e.g. A2-B1)',
-                    isDense: true,
+                      DropdownMenuItem(
+                        value: 'receiving',
+                        child: Text('Receiving'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'dispatch',
+                        child: Text('Dispatch'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'weighbridge',
+                        child: Text('Weighbridge'),
+                      ),
+                    ],
+                    onChanged: (v) => setS(() => type = v ?? 'bin'),
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String?>(
+                    initialValue: parentId,
+                    decoration: const InputDecoration(
+                      labelText: 'Parent Zone/Rack (optional)',
+                      isDense: true,
+                    ),
+                    items: [
+                      const DropdownMenuItem(value: null, child: Text('None')),
+                      for (final n in _nodes.where(
+                        (n) =>
+                            n['id']?.toString() !=
+                                existing?['id']?.toString() &&
+                            const {
+                              'zone',
+                              'aisle',
+                              'rack',
+                              'shelf',
+                            }.contains(n['node_type']),
+                      ))
+                        DropdownMenuItem(
+                          value: n['id']?.toString(),
+                          child: Text('${n['code']} · ${n['name']}'),
+                        ),
+                    ],
+                    onChanged: (v) => setS(() => parentId = v),
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: barcodeCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Barcode / QR Code (unique)',
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: codeCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Code (e.g. A2-B1)',
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: capCtrl,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Max Capacity Qty',
-                    isDense: true,
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Name',
+                      isDense: true,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: barcodeCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Barcode / QR Code (unique)',
+                      isDense: true,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: capCtrl,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(
+                      labelText: 'Max Capacity Qty',
+                      isDense: true,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -341,9 +351,11 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
               : barcodeCtrl.text.trim(),
           posX: (existing?['pos_x'] as num?)?.toDouble() ?? 100,
           posY: (existing?['pos_y'] as num?)?.toDouble() ?? 100,
-          width: (existing?['width'] as num?)?.toDouble() ??
+          width:
+              (existing?['width'] as num?)?.toDouble() ??
               (type == 'zone' ? 320 : 110),
-          height: (existing?['height'] as num?)?.toDouble() ??
+          height:
+              (existing?['height'] as num?)?.toDouble() ??
               (type == 'zone' ? 220 : 80),
           maxCapacityQty: double.tryParse(capCtrl.text.trim()) ?? 100,
         );
@@ -373,8 +385,14 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
             : null);
     final binNodes = _nodes
         .where(
-          (n) => const {'bin', 'bay', 'shelf', 'rack', 'receiving', 'staging'}
-              .contains(n['node_type']),
+          (n) => const {
+            'bin',
+            'bay',
+            'shelf',
+            'rack',
+            'receiving',
+            'staging',
+          }.contains(n['node_type']),
         )
         .toList(growable: false);
     String? toNodeId =
@@ -386,67 +404,71 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
           title: const Text('Assign / Putaway Unassigned Stock'),
-          content: SizedBox(
-            width: 390,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                DropdownButtonFormField<String?>(
-                  initialValue: variantId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Product Variant',
-                    isDense: true,
-                  ),
-                  items: [
-                    for (final u in _unassigned)
-                      DropdownMenuItem(
-                        value: u['variant_id']?.toString(),
-                        child: Text(
-                          '${u['product_name']} (${u['sku']}) — ${u['unassigned_qty']} free',
-                          overflow: TextOverflow.ellipsis,
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.min(390.0, MediaQuery.sizeOf(ctx).width - 64),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  DropdownButtonFormField<String?>(
+                    initialValue: variantId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Product Variant',
+                      isDense: true,
+                    ),
+                    items: [
+                      for (final u in _unassigned)
+                        DropdownMenuItem(
+                          value: u['variant_id']?.toString(),
+                          child: Text(
+                            '${u['product_name']} (${u['sku']}) — ${u['unassigned_qty']} free',
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                      ),
-                  ],
-                  onChanged: (v) => setS(() => variantId = v),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String?>(
-                  initialValue: toNodeId,
-                  isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Destination Bin / Bay',
-                    isDense: true,
+                    ],
+                    onChanged: (v) => setS(() => variantId = v),
                   ),
-                  items: [
-                    for (final n in binNodes)
-                      DropdownMenuItem(
-                        value: n['id']?.toString(),
-                        child: Text('${n['code']} · ${n['name']}'),
-                      ),
-                  ],
-                  onChanged: (v) => setS(() => toNodeId = v),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: qtyCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                  const SizedBox(height: 10),
+                  DropdownButtonFormField<String?>(
+                    initialValue: toNodeId,
+                    isExpanded: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Destination Bin / Bay',
+                      isDense: true,
+                    ),
+                    items: [
+                      for (final n in binNodes)
+                        DropdownMenuItem(
+                          value: n['id']?.toString(),
+                          child: Text('${n['code']} · ${n['name']}'),
+                        ),
+                    ],
+                    onChanged: (v) => setS(() => toNodeId = v),
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Quantity',
-                    isDense: true,
+                  const SizedBox(height: 10),
+                  TextField(
+                    controller: qtyCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Quantity',
+                      isDense: true,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: noteCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Note (optional)',
-                    isDense: true,
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: noteCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Note (optional)',
+                      isDense: true,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: [
@@ -501,81 +523,85 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setS) => AlertDialog(
           title: const Text('Add / Survey Material Yard Stockpile'),
-          content: SizedBox(
-            width: 390,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: nameCtrl,
-                  decoration: const InputDecoration(
-                    labelText: 'Material / Aggregate Name',
-                    isDense: true,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: estCtrl,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        decoration: const InputDecoration(
-                          labelText: 'Estimated Volume Qty',
-                          isDense: true,
-                        ),
-                      ),
+          content: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.min(390.0, MediaQuery.sizeOf(ctx).width - 64),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                      labelText: 'Material / Aggregate Name',
+                      isDense: true,
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      width: 90,
-                      child: TextField(
-                        controller: unitCtrl,
-                        decoration: const InputDecoration(
-                          labelText: 'Unit',
-                          isDense: true,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: estCtrl,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Estimated Volume Qty',
+                            isDense: true,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                DropdownButtonFormField<String>(
-                  initialValue: method,
-                  decoration: const InputDecoration(
-                    labelText: 'Measurement Basis',
-                    isDense: true,
+                      const SizedBox(width: 8),
+                      SizedBox(
+                        width: 90,
+                        child: TextField(
+                          controller: unitCtrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Unit',
+                            isDense: true,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'cone_volume',
-                      child: Text('Cone Volume Estimate (Estimated)'),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    initialValue: method,
+                    decoration: const InputDecoration(
+                      labelText: 'Measurement Basis',
+                      isDense: true,
                     ),
-                    DropdownMenuItem(
-                      value: 'truck_tally',
-                      child: Text('Truck Load Tally (Estimated)'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'weighbridge_reconciled',
-                      child: Text('Weighbridge Scale Verified'),
-                    ),
-                  ],
-                  onChanged: (v) => setS(() => method = v ?? 'cone_volume'),
-                ),
-                const SizedBox(height: 8),
-                TextField(
-                  controller: wbCtrl,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'cone_volume',
+                        child: Text('Cone Volume Estimate (Estimated)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'truck_tally',
+                        child: Text('Truck Load Tally (Estimated)'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'weighbridge_reconciled',
+                        child: Text('Weighbridge Scale Verified'),
+                      ),
+                    ],
+                    onChanged: (v) => setS(() => method = v ?? 'cone_volume'),
                   ),
-                  decoration: const InputDecoration(
-                    labelText: 'Weighbridge Verified Qty (optional)',
-                    isDense: true,
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: wbCtrl,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    decoration: const InputDecoration(
+                      labelText: 'Weighbridge Verified Qty (optional)',
+                      isDense: true,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           actions: [
@@ -789,63 +815,217 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
     );
   }
 
+  static int _tierOrder(String type) => switch (type) {
+    'zone' => 0,
+    'aisle' => 1,
+    'rack' => 2,
+    'shelf' => 3,
+    _ => 4,
+  };
+
+  List<({Map<String, dynamic> node, Rect rect})> _resolvedCanvasNodes(
+    double minWidth,
+    double minHeight,
+  ) {
+    final sorted = [..._nodes]
+      ..sort((a, b) {
+        final ta = _tierOrder(a['node_type']?.toString() ?? 'bin');
+        final tb = _tierOrder(b['node_type']?.toString() ?? 'bin');
+        if (ta != tb) return ta.compareTo(tb);
+        return (a['code']?.toString() ?? '').compareTo(
+          b['code']?.toString() ?? '',
+        );
+      });
+
+    final placedByTier = <int, List<Rect>>{};
+    final out = <({Map<String, dynamic> node, Rect rect})>[];
+
+    for (final node in sorted) {
+      final nid = node['id']?.toString() ?? '';
+      final type = node['node_type']?.toString() ?? 'bin';
+      final tier = _tierOrder(type);
+      final delta = _dragDeltas[nid] ?? Offset.zero;
+      var x = ((node['pos_x'] as num?)?.toDouble() ?? 40) + delta.dx;
+      var y = ((node['pos_y'] as num?)?.toDouble() ?? 40) + delta.dy;
+      final rawW =
+          (node['width'] as num?)?.toDouble() ?? (type == 'zone' ? 260 : 140);
+      final rawH =
+          (node['height'] as num?)?.toDouble() ?? (type == 'zone' ? 180 : 80);
+      final w = type == 'zone' ? math.max(rawW, 240.0) : math.max(rawW, 136.0);
+      final h = type == 'zone' ? math.max(rawH, 160.0) : math.max(rawH, 76.0);
+      x = math.max(12.0, x);
+      y = math.max(12.0, y);
+
+      final peers = placedByTier.putIfAbsent(tier, () => []);
+      var candidate = Rect.fromLTWH(x, y, w, h);
+      if (delta == Offset.zero && peers.any((p) => p.overlaps(candidate))) {
+        const gap = 14.0;
+        final colLimit = math.max(minWidth - w - 16, 400.0);
+        while (peers.any((p) => p.overlaps(candidate))) {
+          var nextX = candidate.left + w + gap;
+          var nextY = candidate.top;
+          if (nextX > colLimit) {
+            nextX = 20.0;
+            nextY += h + gap;
+          }
+          candidate = Rect.fromLTWH(nextX, nextY, w, h);
+        }
+      }
+      peers.add(candidate);
+      out.add((node: node, rect: candidate));
+    }
+    return out;
+  }
+
+  void _stepZoom(double factor) {
+    final current = _zoomController.value.clone();
+    final scale = current.getMaxScaleOnAxis();
+    final nextScale = (scale * factor).clamp(0.45, 2.2);
+    final ratio = nextScale / scale;
+    current.scaleByDouble(ratio, ratio, 1.0, 1.0);
+    setState(() => _zoomController.value = current);
+  }
+
   Widget _buildMapTab(ThemeData theme, Map<String, dynamic>? selectedNode) {
-    final cw = (_layout?['canvas_width'] as num?)?.toDouble() ?? 1200;
-    final ch = (_layout?['canvas_height'] as num?)?.toDouble() ?? 760;
+    final baseCw = (_layout?['canvas_width'] as num?)?.toDouble() ?? 1200;
+    final baseCh = (_layout?['canvas_height'] as num?)?.toDouble() ?? 760;
+    final laidOut = _resolvedCanvasNodes(baseCw, baseCh);
+    final cw = laidOut.fold<double>(
+      baseCw,
+      (m, e) => math.max(m, e.rect.right + 48),
+    );
+    final ch = laidOut.fold<double>(
+      baseCh,
+      (m, e) => math.max(m, e.rect.bottom + 48),
+    );
 
     final canvasPane = Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final opt in _heatmapOptions)
-                ChoiceChip(
-                  avatar: Icon(opt.$3, size: 14),
-                  label: Text(
-                    opt.$2,
-                    style: const TextStyle(fontSize: 11),
-                  ),
-                  visualDensity: VisualDensity.compact,
-                  selected: _heatmapMetric == opt.$1,
-                  onSelected: (_) => _switchHeatmap(opt.$1),
-                ),
-              if (_heatmapMasked)
-                const Chip(
-                  visualDensity: VisualDensity.compact,
-                  avatar: Icon(Icons.lock_outline, size: 14),
-                  label: Text(
-                    'Cost Metric Masked by Role',
-                    style: TextStyle(fontSize: 11),
-                  ),
-                ),
-              if (_canManage) ...[
-                FilterChip(
-                  avatar: const Icon(Icons.edit_location_alt, size: 14),
-                  label: const Text('Designer Mode'),
-                  selected: _designerMode,
-                  visualDensity: VisualDensity.compact,
-                  onSelected: (v) => setState(() => _designerMode = v),
-                ),
-                OutlinedButton.icon(
-                  onPressed: () => _openAddNodeDialog(),
-                  icon: const Icon(Icons.add, size: 15),
-                  label: const Text('Add Node'),
-                ),
-                FilledButton.icon(
-                  onPressed: _unassigned.isEmpty
-                      ? null
-                      : () => _openPutawayDialog(
-                          preselectedNodeId: _selectedNodeId,
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compactToolbar = constraints.maxWidth < 720;
+              return Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (compactToolbar)
+                    SizedBox(
+                      width: math.min(220.0, constraints.maxWidth),
+                      child: DropdownButtonFormField<String>(
+                        initialValue: _heatmapMetric,
+                        isDense: true,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Heatmap',
+                          isDense: true,
+                          contentPadding: EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 6,
+                          ),
+                          border: OutlineInputBorder(),
                         ),
-                  icon: const Icon(Icons.move_to_inbox_outlined, size: 15),
-                  label: const Text('Assign Stock'),
-                ),
-              ],
-            ],
+                        items: [
+                          for (final opt in _heatmapOptions)
+                            DropdownMenuItem(
+                              value: opt.$1,
+                              child: Row(
+                                children: [
+                                  Icon(opt.$3, size: 14),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      opt.$2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: const TextStyle(fontSize: 12),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                        onChanged: (v) {
+                          if (v != null) _switchHeatmap(v);
+                        },
+                      ),
+                    )
+                  else
+                    for (final opt in _heatmapOptions)
+                      ChoiceChip(
+                        avatar: Icon(opt.$3, size: 14),
+                        label: Text(
+                          opt.$2,
+                          style: const TextStyle(fontSize: 11),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                        selected: _heatmapMetric == opt.$1,
+                        onSelected: (_) => _switchHeatmap(opt.$1),
+                      ),
+                  if (_heatmapMasked)
+                    const Chip(
+                      visualDensity: VisualDensity.compact,
+                      avatar: Icon(Icons.lock_outline, size: 14),
+                      label: Text(
+                        'Cost Metric Masked',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: 'Zoom out',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _stepZoom(0.85),
+                        icon: const Icon(Icons.zoom_out, size: 18),
+                      ),
+                      IconButton(
+                        tooltip: 'Reset zoom (100%)',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => setState(
+                          () => _zoomController.value = Matrix4.identity(),
+                        ),
+                        icon: const Icon(Icons.fit_screen_outlined, size: 17),
+                      ),
+                      IconButton(
+                        tooltip: 'Zoom in',
+                        visualDensity: VisualDensity.compact,
+                        onPressed: () => _stepZoom(1.18),
+                        icon: const Icon(Icons.zoom_in, size: 18),
+                      ),
+                    ],
+                  ),
+                  if (_canManage) ...[
+                    FilterChip(
+                      avatar: const Icon(Icons.edit_location_alt, size: 14),
+                      label: const Text(
+                        'Designer Mode',
+                        style: TextStyle(fontSize: 11),
+                      ),
+                      selected: _designerMode,
+                      visualDensity: VisualDensity.compact,
+                      onSelected: (v) => setState(() => _designerMode = v),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () => _openAddNodeDialog(),
+                      icon: const Icon(Icons.add, size: 15),
+                      label: const Text('Add Node'),
+                    ),
+                    FilledButton.icon(
+                      onPressed: _unassigned.isEmpty
+                          ? null
+                          : () => _openPutawayDialog(
+                              preselectedNodeId: _selectedNodeId,
+                            ),
+                      icon: const Icon(Icons.move_to_inbox_outlined, size: 15),
+                      label: const Text('Assign Stock'),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ),
         Expanded(
@@ -856,17 +1036,23 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
               borderRadius: BorderRadius.circular(12),
               color: theme.colorScheme.surfaceContainerLowest,
             ),
-            child: InteractiveViewer(
-              boundaryMargin: const EdgeInsets.all(60),
-              minScale: 0.4,
-              maxScale: 2.2,
-              child: SizedBox(
-                width: cw,
-                height: ch,
-                child: Stack(
-                  children: [
-                    for (final node in _nodes) _buildCanvasNode(theme, node),
-                  ],
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: InteractiveViewer(
+                transformationController: _zoomController,
+                constrained: false,
+                boundaryMargin: const EdgeInsets.all(48),
+                minScale: 0.4,
+                maxScale: 2.2,
+                child: SizedBox(
+                  width: cw,
+                  height: ch,
+                  child: Stack(
+                    children: [
+                      for (final item in laidOut)
+                        _buildCanvasNode(theme, item.node, item.rect, cw, ch),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -916,14 +1102,20 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
     );
   }
 
-  Widget _buildCanvasNode(ThemeData theme, Map<String, dynamic> node) {
+  Widget _buildCanvasNode(
+    ThemeData theme,
+    Map<String, dynamic> node,
+    Rect rect,
+    double canvasW,
+    double canvasH,
+  ) {
     final nid = node['id']?.toString() ?? '';
     final type = node['node_type']?.toString() ?? 'bin';
     final selected = nid == _selectedNodeId;
-    final x = (node['pos_x'] as num?)?.toDouble() ?? 40;
-    final y = (node['pos_y'] as num?)?.toDouble() ?? 40;
-    final w = (node['width'] as num?)?.toDouble() ?? 100;
-    final h = (node['height'] as num?)?.toDouble() ?? 70;
+    final x = rect.left;
+    final y = rect.top;
+    final w = rect.width;
+    final h = rect.height;
     final hm = _heatmapByNode[nid];
     final intensity = (hm?['intensity_0_1'] as num?)?.toDouble() ?? 0.0;
     final rawVal = hm?['raw_value'];
@@ -935,13 +1127,25 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
       height: h,
       child: GestureDetector(
         onTap: () => setState(() => _selectedNodeId = nid),
+        onPanUpdate: !_designerMode || !_canManage
+            ? null
+            : (d) {
+                setState(() {
+                  final prev = _dragDeltas[nid] ?? Offset.zero;
+                  _dragDeltas[nid] = prev + d.delta;
+                });
+              },
         onPanEnd: !_designerMode || !_canManage
             ? null
             : (d) async {
-                final newX = (x + d.velocity.pixelsPerSecond.dx * 0.04)
-                    .clamp(0.0, 1100.0);
-                final newY = (y + d.velocity.pixelsPerSecond.dy * 0.04)
-                    .clamp(0.0, 680.0);
+                final delta = _dragDeltas.remove(nid) ?? Offset.zero;
+                if (delta == Offset.zero) return;
+                final newX = ((((x + delta.dx) / 10).round()) * 10.0)
+                    .clamp(12.0, math.max(12.0, canvasW - w - 12))
+                    .toDouble();
+                final newY = ((((y + delta.dy) / 10).round()) * 10.0)
+                    .clamp(12.0, math.max(12.0, canvasH - h - 12))
+                    .toDouble();
                 await _service.saveNode(
                   tenantId: _tenantId,
                   locationId: _locationId!,
@@ -969,48 +1173,63 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
               color: selected ? theme.colorScheme.primary : theme.dividerColor,
               width: selected ? 2.4 : 1.1,
             ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.22),
+                      blurRadius: 6,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(_heatIcon(intensity, type), size: 13),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      node['code']?.toString() ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+          child: ClipRect(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    Icon(_heatIcon(intensity, type), size: 13),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        node['code']?.toString() ?? '',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          height: 1.15,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (type != 'zone') ...[
-                Text(
-                  node['name']?.toString() ?? '',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 10),
+                  ],
                 ),
-                const Spacer(),
-                Text(
-                  rawVal == null
-                      ? 'Qty ${node['current_qty'] ?? 0}'
-                      : '${node['current_qty'] ?? 0} • HM: $rawVal',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: theme.colorScheme.onSurfaceVariant,
+                if (type != 'zone')
+                  Flexible(
+                    child: Text(
+                      node['name']?.toString() ?? '',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 10, height: 1.15),
+                    ),
                   ),
-                ),
+                if (type != 'zone')
+                  Text(
+                    rawVal == null
+                        ? 'Qty ${node['current_qty'] ?? 0}'
+                        : '${node['current_qty'] ?? 0} • HM: $rawVal',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10,
+                      height: 1.15,
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -1126,7 +1345,9 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
             rows: [
               for (final u in _unassigned)
                 ThqResponsiveRow(
-                  cardTitle: Text('${u['product_name']} · ${u['variant_name']}'),
+                  cardTitle: Text(
+                    '${u['product_name']} · ${u['variant_name']}',
+                  ),
                   cardBadge: Text('SKU ${u['sku'] ?? ''}'),
                   cardFields: [
                     ('On Hand', '${u['on_hand_qty']}'),
@@ -1193,7 +1414,9 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
           rows: [
             for (final b in _balances)
               ThqResponsiveRow(
-                cardTitle: Text('${b['node_code'] ?? ''} · ${b['product_name']}'),
+                cardTitle: Text(
+                  '${b['node_code'] ?? ''} · ${b['product_name']}',
+                ),
                 cardBadge: Text('SKU ${b['sku'] ?? ''}'),
                 cardFields: [
                   ('Bin Qty', '${b['quantity']}'),
@@ -1208,10 +1431,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                     b['sku']?.toString() ?? '',
                     overflow: TextOverflow.ellipsis,
                   ),
-                  Text(
-                    '${b['product_name']}',
-                    overflow: TextOverflow.ellipsis,
-                  ),
+                  Text('${b['product_name']}', overflow: TextOverflow.ellipsis),
                   Text('${b['quantity']}'),
                   Text('${b['on_hand_qty']}'),
                 ],
@@ -1250,9 +1470,7 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                     for (final line in _mapList(task['lines']))
                       ListTile(
                         dense: true,
-                        title: Text(
-                          '${line['product_name']} (${line['sku']})',
-                        ),
+                        title: Text('${line['product_name']} (${line['sku']})'),
                         subtitle: Text(
                           'From ${line['source_node_code'] ?? 'Receiving'} → ${line['target_node_code'] ?? 'Dispatch'} • ${line['completed_qty']}/${line['requested_qty']}',
                         ),
@@ -1260,17 +1478,24 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                             ? const Chip(label: Text('Done'))
                             : _canManage
                             ? FilledButton(
-                                onPressed: _submittingPickLineId == line['id']?.toString()
+                                onPressed:
+                                    _submittingPickLineId ==
+                                        line['id']?.toString()
                                     ? null
                                     : () async {
-                                        final lid = line['id']?.toString() ?? '';
+                                        final lid =
+                                            line['id']?.toString() ?? '';
                                         final req =
-                                            ((line['requested_qty'] as num?) ?? 1)
+                                            ((line['requested_qty'] as num?) ??
+                                                    1)
                                                 .toDouble() -
-                                            ((line['completed_qty'] as num?) ?? 0)
+                                            ((line['completed_qty'] as num?) ??
+                                                    0)
                                                 .toDouble();
                                         if (req <= 0 || lid.isEmpty) return;
-                                        setState(() => _submittingPickLineId = lid);
+                                        setState(
+                                          () => _submittingPickLineId = lid,
+                                        );
                                         try {
                                           await _service.confirmPickLine(
                                             tenantId: _tenantId,
@@ -1284,19 +1509,30 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                                           if (mounted) {
                                             ThqNotify.showSnackBar(
                                               context,
-                                              SnackBar(content: Text('Pick confirmation failed: $e')),
+                                              SnackBar(
+                                                content: Text(
+                                                  'Pick confirmation failed: $e',
+                                                ),
+                                              ),
                                             );
                                           }
                                         } finally {
                                           if (mounted) {
-                                            setState(() => _submittingPickLineId = null);
+                                            setState(
+                                              () =>
+                                                  _submittingPickLineId = null,
+                                            );
                                           }
                                         }
                                       },
-                                child: _submittingPickLineId == line['id']?.toString()
+                                child:
+                                    _submittingPickLineId ==
+                                        line['id']?.toString()
                                     ? const SizedBox.square(
                                         dimension: 14,
-                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
                                       )
                                     : const Text('Confirm'),
                               )
@@ -1349,55 +1585,58 @@ class _VisualInventoryScreenState extends State<VisualInventoryScreen>
                     SizedBox(
                       width: cardWidth,
                       child: Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.landscape_outlined, size: 18),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  s['material_name']?.toString() ?? '',
-                                  style: theme.textTheme.titleSmall,
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.landscape_outlined,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                    child: Text(
+                                      s['material_name']?.toString() ?? '',
+                                      style: theme.textTheme.titleSmall,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Chip(
+                                visualDensity: VisualDensity.compact,
+                                label: Text(
+                                  s['is_estimated'] == true
+                                      ? 'VOLUMETRIC ESTIMATE (${s['estimation_method']})'
+                                      : 'WEIGHBRIDGE VERIFIED',
+                                  style: const TextStyle(fontSize: 10),
                                 ),
                               ),
+                              const SizedBox(height: 6),
+                              Text(
+                                'Estimated Qty: ${s['estimated_volume_qty']} ${s['unit_code']}',
+                              ),
+                              if (s['weighbridge_verified_qty'] != null)
+                                Text(
+                                  'Weighbridge Verified: ${s['weighbridge_verified_qty']} ${s['unit_code']}',
+                                ),
+                              if ((s['notes']?.toString() ?? '').isNotEmpty)
+                                Text(
+                                  s['notes'].toString(),
+                                  style: theme.textTheme.bodySmall,
+                                ),
                             ],
                           ),
-                          const SizedBox(height: 6),
-                          Chip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text(
-                              s['is_estimated'] == true
-                                  ? 'VOLUMETRIC ESTIMATE (${s['estimation_method']})'
-                                  : 'WEIGHBRIDGE VERIFIED',
-                              style: const TextStyle(fontSize: 10),
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(
-                            'Estimated Qty: ${s['estimated_volume_qty']} ${s['unit_code']}',
-                          ),
-                          if (s['weighbridge_verified_qty'] != null)
-                            Text(
-                              'Weighbridge Verified: ${s['weighbridge_verified_qty']} ${s['unit_code']}',
-                            ),
-                          if ((s['notes']?.toString() ?? '').isNotEmpty)
-                            Text(
-                              s['notes'].toString(),
-                              style: theme.textTheme.bodySmall,
-                            ),
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+                ],
+              );
+            },
+          ),
       ],
     );
   }

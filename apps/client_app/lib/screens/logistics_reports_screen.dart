@@ -197,49 +197,43 @@ class _LogisticsReportsScreenState extends State<LogisticsReportsScreen> {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              OutlinedButton.icon(
-                onPressed: _pickDateRange,
-                icon: const Icon(Icons.date_range_outlined, size: 18),
-                label: Text('${_date(_fromDate)}  →  ${_date(_toDate)}'),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _pickDateRange,
+              icon: const Icon(Icons.date_range_outlined, size: 18),
+              label: Text('${_date(_fromDate)}  →  ${_date(_toDate)}'),
+            ),
+            for (final days in const [7, 30, 90, 365])
+              ChoiceChip(
+                label: Text('${days}D'),
+                selected: _toDate.difference(_fromDate).inDays + 1 == days,
+                onSelected: (_) => _setPreset(days),
+                visualDensity: VisualDensity.compact,
               ),
-              const SizedBox(width: 8),
-              for (final days in const [7, 30, 90, 365]) ...[
-                ChoiceChip(
-                  label: Text('${days}D'),
-                  selected: _toDate.difference(_fromDate).inDays + 1 == days,
-                  onSelected: (_) => _setPreset(days),
+            if (_locationId != null)
+              const Tooltip(
+                message: 'Report is scoped to the currently selected location',
+                child: Chip(
+                  avatar: Icon(Icons.store_outlined, size: 16),
+                  label: Text('Current location'),
                   visualDensity: VisualDensity.compact,
                 ),
-                const SizedBox(width: 6),
-              ],
-              const SizedBox(width: 6),
-              if (_locationId != null)
-                const Tooltip(
-                  message:
-                      'Report is scoped to the currently selected location',
-                  child: Chip(
-                    avatar: Icon(Icons.store_outlined, size: 16),
-                    label: Text('Current location'),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                )
-              else
-                const Tooltip(
-                  message:
-                      'Report includes all locations allowed for this user',
-                  child: Chip(
-                    avatar: Icon(Icons.business_outlined, size: 16),
-                    label: Text('Allowed locations'),
-                    visualDensity: VisualDensity.compact,
-                  ),
+              )
+            else
+              const Tooltip(
+                message: 'Report includes all locations allowed for this user',
+                child: Chip(
+                  avatar: Icon(Icons.business_outlined, size: 16),
+                  label: Text('Allowed locations'),
+                  visualDensity: VisualDensity.compact,
                 ),
-            ],
-          ),
+              ),
+          ],
         ),
       ),
     );
@@ -247,57 +241,40 @@ class _LogisticsReportsScreenState extends State<LogisticsReportsScreen> {
 
   Widget _summaryStrip() {
     final summary = _summary;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _metric('Trips', summary['total_trips'], Icons.route_outlined),
-          const SizedBox(width: 8),
-          _metric(
-            'Documents',
-            summary['documents'],
-            Icons.description_outlined,
-          ),
-          const SizedBox(width: 8),
-          _metric(
-            'In Transit Qty',
-            summary['stock_in_transit_quantity'],
-            Icons.local_shipping_outlined,
-          ),
-          const SizedBox(width: 8),
-          _metric(
-            'Pending Receipts',
-            summary['pending_receipts'],
-            Icons.inventory_2_outlined,
-          ),
-          const SizedBox(width: 8),
-          _metric(
-            'Good Qty',
-            summary['good_quantity'],
-            Icons.check_circle_outline,
-          ),
-          const SizedBox(width: 8),
-          _metric(
-            'Variance Receipts',
-            summary['variance_receipts'],
-            Icons.warning_amber_outlined,
-          ),
-          const SizedBox(width: 8),
-          _metric(
-            'Damaged',
-            summary['damaged_quantity'],
-            Icons.broken_image_outlined,
-          ),
-          const SizedBox(width: 8),
-          _metric('Missing', summary['missing_quantity'], Icons.help_outline),
-          const SizedBox(width: 8),
-          _metric(
-            'Returned',
-            summary['returned_quantity'],
-            Icons.undo_outlined,
-          ),
-        ],
-      ),
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        _metric('Trips', summary['total_trips'], Icons.route_outlined),
+        _metric('Documents', summary['documents'], Icons.description_outlined),
+        _metric(
+          'In Transit Qty',
+          summary['stock_in_transit_quantity'],
+          Icons.local_shipping_outlined,
+        ),
+        _metric(
+          'Pending Receipts',
+          summary['pending_receipts'],
+          Icons.inventory_2_outlined,
+        ),
+        _metric(
+          'Good Qty',
+          summary['good_quantity'],
+          Icons.check_circle_outline,
+        ),
+        _metric(
+          'Variance Receipts',
+          summary['variance_receipts'],
+          Icons.warning_amber_outlined,
+        ),
+        _metric(
+          'Damaged',
+          summary['damaged_quantity'],
+          Icons.broken_image_outlined,
+        ),
+        _metric('Missing', summary['missing_quantity'], Icons.help_outline),
+        _metric('Returned', summary['returned_quantity'], Icons.undo_outlined),
+      ],
     );
   }
 

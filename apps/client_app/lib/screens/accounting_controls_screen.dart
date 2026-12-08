@@ -1205,18 +1205,21 @@ class _AccountingControlsScreenState extends State<AccountingControlsScreen> {
                   ];
 
                   if (strip.maxWidth < 600) {
-                    return SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: gstItems
-                            .map(
-                              (item) => SizedBox(
-                                width: 150,
-                                child: _MiniMetric(item.$1, item.$2),
-                              ),
-                            )
-                            .toList(),
-                      ),
+                    final tileWidth = ((strip.maxWidth - 6) / 2).clamp(
+                      130.0,
+                      290.0,
+                    );
+                    return Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: gstItems
+                          .map(
+                            (item) => SizedBox(
+                              width: tileWidth,
+                              child: _MiniMetric(item.$1, item.$2),
+                            ),
+                          )
+                          .toList(),
                     );
                   }
 
@@ -1874,26 +1877,30 @@ class _AccountingControlsScreenState extends State<AccountingControlsScreen> {
 
     return Column(
       children: [
-        SizedBox(
-          height: 56,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              if (constraints.maxWidth < 620) {
-                return ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: metrics.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 5),
-                  itemBuilder: (context, index) => SizedBox(
-                    width: 155,
-                    child: _StatementMetric(
-                      metrics[index].$1,
-                      metrics[index].$2,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth < 620) {
+              final tileWidth = ((constraints.maxWidth - 6) / 2).clamp(
+                130.0,
+                290.0,
+              );
+              return Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  for (final metric in metrics)
+                    SizedBox(
+                      width: tileWidth,
+                      height: 52,
+                      child: _StatementMetric(metric.$1, metric.$2),
                     ),
-                  ),
-                );
-              }
+                ],
+              );
+            }
 
-              return Row(
+            return SizedBox(
+              height: 56,
+              child: Row(
                 children: [
                   for (var i = 0; i < metrics.length; i++) ...[
                     if (i > 0) const SizedBox(width: 5),
@@ -1902,9 +1909,9 @@ class _AccountingControlsScreenState extends State<AccountingControlsScreen> {
                     ),
                   ],
                 ],
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 6),
         Expanded(
@@ -2335,7 +2342,8 @@ class _ManualJournalDialogState extends State<_ManualJournalDialog> {
       }
       if (dr < 0 || cr < 0 || (dr > 0 && cr > 0) || (dr == 0 && cr == 0)) {
         setState(
-          () => _error = 'Each journal line must contain either a debit or a credit amount.',
+          () => _error =
+              'Each journal line must contain either a debit or a credit amount.',
         );
         return;
       }
@@ -2350,7 +2358,8 @@ class _ManualJournalDialogState extends State<_ManualJournalDialog> {
     }
     if (rows.length < 2 || debit <= 0 || (debit - credit).abs() > 0.01) {
       setState(
-        () => _error = 'Journal must have at least two lines and total Debit must equal total Credit.',
+        () => _error =
+            'Journal must have at least two lines and total Debit must equal total Credit.',
       );
       return;
     }

@@ -406,7 +406,8 @@ class _State extends State<MobilePosHomeScreen> {
           ),
         );
         return false;
-      } else if (result.status == ProductIdentificationStatus.invalidIdentifier) {
+      } else if (result.status ==
+          ProductIdentificationStatus.invalidIdentifier) {
         if (!mounted) return false;
         ThqNotify.showSnackBar(
           context,
@@ -941,40 +942,49 @@ class _State extends State<MobilePosHomeScreen> {
       context: context,
       builder: (c) => StatefulBuilder(
         builder: (c, setLocal) => AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 20,
+          ),
           title: const Text('Customer'),
-          content: SizedBox(
-            width: 420,
-            height: 420,
-            child: Column(
-              children: [
-                TextField(
-                  controller: q,
-                  onChanged: (v) => setLocal(
-                    () => visible = customers
-                        .where(
-                          (x) =>
-                              x.name.toLowerCase().contains(v.toLowerCase()) ||
-                              x.phone.contains(v),
-                        )
-                        .toList(),
-                  ),
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search),
-                    hintText: 'Search customer',
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: visible.length,
-                    itemBuilder: (_, i) => ListTile(
-                      title: Text(visible[i].name),
-                      subtitle: Text(visible[i].phone),
-                      onTap: () => Navigator.pop(c, visible[i]),
+          content: ThqResponsiveDialogFrame(
+            maxWidth: 420,
+            maxHeight: 420,
+            child: SizedBox(
+              height: 380,
+              child: Column(
+                children: [
+                  TextField(
+                    controller: q,
+                    onChanged: (v) => setLocal(
+                      () => visible = customers
+                          .where(
+                            (x) =>
+                                x.name.toLowerCase().contains(
+                                  v.toLowerCase(),
+                                ) ||
+                                x.phone.contains(v),
+                          )
+                          .toList(),
+                    ),
+                    decoration: const InputDecoration(
+                      prefixIcon: Icon(Icons.search),
+                      hintText: 'Search customer',
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: visible.length,
+                      itemBuilder: (_, i) => ListTile(
+                        title: Text(visible[i].name),
+                        subtitle: Text(visible[i].phone),
+                        onTap: () => Navigator.pop(c, visible[i]),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           actions: [
@@ -1433,90 +1443,93 @@ class _State extends State<MobilePosHomeScreen> {
           child: loading
               ? const ThqLoadingState(label: 'Preparing POS...')
               : Row(
-                children: [
-                  if (showSidebar)
-                    SizedBox(width: 176, child: _sideMenu(inDrawer: false)),
-                  Expanded(
-                    child: Column(
-                      children: [
-                        _topBar(
-                          compact: compact,
-                          hasPermanentSidebar: showSidebar,
-                        ),
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              compact ? 8 : 12,
-                              8,
-                              compact ? 8 : 12,
-                              compact ? 8 : 12,
-                            ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Theme.of(context).colorScheme.surface,
-                                borderRadius: BorderRadius.circular(18),
-                                border: Border.all(
-                                  color: Theme.of(context).colorScheme.outline,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(
-                                      alpha: 0.035,
-                                    ),
-                                    blurRadius: 18,
-                                    offset: const Offset(0, 5),
-                                  ),
-                                ],
+                  children: [
+                    if (showSidebar)
+                      SizedBox(width: 176, child: _sideMenu(inDrawer: false)),
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _topBar(
+                            compact: compact,
+                            hasPermanentSidebar: showSidebar,
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                compact ? 8 : 12,
+                                8,
+                                compact ? 8 : 12,
+                                compact ? 8 : 12,
                               ),
-                              clipBehavior: Clip.antiAlias,
-                              child: Column(
-                                children: [
-                                  _summaryStrip(compact: compact),
-                                  const Divider(height: 1),
-                                  _catalogueToolbar(compact: compact),
-                                  const Divider(height: 1),
-                                  Expanded(
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: filteredRows.isEmpty
-                                              ? const ThqEmptyState(
-                                                  title: 'No products found',
-                                                  message: 'Try another search/filter or refresh the offline catalogue.',
-                                                  icon: Icons
-                                                      .inventory_2_outlined,
-                                                )
-                                              : _productGrid(
-                                                  filteredRows,
-                                                  compact: compact,
-                                                ),
-                                        ),
-                                        if (showCartPanel) ...[
-                                          const VerticalDivider(width: 1),
-                                          SizedBox(
-                                            width: size.width >= 1280
-                                                ? 320
-                                                : 310,
-                                            child: _cartPanel(compact: false),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.surface,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.outline,
                                   ),
-                                  if (!showCartPanel) ...[
-                                    const Divider(height: 1),
-                                    _mobileCartBar(),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.035,
+                                      ),
+                                      blurRadius: 18,
+                                      offset: const Offset(0, 5),
+                                    ),
                                   ],
-                                ],
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: Column(
+                                  children: [
+                                    _summaryStrip(compact: compact),
+                                    const Divider(height: 1),
+                                    _catalogueToolbar(compact: compact),
+                                    const Divider(height: 1),
+                                    Expanded(
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: filteredRows.isEmpty
+                                                ? const ThqEmptyState(
+                                                    title: 'No products found',
+                                                    message:
+                                                        'Try another search/filter or refresh the offline catalogue.',
+                                                    icon: Icons
+                                                        .inventory_2_outlined,
+                                                  )
+                                                : _productGrid(
+                                                    filteredRows,
+                                                    compact: compact,
+                                                  ),
+                                          ),
+                                          if (showCartPanel) ...[
+                                            const VerticalDivider(width: 1),
+                                            SizedBox(
+                                              width: size.width >= 1280
+                                                  ? 320
+                                                  : 310,
+                                              child: _cartPanel(compact: false),
+                                            ),
+                                          ],
+                                        ],
+                                      ),
+                                    ),
+                                    if (!showCartPanel) ...[
+                                      const Divider(height: 1),
+                                      _mobileCartBar(),
+                                    ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
         ),
       ),
     );
@@ -1754,9 +1767,9 @@ class _State extends State<MobilePosHomeScreen> {
                     fallback: Text(
                       widget.session.businessName.trim().isNotEmpty
                           ? widget.session.businessName
-                              .trim()
-                              .substring(0, 1)
-                              .toUpperCase()
+                                .trim()
+                                .substring(0, 1)
+                                .toUpperCase()
                           : 'T',
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onPrimary,
@@ -1954,12 +1967,14 @@ class _State extends State<MobilePosHomeScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(9),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface
-                      .withValues(alpha: 0.06),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.surface.withValues(alpha: 0.06),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: Theme.of(context).colorScheme.surface
-                        .withValues(alpha: 0.08),
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.surface.withValues(alpha: 0.08),
                   ),
                 ),
                 child: Column(
@@ -2095,14 +2110,22 @@ class _State extends State<MobilePosHomeScreen> {
     ];
 
     if (compact) {
-      return SizedBox(
-        height: 62,
-        child: ListView.separated(
-          padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-          scrollDirection: Axis.horizontal,
-          itemCount: cards.length,
-          separatorBuilder: (_, _) => const SizedBox(width: 8),
-          itemBuilder: (_, index) => SizedBox(width: 138, child: cards[index]),
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final tileWidth = constraints.maxWidth >= 520
+                ? (constraints.maxWidth - 12) / 3
+                : ((constraints.maxWidth - 6) / 2).clamp(130.0, 260.0);
+            return Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final card in cards)
+                  SizedBox(width: tileWidth, child: card),
+              ],
+            );
+          },
         ),
       );
     }
@@ -2377,8 +2400,9 @@ class _State extends State<MobilePosHomeScreen> {
         padding: const EdgeInsets.all(10),
         gridDelegate: SliverGridDelegateWithMaxCrossAxisExtent(
           maxCrossAxisExtent: compact ? 205 : 195,
-          mainAxisExtent: MediaQuery.textScalerOf(context)
-              .scale(compact ? 166 : 172),
+          mainAxisExtent: MediaQuery.textScalerOf(
+            context,
+          ).scale(compact ? 166 : 172),
           crossAxisSpacing: 8,
           mainAxisSpacing: 8,
         ),
@@ -2592,9 +2616,9 @@ class _State extends State<MobilePosHomeScreen> {
                         Text(
                           'Your order is empty',
                           style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -2603,9 +2627,9 @@ class _State extends State<MobilePosHomeScreen> {
                           'Scan or tap a product to start billing.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.onSurfaceVariant,
                             fontSize: 11,
                           ),
                         ),

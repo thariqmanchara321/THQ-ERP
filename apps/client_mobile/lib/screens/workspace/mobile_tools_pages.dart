@@ -441,36 +441,35 @@ class _MobileAuditPageState extends State<MobileAuditPage> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _AuditFilterChip(
-                        label: 'All',
-                        selected: _severity == null,
-                        onTap: () {
-                          _severity = null;
-                          _refresh();
-                        },
-                      ),
-                      _AuditFilterChip(
-                        label: 'High risk',
-                        selected: _severity == 'high_risk',
-                        onTap: () {
-                          _severity = 'high_risk';
-                          _refresh();
-                        },
-                      ),
-                      _AuditFilterChip(
-                        label: 'Needs review',
-                        selected: _severity == 'needs_review',
-                        onTap: () {
-                          _severity = 'needs_review';
-                          _refresh();
-                        },
-                      ),
-                    ],
-                  ),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    _AuditFilterChip(
+                      label: 'All',
+                      selected: _severity == null,
+                      onTap: () {
+                        _severity = null;
+                        _refresh();
+                      },
+                    ),
+                    _AuditFilterChip(
+                      label: 'High risk',
+                      selected: _severity == 'high_risk',
+                      onTap: () {
+                        _severity = 'high_risk';
+                        _refresh();
+                      },
+                    ),
+                    _AuditFilterChip(
+                      label: 'Needs review',
+                      selected: _severity == 'needs_review',
+                      onTap: () {
+                        _severity = 'needs_review';
+                        _refresh();
+                      },
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 12),
                 ThqMobileSectionHeader(
@@ -1401,8 +1400,16 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
           padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
           child: SegmentedButton<bool>(
             segments: const [
-              ButtonSegment(value: false, icon: Icon(Icons.search, size: 16), label: Text('Search')),
-              ButtonSegment(value: true, icon: Icon(Icons.auto_awesome_outlined, size: 16), label: Text('Ask Brain')),
+              ButtonSegment(
+                value: false,
+                icon: Icon(Icons.search, size: 16),
+                label: Text('Search'),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: Icon(Icons.auto_awesome_outlined, size: 16),
+                label: Text('Ask Brain'),
+              ),
             ],
             selected: {_askMode},
             onSelectionChanged: (v) {
@@ -1431,66 +1438,69 @@ class _MobileGlobalSearchPageState extends State<MobileGlobalSearchPage> {
         Expanded(
           child: _askMode
               ? (_askFuture == null
-                  ? const ThqMobileEmptyState(
-                      title: 'Ask THQ Business Brain',
-                      message:
-                          'Ask about sales, cash balance, receivables, payables, or stock levels.',
-                      icon: Icons.auto_awesome_outlined,
-                    )
-                  : FutureBuilder<Map<String, dynamic>>(
-                      future: _askFuture,
-                      builder: (context, snap) {
-                        if (snap.connectionState != ConnectionState.done) {
-                          return const WorkspaceLoadingList();
-                        }
-                        if (snap.hasError) {
-                          return ListView(
-                            children: [
-                              WorkspaceErrorView(
-                                error: snap.error!,
-                                onRetry: _run,
-                              ),
-                            ],
-                          );
-                        }
-                        final res = snap.data ?? const <String, dynamic>{};
-                        final citations = (res['citations'] as List? ?? const [])
-                            .whereType<Map>()
-                            .map((e) => Map<String, dynamic>.from(e))
-                            .toList(growable: false);
-                        return ListView(
-                          padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
-                          children: [
-                            Card(
-                              child: Padding(
-                                padding: const EdgeInsets.all(14),
-                                child: Text(
-                                  res['answer']?.toString() ?? 'No answer.',
-                                  style: Theme.of(context).textTheme.bodyMedium,
+                    ? const ThqMobileEmptyState(
+                        title: 'Ask THQ Business Brain',
+                        message:
+                            'Ask about sales, cash balance, receivables, payables, or stock levels.',
+                        icon: Icons.auto_awesome_outlined,
+                      )
+                    : FutureBuilder<Map<String, dynamic>>(
+                        future: _askFuture,
+                        builder: (context, snap) {
+                          if (snap.connectionState != ConnectionState.done) {
+                            return const WorkspaceLoadingList();
+                          }
+                          if (snap.hasError) {
+                            return ListView(
+                              children: [
+                                WorkspaceErrorView(
+                                  error: snap.error!,
+                                  onRetry: _run,
                                 ),
-                              ),
-                            ),
-                            if (citations.isNotEmpty) ...[
-                              const SizedBox(height: 10),
-                              const ThqMobileSectionHeader(
-                                title: 'Cited Records',
-                                subtitle: 'Verified from ERP backend',
-                              ),
-                              const SizedBox(height: 6),
-                              for (final c in citations)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8),
-                                  child: WorkspaceRecordCard(
-                                    title: c['title']?.toString() ?? 'Record',
-                                    subtitle: c['subtitle']?.toString() ?? '',
-                                    trailing: c['entity_ref']?.toString(),
+                              ],
+                            );
+                          }
+                          final res = snap.data ?? const <String, dynamic>{};
+                          final citations =
+                              (res['citations'] as List? ?? const [])
+                                  .whereType<Map>()
+                                  .map((e) => Map<String, dynamic>.from(e))
+                                  .toList(growable: false);
+                          return ListView(
+                            padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
+                            children: [
+                              Card(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(14),
+                                  child: Text(
+                                    res['answer']?.toString() ?? 'No answer.',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
                                   ),
                                 ),
+                              ),
+                              if (citations.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                const ThqMobileSectionHeader(
+                                  title: 'Cited Records',
+                                  subtitle: 'Verified from ERP backend',
+                                ),
+                                const SizedBox(height: 6),
+                                for (final c in citations)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: WorkspaceRecordCard(
+                                      title: c['title']?.toString() ?? 'Record',
+                                      subtitle: c['subtitle']?.toString() ?? '',
+                                      trailing: c['entity_ref']?.toString(),
+                                    ),
+                                  ),
+                              ],
                             ],
-                          ],
-                        );
-                      },
-                    ))
+                          );
+                        },
+                      ))
               : _future == null
               ? const ThqMobileEmptyState(
                   title: 'Search across the business',

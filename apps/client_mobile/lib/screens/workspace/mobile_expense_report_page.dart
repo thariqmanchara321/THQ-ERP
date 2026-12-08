@@ -165,16 +165,27 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                 ],
               ),
               const SizedBox(height: 12),
-              const Text('Category', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Category',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String?>(
                 initialValue: _selectedCategory,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 items: [
-                  const DropdownMenuItem(value: null, child: Text('All Categories')),
+                  const DropdownMenuItem(
+                    value: null,
+                    child: Text('All Categories'),
+                  ),
                   ...categories.map(
                     (c) => DropdownMenuItem(
                       value: c['name']?.toString(),
@@ -185,29 +196,46 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                 onChanged: (v) => setSheetState(() => _selectedCategory = v),
               ),
               const SizedBox(height: 12),
-              const Text('Payment Method', style: TextStyle(fontWeight: FontWeight.w600)),
+              const Text(
+                'Payment Method',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String?>(
                 initialValue: _selectedPaymentMethod,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                 ),
                 items: const [
-                  DropdownMenuItem(value: null, child: Text('All Payment Methods')),
+                  DropdownMenuItem(
+                    value: null,
+                    child: Text('All Payment Methods'),
+                  ),
                   DropdownMenuItem(value: 'cash', child: Text('Cash')),
-                  DropdownMenuItem(value: 'bank_transfer', child: Text('Bank Transfer')),
+                  DropdownMenuItem(
+                    value: 'bank_transfer',
+                    child: Text('Bank Transfer'),
+                  ),
                   DropdownMenuItem(value: 'card', child: Text('Card')),
                   DropdownMenuItem(value: 'upi', child: Text('UPI')),
                   DropdownMenuItem(value: 'other', child: Text('Other')),
                 ],
-                onChanged: (v) => setSheetState(() => _selectedPaymentMethod = v),
+                onChanged: (v) =>
+                    setSheetState(() => _selectedPaymentMethod = v),
               ),
               const SizedBox(height: 16),
               FilledButton(
                 style: FilledButton.styleFrom(
                   minimumSize: const Size.fromHeight(44),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
                 ),
                 onPressed: () {
                   setState(() {});
@@ -222,7 +250,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
     );
   }
 
-  void _shareReportSummary(Map<String, dynamic> summary, Map<String, dynamic> reconciliation) {
+  void _shareReportSummary(
+    Map<String, dynamic> summary,
+    Map<String, dynamic> reconciliation,
+  ) {
     final buf = StringBuffer();
     buf.writeln('📊 THQ ERP • Advanced Expense Report');
     buf.writeln('Store: ${widget.session.businessName}');
@@ -237,7 +268,9 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
     buf.writeln('Other Paid: ${_m(summary['other_total'] as num?)}');
     buf.writeln('----------------------------------');
     buf.writeln('Reconciliation: ${reconciliation['status'] ?? 'Passed'}');
-    buf.writeln('Generated: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}');
+    buf.writeln(
+      'Generated: ${DateFormat('dd-MM-yyyy HH:mm').format(DateTime.now())}',
+    );
 
     Clipboard.setData(ClipboardData(text: buf.toString()));
     ThqNotify.success(context, 'Report summary copied to clipboard');
@@ -271,7 +304,11 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.error_outline_rounded, size: 48, color: scheme.error),
+                    Icon(
+                      Icons.error_outline_rounded,
+                      size: 48,
+                      color: scheme.error,
+                    ),
                     const SizedBox(height: 12),
                     Text(
                       'Failed to load expense report',
@@ -285,7 +322,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                     Text(
                       snapshot.error.toString(),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     FilledButton.icon(
@@ -307,10 +347,11 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               .whereType<Map>()
               .map((e) => Map<String, dynamic>.from(e))
               .toList();
-          final categoryAnalysis = (data['category_analysis'] as List? ?? const [])
-              .whereType<Map>()
-              .map((e) => Map<String, dynamic>.from(e))
-              .toList();
+          final categoryAnalysis =
+              (data['category_analysis'] as List? ?? const [])
+                  .whereType<Map>()
+                  .map((e) => Map<String, dynamic>.from(e))
+                  .toList();
           final dailyTrends = (data['daily_trends'] as List? ?? const [])
               .whereType<Map>()
               .map((e) => Map<String, dynamic>.from(e))
@@ -322,16 +363,21 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
           // Filter expenses client side
           final filteredExpenses = allExpenses.where((row) {
             final cat = (row['category_name'] ?? '').toString();
-            final method = (row['payment_method'] ?? '').toString().toLowerCase();
+            final method = (row['payment_method'] ?? '')
+                .toString()
+                .toLowerCase();
             final payee = (row['payee'] ?? '').toString().toLowerCase();
             final desc = (row['description'] ?? '').toString().toLowerCase();
-            final expNum = (row['expense_number'] ?? row['number'] ?? '').toString().toLowerCase();
+            final expNum = (row['expense_number'] ?? row['number'] ?? '')
+                .toString()
+                .toLowerCase();
             final amount = (row['total_amount'] as num?)?.toDouble() ?? 0.0;
 
             if (_selectedCategory != null && cat != _selectedCategory) {
               return false;
             }
-            if (_selectedPaymentMethod != null && method != _selectedPaymentMethod) {
+            if (_selectedPaymentMethod != null &&
+                method != _selectedPaymentMethod) {
               return false;
             }
             if (_minAmount != null && amount < _minAmount!) {
@@ -342,7 +388,8 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
             }
             final q = _searchCtrl.text.trim().toLowerCase();
             if (q.isNotEmpty) {
-              final match = cat.toLowerCase().contains(q) ||
+              final match =
+                  cat.toLowerCase().contains(q) ||
                   payee.contains(q) ||
                   desc.contains(q) ||
                   expNum.contains(q);
@@ -355,34 +402,45 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
             children: [
               // Date Preset selector
               Container(
+                width: double.infinity,
                 color: scheme.surface,
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      ...['Today', 'Yesterday', 'This Week', 'This Month', 'Last Month', 'Year to Date'].map(
-                        (preset) => Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: FilterChip(
-                            selected: _datePreset == preset,
-                            label: Text(preset, style: const TextStyle(fontSize: 12)),
-                            onSelected: (_) => _setPreset(preset),
-                          ),
-                        ),
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.date_range, size: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    ...[
+                      'Today',
+                      'Yesterday',
+                      'This Week',
+                      'This Month',
+                      'Last Month',
+                      'Year to Date',
+                    ].map(
+                      (preset) => FilterChip(
+                        visualDensity: VisualDensity.compact,
+                        selected: _datePreset == preset,
                         label: Text(
-                          _datePreset == 'Custom'
-                              ? '${_d(_from)} - ${_d(_to)}'
-                              : 'Custom Range',
+                          preset,
                           style: const TextStyle(fontSize: 12),
                         ),
-                        onPressed: _pickCustomRange,
+                        onSelected: (_) => _setPreset(preset),
                       ),
-                    ],
-                  ),
+                    ),
+                    ActionChip(
+                      avatar: const Icon(Icons.date_range, size: 16),
+                      label: Text(
+                        _datePreset == 'Custom'
+                            ? '${_d(_from)} - ${_d(_to)}'
+                            : 'Custom Range',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      onPressed: _pickCustomRange,
+                    ),
+                  ],
                 ),
               ),
 
@@ -392,7 +450,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [scheme.primaryContainer, scheme.surfaceContainerHighest],
+                    colors: [
+                      scheme.primaryContainer,
+                      scheme.surfaceContainerHighest,
+                    ],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -429,7 +490,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
                               decoration: BoxDecoration(
                                 color: reconciliation['status'] == 'Passed'
                                     ? Colors.green.withAlpha(40)
@@ -455,11 +519,13 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
-                                    reconciliation['status']?.toString() ?? 'Passed',
+                                    reconciliation['status']?.toString() ??
+                                        'Passed',
                                     style: TextStyle(
                                       fontSize: 11,
                                       fontWeight: FontWeight.bold,
-                                      color: reconciliation['status'] == 'Passed'
+                                      color:
+                                          reconciliation['status'] == 'Passed'
                                           ? Colors.green
                                           : Colors.orange,
                                     ),
@@ -470,7 +536,8 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                             IconButton(
                               tooltip: 'Share summary',
                               icon: const Icon(Icons.share_outlined, size: 20),
-                              onPressed: () => _shareReportSummary(summary, reconciliation),
+                              onPressed: () =>
+                                  _shareReportSummary(summary, reconciliation),
                             ),
                           ],
                         ),
@@ -480,9 +547,15 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _metricItem('Before Tax', _m(summary['net_before_tax'] as num?)),
+                        _metricItem(
+                          'Before Tax',
+                          _m(summary['net_before_tax'] as num?),
+                        ),
                         _metricItem('Tax', _m(summary['tax'] as num?)),
-                        _metricItem('Entries', '${summary['expense_count'] ?? 0}'),
+                        _metricItem(
+                          'Entries',
+                          '${summary['expense_count'] ?? 0}',
+                        ),
                         _metricItem('Cash', _m(summary['cash_total'] as num?)),
                         _metricItem('Bank', _m(summary['bank_total'] as num?)),
                       ],
@@ -493,7 +566,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
 
               // Search & Filter Bar
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 4,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -512,15 +588,22 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                                 )
                               : null,
                           isDense: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 8,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                         ),
                         onChanged: (_) => setState(() {}),
                       ),
                     ),
                     const SizedBox(width: 8),
                     Badge(
-                      isLabelVisible: _selectedCategory != null || _selectedPaymentMethod != null,
+                      isLabelVisible:
+                          _selectedCategory != null ||
+                          _selectedPaymentMethod != null,
                       child: IconButton.outlined(
                         tooltip: 'Filter',
                         icon: const Icon(Icons.filter_list_rounded),
@@ -546,8 +629,12 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                 child: _activeTabIndex == 0
                     ? _buildExpensesList(filteredExpenses, scheme)
                     : _activeTabIndex == 1
-                        ? _buildCategoryList(categoryAnalysis, summary['total'] as num?, scheme)
-                        : _buildTrendsList(dailyTrends, scheme),
+                    ? _buildCategoryList(
+                        categoryAnalysis,
+                        summary['total'] as num?,
+                        scheme,
+                      )
+                    : _buildTrendsList(dailyTrends, scheme),
               ),
             ],
           );
@@ -559,10 +646,7 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
   Widget _metricItem(String label, String value) {
     return Column(
       children: [
-        Text(
-          label,
-          style: const TextStyle(fontSize: 10, color: Colors.grey),
-        ),
+        Text(label, style: const TextStyle(fontSize: 10, color: Colors.grey)),
         const SizedBox(height: 2),
         Text(
           value,
@@ -572,7 +656,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
     );
   }
 
-  Widget _buildExpensesList(List<Map<String, dynamic>> items, ColorScheme scheme) {
+  Widget _buildExpensesList(
+    List<Map<String, dynamic>> items,
+    ColorScheme scheme,
+  ) {
     if (items.isEmpty) {
       return Center(
         child: Padding(
@@ -580,7 +667,11 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.receipt_long_outlined, size: 40, color: scheme.outline),
+              Icon(
+                Icons.receipt_long_outlined,
+                size: 40,
+                color: scheme.outline,
+              ),
               const SizedBox(height: 8),
               const Text('No expenses match the selected criteria.'),
             ],
@@ -594,17 +685,22 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
       separatorBuilder: (_, _) => const Divider(height: 1),
       itemBuilder: (context, index) {
         final row = items[index];
-        final expNum = (row['expense_number'] ?? row['number'] ?? 'EXP').toString();
+        final expNum = (row['expense_number'] ?? row['number'] ?? 'EXP')
+            .toString();
         final cat = (row['category_name'] ?? 'Uncategorized').toString();
         final payee = (row['payee'] ?? '').toString();
         final desc = (row['description'] ?? '').toString();
-        final method = (row['payment_method'] ?? 'cash').toString().toUpperCase();
+        final method = (row['payment_method'] ?? 'cash')
+            .toString()
+            .toUpperCase();
         final amount = (row['total_amount'] as num?)?.toDouble() ?? 0.0;
         final tax = (row['tax_amount'] as num?)?.toDouble() ?? 0.0;
         final dateStr = row['expense_date']?.toString() ?? '';
         final origin = row['origin'] is Map ? row['origin'] as Map : null;
         final store = origin?['location_name'] ?? row['location_name'] ?? '—';
-        final journals = row['journals'] is List ? row['journals'] as List : const [];
+        final journals = row['journals'] is List
+            ? row['journals'] as List
+            : const [];
 
         return ExpansionTile(
           dense: true,
@@ -615,8 +711,8 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               method.contains('BANK') || method.contains('CARD')
                   ? Icons.account_balance
                   : method.contains('UPI')
-                      ? Icons.qr_code
-                      : Icons.payments_outlined,
+                  ? Icons.qr_code
+                  : Icons.payments_outlined,
               size: 18,
               color: scheme.primary,
             ),
@@ -627,13 +723,19 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               Expanded(
                 child: Text(
                   cat,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               Text(
                 _m(amount),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -643,7 +745,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
               Expanded(
                 child: Text(
                   payee.isNotEmpty ? payee : desc,
-                  style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: scheme.onSurfaceVariant,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -669,7 +774,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                     const SizedBox(height: 6),
                     Text(
                       'Journal Entries (${journals.length})',
-                      style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     ...journals.map((j) {
                       final jm = Map<String, dynamic>.from(j as Map);
@@ -677,7 +785,10 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           '• ${jm['entry_number'] ?? 'JRN'} - ${jm['description'] ?? ''}',
-                          style: TextStyle(fontSize: 10, color: scheme.onSurfaceVariant),
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       );
                     }),
@@ -698,13 +809,20 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
-          Text(value, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500)),
+          Text(
+            value,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w500),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryList(List<Map<String, dynamic>> items, num? totalExpenses, ColorScheme scheme) {
+  Widget _buildCategoryList(
+    List<Map<String, dynamic>> items,
+    num? totalExpenses,
+    ColorScheme scheme,
+  ) {
     if (items.isEmpty) {
       return const Center(child: Text('No category breakdown available.'));
     }
@@ -725,7 +843,9 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
         return Card(
           elevation: 0,
           color: scheme.surfaceContainerLow,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: Column(
@@ -736,11 +856,17 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                   children: [
                     Text(
                       name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                     Text(
                       _m(amount),
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
                     ),
                   ],
                 ),
@@ -750,11 +876,18 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
                   children: [
                     Text(
                       '$count transactions',
-                      style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                     Text(
                       '${(pct * 100).toStringAsFixed(1)}%',
-                      style: TextStyle(fontSize: 11, color: scheme.primary, fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: scheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ],
                 ),
@@ -776,9 +909,14 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
     );
   }
 
-  Widget _buildTrendsList(List<Map<String, dynamic>> items, ColorScheme scheme) {
+  Widget _buildTrendsList(
+    List<Map<String, dynamic>> items,
+    ColorScheme scheme,
+  ) {
     if (items.isEmpty) {
-      return const Center(child: Text('No daily trend data available for this range.'));
+      return const Center(
+        child: Text('No daily trend data available for this range.'),
+      );
     }
 
     return ListView.separated(
@@ -793,9 +931,18 @@ class _MobileExpenseReportPageState extends State<MobileExpenseReportPage> {
 
         return ListTile(
           dense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          title: Text(date, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12)),
-          subtitle: Text('$count expenses', style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant)),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 4,
+            vertical: 2,
+          ),
+          title: Text(
+            date,
+            style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+          ),
+          subtitle: Text(
+            '$count expenses',
+            style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
+          ),
           trailing: Text(
             _m(amount),
             style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),

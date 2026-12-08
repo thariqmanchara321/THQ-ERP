@@ -48,7 +48,8 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
   String? _lastSyncError;
   KioskLockStatus? _lockStatus;
   Map<String, dynamic> _directory = const {};
-  final Map<AttendanceRegistrationMethod, AttendanceHardwareCapability> _caps = {};
+  final Map<AttendanceRegistrationMethod, AttendanceHardwareCapability> _caps =
+      {};
 
   // Confirmation feedback overlay
   String? _feedbackTitle;
@@ -320,7 +321,10 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
           ],
         ),
       );
@@ -357,8 +361,8 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
           final statusText = !nfcStatus.supported
               ? 'Built-in NFC not detected on this device; use external HID USB card reader.'
               : (!nfcStatus.enabled
-                  ? 'Device NFC is turned off in Android Settings (or use HID USB reader).'
-                  : 'Android NFC ready — hold card near reader, or scan via HID USB.');
+                    ? 'Device NFC is turned off in Android Settings (or use HID USB reader).'
+                    : 'Android NFC ready — hold card near reader, or scan via HID USB.');
 
           return AlertDialog(
             title: const Text('Tap NFC / RFID Card'),
@@ -384,7 +388,10 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
               ],
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Cancel'),
+              ),
               FilledButton(
                 onPressed: () {
                   if (handled) return;
@@ -431,14 +438,20 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                       onPressed: () => Navigator.pop(ctx, type),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Text(label, style: const TextStyle(fontSize: 18)),
+                        child: Text(
+                          label,
+                          style: const TextStyle(fontSize: 18),
+                        ),
                       ),
                     )
                   : OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, type),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 14),
-                        child: Text(label, style: const TextStyle(fontSize: 18)),
+                        child: Text(
+                          label,
+                          style: const TextStyle(fontSize: 18),
+                        ),
                       ),
                     ),
             );
@@ -470,16 +483,24 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                 const SizedBox(height: 8),
                 Text(
                   pinError!,
-                  style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12),
+                  style: TextStyle(
+                    color: Theme.of(ctx).colorScheme.error,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () async {
-                final verified = await widget.storage.verifyAdminPin(pinCtrl.text);
+                final verified = await widget.storage.verifyAdminPin(
+                  pinCtrl.text,
+                );
                 if (!verified) {
                   setLocal(() => pinError = 'Incorrect Admin PIN.');
                   return;
@@ -511,9 +532,13 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
         };
         return StatefulBuilder(
           builder: (ctx, setLocal) => AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 20,
+            ),
             title: const Text('Kiosk Administration'),
-            content: SizedBox(
-              width: 380,
+            content: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 380),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -530,94 +555,107 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                         ),
                         child: Text(
                           'Default Admin PIN (2580) is still active. Change it before starting a pilot.',
-                          style: TextStyle(color: Colors.orange.shade900, fontSize: 12),
+                          style: TextStyle(
+                            color: Colors.orange.shade900,
+                            fontSize: 12,
+                          ),
                         ),
                       ),
-                    Text('Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})'),
+                    Text(
+                      'Device: ${widget.binding.deviceCode} (${widget.binding.deviceName})',
+                    ),
                     Text('Kiosk Mode: $modeLabel'),
                     Text(
                       'Lock-Task Allowlisted: ${_lockStatus?.lockTaskPermitted == true ? 'Yes (Device Owner)' : 'No (Standard screen pinning only)'}',
                       style: Theme.of(ctx).textTheme.bodySmall,
                     ),
-                  Text('Pending Offline Queue: $_pendingCount event(s)'),
-                  if (_lastSyncAt != null)
-                    Text('Last Sync: ${_lastSyncAt!.toLocal().toIso8601String().substring(0, 19)}'),
-                  if (_lastSyncError != null)
-                    Text(
-                      'Last Sync Error: $_lastSyncError',
-                      style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    Text('Pending Offline Queue: $_pendingCount event(s)'),
+                    if (_lastSyncAt != null)
+                      Text(
+                        'Last Sync: ${_lastSyncAt!.toLocal().toIso8601String().substring(0, 19)}',
+                      ),
+                    if (_lastSyncError != null)
+                      Text(
+                        'Last Sync Error: $_lastSyncError',
+                        style: TextStyle(
+                          color: Theme.of(ctx).colorScheme.error,
+                          fontSize: 12,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      value: autoStart,
+                      title: const Text('Auto-Start After Android Reboot'),
+                      onChanged: (v) async {
+                        await _lockService.setAutoStartEnabled(v);
+                        final refreshed = await _lockService.getStatus();
+                        setLocal(() => autoStart = v);
+                        if (mounted) setState(() => _lockStatus = refreshed);
+                      },
                     ),
-                  SwitchListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: autoStart,
-                    title: const Text('Auto-Start After Android Reboot'),
-                    onChanged: (v) async {
-                      await _lockService.setAutoStartEnabled(v);
-                      final refreshed = await _lockService.getStatus();
-                      setLocal(() => autoStart = v);
-                      if (mounted) setState(() => _lockStatus = refreshed);
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final started = await _lockService.startLockTask();
-                      if (mounted) setState(() => _lockStatus = started);
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-                    icon: const Icon(Icons.lock_outline),
-                    label: const Text('Enable Android Lock-Task Mode'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      await _lockService.stopLockTask();
-                      final refreshed = await _lockService.getStatus();
-                      if (mounted) setState(() => _lockStatus = refreshed);
-                      if (ctx.mounted) Navigator.pop(ctx);
-                    },
-                    icon: const Icon(Icons.lock_open_outlined),
-                    label: const Text('Exit Lock-Task Mode'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      final changed = await _changeAdminPinDialog();
-                      if (changed) {
-                        setLocal(() => hasCustomPin = true);
-                      }
-                    },
-                    icon: const Icon(Icons.pin_outlined),
-                    label: const Text('Change Admin PIN'),
-                  ),
-                  OutlinedButton.icon(
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      await _syncAll();
-                    },
-                    icon: const Icon(Icons.sync),
-                    label: const Text('Force Sync Now'),
-                  ),
-                  TextButton.icon(
-                    onPressed: () async {
-                      Navigator.pop(ctx);
-                      await _lockService.setAutoStartEnabled(false);
-                      await widget.storage.clearBinding(preserveQueue: true);
-                      if (mounted) widget.onRevokedOrUnbound();
-                    },
-                    icon: const Icon(Icons.link_off),
-                    label: Text(
-                      _pendingCount > 0
-                          ? 'Unbind Kiosk (keeps $_pendingCount queued event(s))'
-                          : 'Unbind Kiosk',
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final started = await _lockService.startLockTask();
+                        if (mounted) setState(() => _lockStatus = started);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      icon: const Icon(Icons.lock_outline),
+                      label: const Text('Enable Android Lock-Task Mode'),
                     ),
-                  ),
-                ],
-              ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        await _lockService.stopLockTask();
+                        final refreshed = await _lockService.getStatus();
+                        if (mounted) setState(() => _lockStatus = refreshed);
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      icon: const Icon(Icons.lock_open_outlined),
+                      label: const Text('Exit Lock-Task Mode'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        final changed = await _changeAdminPinDialog();
+                        if (changed) {
+                          setLocal(() => hasCustomPin = true);
+                        }
+                      },
+                      icon: const Icon(Icons.pin_outlined),
+                      label: const Text('Change Admin PIN'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _syncAll();
+                      },
+                      icon: const Icon(Icons.sync),
+                      label: const Text('Force Sync Now'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () async {
+                        Navigator.pop(ctx);
+                        await _lockService.setAutoStartEnabled(false);
+                        await widget.storage.clearBinding(preserveQueue: true);
+                        if (mounted) widget.onRevokedOrUnbound();
+                      },
+                      icon: const Icon(Icons.link_off),
+                      label: Text(
+                        _pendingCount > 0
+                            ? 'Unbind Kiosk (keeps $_pendingCount queued event(s))'
+                            : 'Unbind Kiosk',
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Close')),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Close'),
+              ),
             ],
           ),
         );
@@ -642,7 +680,9 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
                 controller: pin1,
                 obscureText: true,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'New PIN (min 4 digits, not 2580)'),
+                decoration: const InputDecoration(
+                  labelText: 'New PIN (min 4 digits, not 2580)',
+                ),
               ),
               const SizedBox(height: 8),
               TextField(
@@ -653,12 +693,21 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
               ),
               if (err != null) ...[
                 const SizedBox(height: 8),
-                Text(err!, style: TextStyle(color: Theme.of(ctx).colorScheme.error, fontSize: 12)),
+                Text(
+                  err!,
+                  style: TextStyle(
+                    color: Theme.of(ctx).colorScheme.error,
+                    fontSize: 12,
+                  ),
+                ),
               ],
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
             FilledButton(
               onPressed: () async {
                 final p1 = pin1.text.trim();
@@ -696,7 +745,9 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('${widget.binding.tenantName} • ${widget.binding.locationName}'),
+        title: Text(
+          '${widget.binding.tenantName} • ${widget.binding.locationName}',
+        ),
         actions: [
           Chip(
             avatar: Icon(
@@ -822,7 +873,9 @@ class _KioskHomeScreenState extends State<KioskHomeScreen> {
           const SizedBox(height: 6),
           Text(
             available
-                ? (cap?.supportsOffline == true ? 'Online & Offline' : 'Online Ready')
+                ? (cap?.supportsOffline == true
+                      ? 'Online & Offline'
+                      : 'Online Ready')
                 : 'Hardware Required',
             style: Theme.of(context).textTheme.bodySmall,
             textAlign: TextAlign.center,

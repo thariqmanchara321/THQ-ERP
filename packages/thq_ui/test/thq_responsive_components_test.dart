@@ -4,7 +4,9 @@ import 'package:thq_ui/thq_ui.dart';
 
 void main() {
   group('ThqDateRangeSelector Tests', () {
-    testWidgets('renders preset chips on wide display and updates range', (tester) async {
+    testWidgets('renders preset chips on wide display and updates range', (
+      tester,
+    ) async {
       DateTimeRange currentRange = DateTimeRange(
         start: DateTime(2026, 11, 1),
         end: DateTime(2026, 11, 24, 23, 59, 59),
@@ -98,10 +100,7 @@ void main() {
             body: Center(
               child: SizedBox(
                 width: 900,
-                child: ThqResponsiveTable(
-                  columns: columns,
-                  rows: rows,
-                ),
+                child: ThqResponsiveTable(columns: columns, rows: rows),
               ),
             ),
           ),
@@ -115,27 +114,86 @@ void main() {
       expect(find.text('SKU-001'), findsOneWidget);
     });
 
-    testWidgets('renders as cards on mobile viewport without horizontal scroll', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: SizedBox(
-                width: 360,
-                child: ThqResponsiveTable(
-                  columns: columns,
-                  rows: rows,
+    testWidgets(
+      'renders as cards on mobile viewport without horizontal scroll',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 360,
+                  child: ThqResponsiveTable(columns: columns, rows: rows),
                 ),
               ),
             ),
           ),
-        ),
-      );
+        );
 
-      // On narrow viewport, cards are used
-      expect(find.byType(Card), findsNWidgets(2));
-      expect(find.text('Widget A'), findsOneWidget);
-      expect(find.text('SKU: '), findsNWidgets(2));
-    });
+        // On narrow viewport, cards are used
+        expect(find.byType(Card), findsNWidgets(2));
+        expect(find.text('Widget A'), findsOneWidget);
+        expect(find.text('SKU: '), findsNWidgets(2));
+      },
+    );
+  });
+
+  group('ThqResponsiveDialogFrame & Audit Widgets Tests', () {
+    testWidgets(
+      'ThqResponsiveDialogFrame clamps oversized widths to mobile viewport',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 360,
+                  height: 800,
+                  child: MediaQuery(
+                    data: MediaQueryData(size: Size(360, 800)),
+                    child: Center(
+                      child: ThqResponsiveDialogFrame(
+                        maxWidth: 950,
+                        maxHeight: 720,
+                        child: Text('Clamped dialog body'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        final box = tester.renderObject<RenderBox>(
+          find.byType(ThqResponsiveDialogFrame),
+        );
+        expect(box.size.width, lessThanOrEqualTo(328));
+        expect(box.size.height, lessThanOrEqualTo(712));
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'AuditBadge includes semantic icons and AuditMetrics stays compact',
+      (tester) async {
+        await tester.pumpWidget(
+          const MaterialApp(
+            home: Scaffold(
+              body: Column(
+                children: [
+                  AuditBadge('high_risk'),
+                  AuditMetrics({'Total': '12', 'Issues': '2'}),
+                ],
+              ),
+            ),
+          ),
+        );
+
+        expect(find.byIcon(Icons.error_outline), findsOneWidget);
+        expect(find.text('12'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

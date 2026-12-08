@@ -167,46 +167,52 @@ class _LogisticsScreenState extends State<LogisticsScreen> {
     return showThqDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         title: const Text('Create Trip'),
-        content: SizedBox(
-          width: 620,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const CircleAvatar(child: Icon(Icons.route_outlined)),
-                title: const Text('Operational Trip'),
-                subtitle: const Text(
-                  'No stock movement and no GST. Use multi-vehicle / '
-                  'multi-stop Logistics Operations.',
+        content: ThqResponsiveDialogFrame(
+          maxWidth: 620,
+          maxHeight: 460,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.route_outlined),
+                  ),
+                  title: const Text('Operational Trip'),
+                  subtitle: const Text(
+                    'No stock movement and no GST. Use multi-vehicle / '
+                    'multi-stop Logistics Operations.',
+                  ),
+                  onTap: () => Navigator.pop(dialogContext, 'operational'),
                 ),
-                onTap: () => Navigator.pop(dialogContext, 'operational'),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const CircleAvatar(
-                  child: Icon(Icons.swap_horiz_rounded),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.swap_horiz_rounded),
+                  ),
+                  title: const Text('Stock Transfer Trip'),
+                  subtitle: const Text(
+                    'Links approved Stock Transfers. Inventory remains '
+                    'authoritative; the trip itself does not touch GST.',
+                  ),
+                  onTap: () => Navigator.pop(dialogContext, 'stock_transfer'),
                 ),
-                title: const Text('Stock Transfer Trip'),
-                subtitle: const Text(
-                  'Links approved Stock Transfers. Inventory remains '
-                  'authoritative; the trip itself does not touch GST.',
+                const Divider(height: 1),
+                ListTile(
+                  leading: const CircleAvatar(
+                    child: Icon(Icons.receipt_long_outlined),
+                  ),
+                  title: const Text('Billable Customer Transport'),
+                  subtitle: const Text(
+                    'Creates a Transport / Service job. GST or Non-GST is '
+                    'applied only when the job is billed.',
+                  ),
+                  onTap: () => Navigator.pop(dialogContext, 'billable'),
                 ),
-                onTap: () => Navigator.pop(dialogContext, 'stock_transfer'),
-              ),
-              const Divider(height: 1),
-              ListTile(
-                leading: const CircleAvatar(
-                  child: Icon(Icons.receipt_long_outlined),
-                ),
-                title: const Text('Billable Customer Transport'),
-                subtitle: const Text(
-                  'Creates a Transport / Service job. GST or Non-GST is '
-                  'applied only when the job is billed.',
-                ),
-                onTap: () => Navigator.pop(dialogContext, 'billable'),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         actions: [
@@ -327,9 +333,14 @@ class _LogisticsScreenState extends State<LogisticsScreen> {
             (row) => row['id'].toString() == vehicleId,
           );
           return AlertDialog(
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 20,
+            ),
             title: const Text('New Logistics Trip'),
-            content: SizedBox(
-              width: 760,
+            content: ThqResponsiveDialogFrame(
+              maxWidth: 760,
+              maxHeight: 640,
               child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1122,17 +1133,25 @@ class _LogisticsTripDialogState extends State<LogisticsTripDialog> {
   Widget build(BuildContext context) {
     if (_loading) {
       return const AlertDialog(
-        content: SizedBox(
-          width: 720,
-          height: 240,
-          child: Center(child: CircularProgressIndicator()),
+        content: ThqResponsiveDialogFrame(
+          maxWidth: 720,
+          maxHeight: 240,
+          child: SizedBox(
+            height: 220,
+            child: Center(child: CircularProgressIndicator()),
+          ),
         ),
       );
     }
     if (_error != null) {
       return AlertDialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         title: const Text('Logistics Trip'),
-        content: SizedBox(width: 720, child: Text(_error!)),
+        content: ThqResponsiveDialogFrame(
+          maxWidth: 720,
+          maxHeight: 320,
+          child: SingleChildScrollView(child: Text(_error!)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -1144,6 +1163,7 @@ class _LogisticsTripDialogState extends State<LogisticsTripDialog> {
 
     final status = _trip['status']?.toString() ?? 'planned';
     return AlertDialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
       title: Row(
         children: [
           Expanded(
@@ -1152,126 +1172,134 @@ class _LogisticsTripDialogState extends State<LogisticsTripDialog> {
           _statusChip(status),
         ],
       ),
-      content: SizedBox(
-        width: 880,
-        height: 620,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: Wrap(
-                  spacing: 24,
-                  runSpacing: 8,
-                  children: [
-                    Text(
-                      'Route: ${_trip['from_location'] ?? '-'} -> ${_trip['to_location'] ?? '-'}',
-                    ),
-                    Text('Vehicle: ${_trip['vehicle_registration'] ?? '-'}'),
-                    Text('Driver: ${_trip['driver_name'] ?? '-'}'),
-                    if (_trip['planned_departure_at'] != null)
+      content: ThqResponsiveDialogFrame(
+        maxWidth: 880,
+        maxHeight: 620,
+        child: SizedBox(
+          height: 580,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Wrap(
+                    spacing: 24,
+                    runSpacing: 8,
+                    children: [
                       Text(
-                        'Planned: ${_formatIso(_trip['planned_departure_at'])}',
+                        'Route: ${_trip['from_location'] ?? '-'} -> ${_trip['to_location'] ?? '-'}',
                       ),
-                  ],
+                      Text('Vehicle: ${_trip['vehicle_registration'] ?? '-'}'),
+                      Text('Driver: ${_trip['driver_name'] ?? '-'}'),
+                      if (_trip['planned_departure_at'] != null)
+                        Text(
+                          'Planned: ${_formatIso(_trip['planned_departure_at'])}',
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 8),
-            Expanded(
-              child: DefaultTabController(
-                length: 2,
-                child: Column(
-                  children: [
-                    const TabBar(
-                      tabs: [
-                        Tab(text: 'Stock Documents'),
-                        Tab(text: 'Timeline'),
-                      ],
-                    ),
-                    Expanded(
-                      child: TabBarView(
-                        children: [
-                          ListView(
-                            children: _documents.map((doc) {
-                              final docStatus = doc['status']?.toString() ?? '';
-                              final items =
-                                  ((doc['items'] as List?) ?? const [])
-                                      .whereType<Map>()
-                                      .toList();
-                              return Card(
-                                child: ExpansionTile(
-                                  title: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          doc['transfer_number']?.toString() ??
-                                              '-',
-                                        ),
-                                      ),
-                                      _statusChip(docStatus),
-                                    ],
-                                  ),
-                                  subtitle: Text(
-                                    '${doc['item_count'] ?? 0} item(s) • Qty ${doc['total_quantity'] ?? 0} • In transit ${doc['in_transit_quantity'] ?? 0}',
-                                  ),
-                                  trailing:
-                                      status == 'arrived' &&
-                                          docStatus != 'received' &&
-                                          _canDispatch
-                                      ? FilledButton.tonal(
-                                          onPressed: _working
-                                              ? null
-                                              : () => _receive(doc),
-                                          child: const Text('Receive'),
-                                        )
-                                      : null,
-                                  children: items
-                                      .map(
-                                        (item) => ListTile(
-                                          dense: true,
-                                          title: Text(
-                                            '${item['product_name'] ?? '-'} • ${item['sku'] ?? '-'}',
-                                          ),
-                                          subtitle: Text(
-                                            'Tracking: ${item['tracking_mode'] ?? 'none'}',
-                                          ),
-                                          trailing: Text(
-                                            '${item['dispatched_quantity'] ?? 0} / ${item['quantity'] ?? 0}',
-                                          ),
-                                        ),
-                                      )
-                                      .toList(),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                          ListView(
-                            children: _events.reversed
-                                .map(
-                                  (event) => ListTile(
-                                    dense: true,
-                                    leading: const Icon(Icons.circle, size: 10),
-                                    title: Text(
-                                      (event['event_type']?.toString() ?? '')
-                                          .replaceAll('_', ' '),
-                                    ),
-                                    subtitle: Text(
-                                      _formatIso(event['created_at']),
-                                    ),
-                                  ),
-                                )
-                                .toList(),
-                          ),
+              const SizedBox(height: 8),
+              Expanded(
+                child: DefaultTabController(
+                  length: 2,
+                  child: Column(
+                    children: [
+                      const TabBar(
+                        tabs: [
+                          Tab(text: 'Stock Documents'),
+                          Tab(text: 'Timeline'),
                         ],
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: TabBarView(
+                          children: [
+                            ListView(
+                              children: _documents.map((doc) {
+                                final docStatus =
+                                    doc['status']?.toString() ?? '';
+                                final items =
+                                    ((doc['items'] as List?) ?? const [])
+                                        .whereType<Map>()
+                                        .toList();
+                                return Card(
+                                  child: ExpansionTile(
+                                    title: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Text(
+                                            doc['transfer_number']
+                                                    ?.toString() ??
+                                                '-',
+                                          ),
+                                        ),
+                                        _statusChip(docStatus),
+                                      ],
+                                    ),
+                                    subtitle: Text(
+                                      '${doc['item_count'] ?? 0} item(s) • Qty ${doc['total_quantity'] ?? 0} • In transit ${doc['in_transit_quantity'] ?? 0}',
+                                    ),
+                                    trailing:
+                                        status == 'arrived' &&
+                                            docStatus != 'received' &&
+                                            _canDispatch
+                                        ? FilledButton.tonal(
+                                            onPressed: _working
+                                                ? null
+                                                : () => _receive(doc),
+                                            child: const Text('Receive'),
+                                          )
+                                        : null,
+                                    children: items
+                                        .map(
+                                          (item) => ListTile(
+                                            dense: true,
+                                            title: Text(
+                                              '${item['product_name'] ?? '-'} • ${item['sku'] ?? '-'}',
+                                            ),
+                                            subtitle: Text(
+                                              'Tracking: ${item['tracking_mode'] ?? 'none'}',
+                                            ),
+                                            trailing: Text(
+                                              '${item['dispatched_quantity'] ?? 0} / ${item['quantity'] ?? 0}',
+                                            ),
+                                          ),
+                                        )
+                                        .toList(),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            ListView(
+                              children: _events.reversed
+                                  .map(
+                                    (event) => ListTile(
+                                      dense: true,
+                                      leading: const Icon(
+                                        Icons.circle,
+                                        size: 10,
+                                      ),
+                                      title: Text(
+                                        (event['event_type']?.toString() ?? '')
+                                            .replaceAll('_', ' '),
+                                      ),
+                                      subtitle: Text(
+                                        _formatIso(event['created_at']),
+                                      ),
+                                    ),
+                                  )
+                                  .toList(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       actions: [
