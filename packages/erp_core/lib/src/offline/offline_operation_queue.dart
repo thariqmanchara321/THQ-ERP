@@ -122,9 +122,15 @@ class ThqOfflineOperationCoordinator {
           synced++;
         } catch (e) {
           final msg = e.toString();
-          final isConflict = msg.contains('CONFLICT') ||
-              msg.contains('409') ||
-              msg.contains('INSUFFICIENT');
+          final lower = msg.toLowerCase();
+          final isConflict =
+              lower.contains('conflict') ||
+              lower.contains('409') ||
+              lower.contains('insufficient') ||
+              lower.contains('exceeds location on-hand') ||
+              lower.contains('locked for movements') ||
+              lower.contains('cannot receive stock') ||
+              lower.contains('22023');
           await store.markFailed(op.requestId, msg, conflict: isConflict);
           failed++;
           if (!isConflict) break; // Halt FIFO queue on transient network failure

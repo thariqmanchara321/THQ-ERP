@@ -1208,6 +1208,52 @@ Deno.serve(async (req) => {
             p_pos_y: payload.pos_y ?? 520,
             p_notes: payload.notes ?? '',
           }
+        } else if (action === 'layout-save') {
+          rpc = 'visual_inventory_layout_save_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_layout_id: payload.layout_id ?? null,
+            p_name: payload.name ?? null,
+            p_layout_type: payload.layout_type ?? null,
+            p_canvas_width: payload.canvas_width ?? null,
+            p_canvas_height: payload.canvas_height ?? null,
+            p_grid_size: payload.grid_size ?? null,
+            p_background_notes: payload.background_notes ?? null,
+            p_layout_status: payload.layout_status ?? null,
+            p_naming_convention: payload.naming_convention ?? null,
+            p_is_default: payload.is_default ?? null,
+          }
+        } else if (action === 'layout-publish') {
+          rpc = 'visual_inventory_layout_publish_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_layout_id: payload.layout_id,
+          }
+        } else if (action === 'node-delete') {
+          rpc = 'visual_inventory_node_delete_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_node_id: payload.node_id,
+          }
+        } else if (action === 'lookup') {
+          rpc = 'visual_inventory_lookup_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_code: payload.code ?? '',
+          }
+        } else if (action === 'movements') {
+          rpc = 'visual_inventory_movements_v860'
+          params = {
+            ...params,
+            p_location_id: payload.location_id,
+            p_node_id: payload.node_id ?? null,
+            p_variant_id: payload.variant_id ?? null,
+            p_limit: payload.limit ?? 100,
+          }
         } else {
           rpc = 'visual_inventory_bootstrap_v860'
           params = { ...params, p_location_id: payload.location_id }

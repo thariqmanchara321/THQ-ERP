@@ -20,6 +20,7 @@ import 'workspace/mobile_reports_center_page.dart';
 import 'workspace/mobile_staff_attendance_page.dart';
 import 'workspace/mobile_stock_transfers_page.dart';
 import 'workspace/mobile_tools_pages.dart';
+import 'workspace/mobile_visual_inventory_page.dart';
 import 'workspace/mobile_expense_report_page.dart';
 
 class MobileHomeScreen extends StatefulWidget {
@@ -52,7 +53,8 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
     try {
       final prefs = await _service.loadUserPreferences('client_mobile');
       if (!mounted) return;
-      if (prefs.defaultLandingModule != null && prefs.defaultLandingModule!.isNotEmpty) {
+      if (prefs.defaultLandingModule != null &&
+          prefs.defaultLandingModule!.isNotEmpty) {
         final landing = prefs.defaultLandingModule!.toLowerCase();
         int? targetIndex;
         if (landing == 'sales' || landing == 'sales_pos') targetIndex = 1;
@@ -261,7 +263,13 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
       ),
     ];
 
-    const titles = ['Overview', 'Sales', 'Inventory', 'Modules Catalog', 'More'];
+    const titles = [
+      'Overview',
+      'Sales',
+      'Inventory',
+      'Modules Catalog',
+      'More',
+    ];
 
     final isTablet = MediaQuery.of(context).size.width >= 600;
 
@@ -320,7 +328,9 @@ class _MobileHomeScreenState extends State<MobileHomeScreen> {
               leading: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
                 child: CircleAvatar(
-                  backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+                  backgroundColor: Theme.of(
+                    context,
+                  ).colorScheme.primaryContainer,
                   child: const Icon(Icons.business_rounded),
                 ),
               ),
@@ -969,6 +979,19 @@ class _MoreTab extends StatelessWidget {
         ),
       ),
       _MoreAction(
+        icon: Icons.grid_view_rounded,
+        title: 'Visual Inventory & Bins',
+        subtitle: '2D racks/bins, barcode location scan and offline putaway',
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => MobileVisualInventoryPage(
+              session: session,
+              locationId: locationId,
+            ),
+          ),
+        ),
+      ),
+      _MoreAction(
         icon: Icons.cell_tower_rounded,
         title: 'Wireless Scanner (Phone to PC)',
         subtitle: 'Use camera as real-time wireless scanner for THQ Desktop',
@@ -979,8 +1002,8 @@ class _MoreTab extends StatelessWidget {
               deviceName: session.deviceName.isNotEmpty
                   ? session.deviceName
                   : (session.username.isNotEmpty
-                      ? '${session.username} (Mobile)'
-                      : 'THQ Mobile Phone'),
+                        ? '${session.username} (Mobile)'
+                        : 'THQ Mobile Phone'),
               deviceId: session.deviceId,
             ),
           ),

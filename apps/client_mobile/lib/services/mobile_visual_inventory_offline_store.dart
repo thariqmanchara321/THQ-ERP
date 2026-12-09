@@ -8,9 +8,70 @@ import 'package:uuid/uuid.dart';
 /// Durable encrypted-storage implementation of [ThqOfflineOperationStore] for Client Mobile.
 class MobileSecureOfflineOperationStore implements ThqOfflineOperationStore {
   static const _storageKey = 'thq.client_mobile.vi_offline_queue.v1';
+  static const _cacheKeyPrefix = 'thq.client_mobile.vi_cache.v1.';
   final FlutterSecureStorage? secureStorage;
   final Map<String, ThqOfflineOperationRecord> _memory = {};
+  final Map<String, String> _cacheMemory = {};
   bool _initialized = false;
+
+  Future<void> saveBootstrapCache({
+    required String tenantId,
+    required String locationId,
+    required Map<String, dynamic> payload,
+  }) async {
+    final key = '$_cacheKeyPrefix$tenantId.$locationId';
+    final raw = jsonEncode({
+      'cached_at': DateTime.now().toUtc().toIso8601String(),
+      'payload': payload,
+    });
+    _cacheMemory[key] = raw;
+    final storage = secureStorage;
+    if (storage != null) {
+      try {
+        await storage.write(key: key, value: raw);
+      } catch (_) {}
+    }
+  }
+
+  Future<Map<String, dynamic>?> loadBootstrapCache({
+    required String tenantId,
+    required String locationId,
+  }) async {
+    final key = '$_cacheKeyPrefix$tenantId.$locationId';
+    String? raw = _cacheMemory[key];
+    if (raw == null && secureStorage != null) {
+      try {
+        raw = await secureStorage!.read(key: key);
+        if (raw != null) _cacheMemory[key] = raw;
+      } catch (_) {}
+    }
+    if (raw == null || raw.trim().isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      return decoded is Map ? Map<String, dynamic>.from(decoded) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> retryRecord(String requestId) async {
+    await initialize();
+    final r = _memory[requestId];
+    if (r == null) return;
+    _memory[requestId] = ThqOfflineOperationRecord(
+      requestId: r.requestId,
+      tenantId: r.tenantId,
+      locationId: r.locationId,
+      operationType: r.operationType,
+      payload: r.payload,
+      status: 'pending',
+      attempts: r.attempts,
+      lastError: null,
+      createdAt: r.createdAt,
+      syncedAt: r.syncedAt,
+    );
+    await _persist();
+  }
 
   MobileSecureOfflineOperationStore({this.secureStorage});
 
@@ -58,15 +119,16 @@ class MobileSecureOfflineOperationStore implements ThqOfflineOperationStore {
     int limit = 100,
   }) async {
     await initialize();
-    final rows = _memory.values
-        .where(
-          (r) =>
-              r.tenantId == tenantId &&
-              (locationId == null || r.locationId == locationId) &&
-              (r.status == 'pending' || r.status == 'error'),
-        )
-        .toList(growable: false)
-      ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+    final rows =
+        _memory.values
+            .where(
+              (r) =>
+                  r.tenantId == tenantId &&
+                  (locationId == null || r.locationId == locationId) &&
+                  (r.status == 'pending' || r.status == 'error'),
+            )
+            .toList(growable: false)
+          ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
     return rows.take(limit).toList(growable: false);
   }
 
@@ -76,10 +138,11 @@ class MobileSecureOfflineOperationStore implements ThqOfflineOperationStore {
     int limit = 200,
   }) async {
     await initialize();
-    final rows = _memory.values
-        .where((r) => r.tenantId == tenantId)
-        .toList(growable: false)
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final rows =
+        _memory.values
+            .where((r) => r.tenantId == tenantId)
+            .toList(growable: false)
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return rows.take(limit).toList(growable: false);
   }
 
@@ -177,7 +240,8 @@ class MobileSecureOfflineOperationStore implements ThqOfflineOperationStore {
 class MobileVisualInventoryService {
   static const _uuid = Uuid();
   final ThqOfflineOperationStore store;
-  final Future<dynamic> Function(String fn, {Map<String, dynamic>? params}) _rpc;
+  final Future<dynamic> Function(String fn, {Map<String, dynamic>? params})
+  _rpc;
   late final ThqOfflineOperationCoordinator coordinator;
 
   MobileVisualInventoryService({
@@ -188,7 +252,10 @@ class MobileVisualInventoryService {
            MobileSecureOfflineOperationStore(
              secureStorage: const FlutterSecureStorage(),
            ),
-       _rpc = rpc ?? ((fn, {params}) => Supabase.instance.client.rpc(fn, params: params)) {
+       _rpc =
+           rpc ??
+           ((fn, {params}) =>
+               Supabase.instance.client.rpc(fn, params: params)) {
     coordinator = ThqOfflineOperationCoordinator(
       store: this.store,
       uploader: _uploadOperation,
@@ -203,7 +270,30 @@ class MobileVisualInventoryService {
       'visual_inventory_bootstrap_v860',
       params: {'p_tenant_id': tenantId, 'p_location_id': locationId},
     );
-    return res is Map ? Map<String, dynamic>.from(res) : <String, dynamic>{};
+    final data = res is Map
+        ? Map<String, dynamic>.from(res)
+        : <String, dynamic>{};
+    if (data.isNotEmpty && store is MobileSecureOfflineOperationStore) {
+      await (store as MobileSecureOfflineOperationStore).saveBootstrapCache(
+        tenantId: tenantId,
+        locationId: locationId,
+        payload: data,
+      );
+    }
+    return data;
+  }
+
+  Future<Map<String, dynamic>?> loadCachedWorkspace({
+    required String tenantId,
+    required String locationId,
+  }) async {
+    if (store is MobileSecureOfflineOperationStore) {
+      return (store as MobileSecureOfflineOperationStore).loadBootstrapCache(
+        tenantId: tenantId,
+        locationId: locationId,
+      );
+    }
+    return null;
   }
 
   Future<ThqOfflineOperationRecord> queueOfflineBinOperation({

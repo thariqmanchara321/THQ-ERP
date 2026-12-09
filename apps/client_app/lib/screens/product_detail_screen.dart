@@ -6,11 +6,13 @@ import '../models/client_session.dart';
 import '../models/inventory_product_detail.dart';
 import '../models/stock_movement.dart';
 import '../services/inventory_service.dart';
+import '../services/visual_inventory_service.dart';
 import '../widgets/product_classification_picker.dart';
 import '../widgets/product_unit_editor.dart';
 import 'product_units_screen.dart';
 import 'product_identifiers_screen.dart';
 import 'product_tracking_policy_screen.dart';
+import 'visual_inventory_screen.dart';
 
 class ProductDetailScreen extends StatefulWidget {
   final ClientSession session;
@@ -28,6 +30,8 @@ class ProductDetailScreen extends StatefulWidget {
 
 class _ProductDetailScreenState extends State<ProductDetailScreen> {
   final InventoryService _service = InventoryService();
+  final VisualInventoryService _visualInventoryService =
+      VisualInventoryService();
 
   bool _loading = true;
 
@@ -40,6 +44,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   List<StockMovement> _movements = [];
 
   List<Map<String, dynamic>> _locationStock = const [];
+
+  List<Map<String, dynamic>> _binDistribution = const [];
 
   bool get _canManage => widget.session.hasPermission('inventory.manage');
 
@@ -81,6 +87,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           tenantId: widget.session.business.id,
           variantId: widget.variantId,
         ),
+        _visualInventoryService.fetchProductBinDistribution(
+          tenantId: widget.session.business.id,
+          variantId: widget.variantId,
+        ),
       ]);
 
       if (!mounted) {
@@ -92,6 +102,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         _movements = results[0] as List<StockMovement>;
         _publicId = results[1] as String?;
         _locationStock = results[2] as List<Map<String, dynamic>>;
+        _binDistribution = results[3] as List<Map<String, dynamic>>;
       });
     } catch (error) {
       if (!mounted) {
@@ -344,6 +355,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               if (product.itemType == 'stock') ...[
                 const SizedBox(height: 22),
                 _buildStoreStockCard(product),
+                const SizedBox(height: 22),
+                _buildBinDistributionCard(product),
               ],
 
               const SizedBox(height: 28),
@@ -871,6 +884,121 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildBinDistributionCard(InventoryProductDetail product) {
+    final totalStoreStock = _locationStock.fold<double>(
+      0.0,
+      (sum, row) => sum + ((row['quantity'] as num?)?.toDouble() ?? 0.0),
+    );
+    final totalBinned = _binDistribution.fold<double>(
+      0.0,
+      (sum, row) => sum + ((row['quantity'] as num?)?.toDouble() ?? 0.0),
+    );
+    final unassigned = (totalStoreStock - totalBinned).clamp(
+      0.0,
+      double.infinity,
+    );
+
+    return _SectionCard(
+      title: 'Physical Storage Locations (Racks / Shelves / Bins)',
+      trailing: OutlinedButton.icon(
+        onPressed: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => VisualInventoryScreen(session: widget.session),
+            ),
+          );
+        },
+        icon: const Icon(Icons.grid_view_rounded, size: 16),
+        label: const Text('Open Map'),
+      ),
+      child: _binDistribution.isEmpty
+          ? Text(
+              'No bin-level allocations recorded yet. Total company on-hand (${_quantity(totalStoreStock)} ${product.unitCode ?? ''}) is unassigned to bins.',
+            )
+          : Column(
+              children: [
+                for (final row in _binDistribution) ...[
+                  Builder(
+                    builder: (context) {
+                      final node = row['warehouse_nodes'] is Map
+                          ? Map<String, dynamic>.from(
+                              row['warehouse_nodes'] as Map,
+                            )
+                          : const <String, dynamic>{};
+                      final branch = row['business_locations'] is Map
+                          ? Map<String, dynamic>.from(
+                              row['business_locations'] as Map,
+                            )
+                          : const <String, dynamic>{};
+                      final nodeId =
+                          node['id']?.toString() ?? row['node_id']?.toString();
+                      final qty = (row['quantity'] as num?)?.toDouble() ?? 0.0;
+                      final res =
+                          (row['reserved_quantity'] as num?)?.toDouble() ?? 0.0;
+                      return ListTile(
+                        dense: true,
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.shelves, size: 19),
+                        title: Text(
+                          '${node['code'] ?? 'Bin'} · ${node['name'] ?? ''}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                          '${branch['location_code'] ?? ''} ${branch['name'] ?? ''}'
+                          '${(row['lot_number']?.toString() ?? '').isNotEmpty ? ' • Lot ${row['lot_number']}' : ''}'
+                          '${res > 0 ? ' • Reserved ${_quantity(res)}' : ''}',
+                        ),
+                        trailing: Wrap(
+                          spacing: 8,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              '${_quantity(qty)} ${product.unitCode ?? ''}',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            if (nodeId != null && nodeId.isNotEmpty)
+                              IconButton(
+                                tooltip: 'Locate in Visual Inventory',
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => VisualInventoryScreen(
+                                        session: widget.session,
+                                        focusNodeId: nodeId,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.my_location, size: 18),
+                              ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ],
+                const Divider(),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'Binned: ${_quantity(totalBinned)} • Unassigned: ${_quantity(unassigned)}',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text(
+                      'Ledger Total: ${_quantity(totalStoreStock)} ${product.unitCode ?? ''}',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ],
                 ),
